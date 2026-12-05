@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { UiService } from '../../core/ui.service';
+import { LanguageService } from '../../core/language.service';
 
 declare const google: any;
 
@@ -36,11 +37,11 @@ declare const google: any;
           </div>
         </div>
         <h2 style="font-size:30px;letter-spacing:-.02em;margin:0 0 6px;text-align:center">Welcome back</h2>
-        <p class="sub" style="margin-bottom:24px;color:#6B7280;text-align:center">Sign in to continue to your family space.</p>
+        <p class="sub" style="margin-bottom:24px;color:#6B7280;text-align:center">{{lang.t('signIn')}} to continue to your family space.</p>
 
         <form (ngSubmit)="submit()" class="stack">
           <div class="field"><label class="label">Email or phone number</label><input class="input" [(ngModel)]="email" name="email" type="text" placeholder="you@example.com or +251..." required></div>
-          <div class="field"><label class="label">Password</label>
+          <div class="field"><label class="label">{{lang.t('password')}}</label>
             <div style="position:relative">
               <input class="input" [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" placeholder="Enter your password" required style="padding-right:44px">
               <button type="button" (click)="showPassword=!showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px;display:flex;align-items:center">
@@ -62,7 +63,7 @@ declare const google: any;
             <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
             <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
           </svg>
-          <span>{{googleEnabled ? 'Continue with Google' : 'Continue with Google (setup required)'}}</span>
+          <span>{{googleEnabled ? lang.t('continueGoogle') : lang.t('continueGoogle') + ' (' + lang.t('setupRequired') + ')'}}</span>
         </button>
         <div id="googleBtnHost" style="display:flex;justify-content:center;margin-bottom:10px"></div>
         <div class="meta" *ngIf="googleChecked && !googleEnabled" style="margin:-4px 0 12px 0;text-align:center">Google sign-in is not configured. Set <code>GOOGLE_CLIENT_ID</code> in backend env.</div>
@@ -75,7 +76,7 @@ declare const google: any;
 export class LoginPage implements OnInit {
   email = ''; password = ''; loading = false; error = ''; showPassword = false;
   googleEnabled = false; googleChecked = false; googleClientId = '';
-  constructor(private auth: AuthService, private router: Router, private ui: UiService) {}
+  constructor(private auth: AuthService, private router: Router, private ui: UiService, public lang: LanguageService) {}
   ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
 
   submit() {
