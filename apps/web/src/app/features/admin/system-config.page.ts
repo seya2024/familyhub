@@ -12,7 +12,7 @@ import { UiService } from '../../core/ui.service';
   <div class="card" style="margin:0">
     <div class="panel-head">
       <div>
-        <h2 style="margin:0 0 6px">System Configuration</h2>
+        <h2 style="margin:0 0 6px;font-size:22px">System Configuration</h2>
         <div class="meta">Manage platform settings by category. Changes are saved per tab.</div>
       </div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -30,7 +30,7 @@ import { UiService } from '../../core/ui.service';
   <div class="card" style="margin:0">
     <div class="panel-head" style="margin-bottom:14px">
       <div>
-        <h3 style="margin:0 0 4px">{{label(tab)}}</h3>
+        <h3 style="margin:0 0 4px;font-size:16px">{{label(tab)}}</h3>
         <div class="meta">Configure {{label(tab).toLowerCase()}} settings for FamilyHub.</div>
       </div>
       <span class="pill">{{itemsFor(tab).length}} settings</span>
@@ -39,7 +39,7 @@ import { UiService } from '../../core/ui.service';
     <div class="stack" style="gap:12px">
       <div *ngFor="let cfg of itemsFor(tab)" style="display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(260px,1fr);gap:14px;align-items:start;padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fcfdff">
         <div>
-          <div style="font-weight:700;color:#0f172a">{{prettyKey(cfg.key)}}</div>
+          <div style="font-weight:600;color:#0f172a;font-size:14px">{{prettyKey(cfg.key)}}</div>
           <div class="meta" style="margin-top:4px">{{cfg.description || 'No description provided.'}}</div>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
             <span class="pill" style="font-size:11px">{{cfg.dataType}}</span>

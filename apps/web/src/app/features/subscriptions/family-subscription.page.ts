@@ -15,7 +15,7 @@ import { FamilyShellComponent } from '../families/family-shell.component';
   <div class="card" style="margin:0">
     <div class="panel-head">
       <div>
-        <h2 style="margin:0 0 6px">Subscription</h2>
+        <h2 style="margin:0 0 6px;font-size:22px">Subscription</h2>
         <div class="meta">Manage this family space plan, billing cycle, and invoices.</div>
       </div>
       <span class="pill">{{cap(subscription?.status || 'No Subscription')}}</span>
@@ -24,14 +24,14 @@ import { FamilyShellComponent } from '../families/family-shell.component';
 
   <div class="grid grid-2" style="gap:16px;align-items:start">
     <div class="card" style="margin:0">
-      <div class="panel-head"><div><h3 style="margin:0 0 4px">Current plan</h3><div class="meta">Applies to the whole family space.</div></div></div>
+      <div class="panel-head"><div><h3 style="margin:0 0 4px;font-size:16px">Current plan</h3><div class="meta">Applies to the whole family space.</div></div></div>
       <div *ngIf="subscription; else noSub" class="stack">
-        <div class="list-item"><div><div style="font-weight:700">{{subscription.plan?.name}}</div><div class="meta">{{subscription.plan?.description}}</div></div><span class="pill">{{cap(subscription.billingInterval)}}</span></div>
+        <div class="list-item"><div><div style="font-weight:600;font-size:14px">{{subscription.plan?.name}}</div><div class="meta">{{subscription.plan?.description}}</div></div><span class="pill">{{cap(subscription.billingInterval)}}</span></div>
         <div class="grid grid-2" style="gap:10px">
-          <div class="list-item"><div><div class="meta">Status</div><div style="font-weight:700">{{cap(subscription.status)}}</div></div></div>
-          <div class="list-item"><div><div class="meta">Next billing</div><div style="font-weight:700">{{(subscription.nextBillingDate | date:'mediumDate') || '—'}}</div></div></div>
-          <div class="list-item"><div><div class="meta">Period end</div><div style="font-weight:700">{{(subscription.currentPeriodEnd | date:'mediumDate') || '—'}}</div></div></div>
-          <div class="list-item"><div><div class="meta">Provider</div><div style="font-weight:700">{{subscription.provider || 'manual'}}</div></div></div>
+          <div class="list-item"><div><div class="meta">Status</div><div style="font-weight:600;font-size:14px">{{cap(subscription.status)}}</div></div></div>
+          <div class="list-item"><div><div class="meta">Next billing</div><div style="font-weight:600;font-size:14px">{{(subscription.nextBillingDate | date:'mediumDate') || '—'}}</div></div></div>
+          <div class="list-item"><div><div class="meta">Period end</div><div style="font-weight:600;font-size:14px">{{(subscription.currentPeriodEnd | date:'mediumDate') || '—'}}</div></div></div>
+          <div class="list-item"><div><div class="meta">Provider</div><div style="font-weight:600;font-size:14px">{{subscription.provider || 'manual'}}</div></div></div>
         </div>
         <div class="row" style="gap:8px;flex-wrap:wrap">
           <button class="btn btn-secondary" (click)="cancel()" [disabled]="working">Cancel subscription</button>
@@ -42,7 +42,7 @@ import { FamilyShellComponent } from '../families/family-shell.component';
     </div>
 
     <div class="card" style="margin:0">
-      <div class="panel-head"><div><h3 style="margin:0 0 4px">Choose a plan</h3><div class="meta">Owner can select/change plan (payment integration pending).</div></div></div>
+      <div class="panel-head"><div><h3 style="margin:0 0 4px;font-size:16px">Choose a plan</h3><div class="meta">Owner can select/change plan (payment integration pending).</div></div></div>
       <div class="stack">
         <label class="label">Plan</label>
         <select class="input" [(ngModel)]="selectedPlanId"><option *ngFor="let p of plans" [value]="p.id">{{p.name}} — {{p.currency}} {{(p.monthlyPriceCents||0)/100}}/mo</option></select>
@@ -63,10 +63,10 @@ import { FamilyShellComponent } from '../families/family-shell.component';
   </div>
 
   <div class="card" style="margin:0">
-    <div class="panel-head"><div><h3 style="margin:0 0 4px">Invoices</h3><div class="meta">Billing records for this family space.</div></div></div>
+    <div class="panel-head"><div><h3 style="margin:0 0 4px;font-size:16px">Invoices</h3><div class="meta">Billing records for this family space.</div></div></div>
     <div class="stack">
       <div *ngFor="let inv of invoices" class="list-item">
-        <div><div style="font-weight:700">{{inv.invoiceNumber}}</div><div class="meta">{{cap(inv.status)}} · {{inv.currency}} {{(inv.totalCents||0)/100}} · Due {{(inv.dueAt|date:'mediumDate') || '—'}}</div></div>
+        <div><div style="font-weight:600;font-size:14px">{{inv.invoiceNumber}}</div><div class="meta">{{cap(inv.status)}} · {{inv.currency}} {{(inv.totalCents||0)/100}} · Due {{(inv.dueAt|date:'mediumDate') || '—'}}</div></div>
         <span class="pill">{{cap(inv.status)}}</span>
       </div>
       <div *ngIf="!invoices.length" class="empty">No invoices yet.</div>
