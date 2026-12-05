@@ -2,7 +2,7 @@ import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
-import { ETH_MONTHS_EN, ethMonthDays, ethToIso, gregToEth, isoToEth, todayEth } from './ethiopian-date';
+import { ETH_MONTHS_AM, ethMonthDays, ethToIso, gregToEth, isoToEth, todayEth } from './ethiopian-date';
 
 /**
  * Reusable Ethiopian/Gregorian date picker.
@@ -63,7 +63,7 @@ export class DateInputComponent implements OnInit, OnChanges {
   mode: 'ethiopian' | 'gregorian' = 'ethiopian';
   secondary: 'ethiopian' | 'gregorian' = 'gregorian';
   open = false;
-  months = ETH_MONTHS_EN;
+  months = ETH_MONTHS_AM;
   weekDays = ['Su','Mo','Tu','We','Th','Fr','Sa'];
   viewYear = todayEth().year;
   viewMonth = todayEth().month;
