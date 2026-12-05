@@ -71,8 +71,15 @@ export class LoginPage implements OnInit {
   ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
 
   submit() {
-    this.error = ''; this.loading = true;
-    this.auth.login({ email: this.email.trim(), password: this.password }).subscribe({
+    this.error = '';
+    const id = this.email.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id);
+    const idNorm = id.replace(/[\s()\-]/g,'');
+    const phoneOk = /^(\+251\d{9}|0[79]\d{8})$/.test(idNorm);
+    if (!id || !this.password) { this.error = 'Email/phone and password are required.'; this.ui.warn('Missing details', this.error); return; }
+    if (!emailOk && !phoneOk) { this.error = 'Enter a valid email address or phone number (09..., 07..., or +251...).'; this.ui.warn('Check your details', this.error); return; }
+    this.loading = true;
+    this.auth.login({ email: id, password: this.password }).subscribe({
       next: () => { this.loading = false; this.ui.success('Welcome back', 'Signed in successfully.'); this.router.navigateByUrl('/welcome'); },
       error: (e) => { this.loading = false; this.error = e?.error?.message || e?.error?.error?.message || 'Login failed. Please check your credentials.'; this.ui.error('Sign in failed', this.error); }
     });
