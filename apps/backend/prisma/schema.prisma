@@ -1,0 +1,549 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  owner
+  admin
+  moderator
+  member
+}
+
+enum MembershipStatus {
+  invited
+  pending_approval
+  active
+  rejected
+  suspended
+  removed
+}
+
+enum InvitationStatus {
+  pending
+  accepted
+  rejected
+  cancelled
+  expired
+  revoked
+}
+
+enum PostType {
+  text
+  photo
+  video
+  mixed
+  announcement
+}
+
+enum MediaStatus {
+  pending
+  uploaded
+  processing
+  ready
+  failed
+  deleted
+}
+
+enum RsvpStatus {
+  invited
+  going
+  maybe
+  declined
+}
+
+enum ConversationType {
+  direct
+  family_group
+}
+
+enum MessageType {
+  text
+  media
+  system
+}
+
+model User {
+  id                String    @id @default(uuid()) @db.Uuid
+  email             String?   @unique
+  phone             String?   @unique
+  passwordHash      String    @map("password_hash")
+  emailVerifiedAt   DateTime? @map("email_verified_at")
+  phoneVerifiedAt   DateTime? @map("phone_verified_at")
+  status            String    @default("active")
+  isPlatformAdmin   Boolean   @default(false) @map("is_platform_admin")
+  lastLoginAt       DateTime? @map("last_login_at")
+  lastActiveAt      DateTime? @map("last_active_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+
+  profile           UserProfile?
+  sessions          UserSession[]
+  memberships       FamilyMembership[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]         @relation("AuditActor")
+
+  @@map("users")
+}
+
+model UserProfile {
+  userId             String  @id @map("user_id") @db.Uuid
+  displayName        String  @map("display_name")
+  avatarMediaId      String? @map("avatar_media_id") @db.Uuid
+  avatarUrl          String? @map("avatar_url")
+  bio                String?
+  locale             String  @default("en")
+  timezone           String  @default("UTC")
+  privacyJson        Json    @default("{}") @map("privacy_json")
+  notificationPrefs  Json    @default("{}") @map("notification_prefs_json")
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserSession {
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  refreshTokenHash   String    @unique @map("refresh_token_hash")
+  tokenFamilyId      String    @map("token_family_id") @db.Uuid
+  deviceId           String?   @map("device_id")
+  deviceName         String?   @map("device_name")
+  ip                 String?
+  userAgent          String?   @map("user_agent")
+  expiresAt          DateTime  @map("expires_at")
+  revokedAt          DateTime? @map("revoked_at")
+  replacedBySessionId String?  @map("replaced_by_session_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at")
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenFamilyId])
+  @@map("user_sessions")
+}
+
+model Family {
+  id               String    @id @default(uuid()) @db.Uuid
+  name             String
+  description      String?
+  profileMediaId   String?   @map("profile_media_id") @db.Uuid
+  coverMediaId     String?   @map("cover_media_id") @db.Uuid
+  createdBy        String    @map("created_by") @db.Uuid
+  settingsJson     Json      @default("{}") @map("settings_json")
+  status           String    @default("active")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+
+  memberships      FamilyMembership[]
+  invitations      FamilyInvitation[]
+  posts            Post[]
+  mediaAssets      MediaAsset[]
+  albums           Album[]
+  memories         Memory[]
+  events           FamilyEvent[]
+  conversations    Conversation[]
+  auditLogs        AuditLog[]
+
+  @@map("families")
+}
+
+model FamilyMembership {
+  id                     String           @id @default(uuid()) @db.Uuid
+  familyId               String           @map("family_id") @db.Uuid
+  userId                 String           @map("user_id") @db.Uuid
+  role                   MembershipRole   @default(member)
+  status                 MembershipStatus @default(pending_approval)
+  relationship           String?
+  invitedByMembershipId  String?          @map("invited_by_membership_id") @db.Uuid
+  approvedByMembershipId String?          @map("approved_by_membership_id") @db.Uuid
+  joinedAt               DateTime?        @map("joined_at")
+  createdAt              DateTime         @default(now()) @map("created_at")
+  updatedAt              DateTime         @updatedAt @map("updated_at")
+
+  family                 Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  user                   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  posts                  Post[]
+  comments               Comment[]
+  reactions              Reaction[]
+  albums                 Album[]          @relation("AlbumCreator")
+  memories               Memory[]         @relation("MemoryCreator")
+  eventsCreated          FamilyEvent[]    @relation("EventCreator")
+  eventAttendees         EventAttendee[]
+  conversationMembers    ConversationMember[]
+  messages               Message[]
+
+  @@unique([familyId, userId])
+  @@index([familyId, status])
+  @@index([userId, status])
+  @@map("family_memberships")
+}
+
+model FamilyInvitation {
+  id                     String           @id @default(uuid()) @db.Uuid
+  familyId               String           @map("family_id") @db.Uuid
+  invitedByMembershipId  String           @map("invited_by_membership_id") @db.Uuid
+  targetEmail            String?          @map("target_email")
+  targetPhone            String?          @map("target_phone")
+  targetUserId           String?          @map("target_user_id") @db.Uuid
+  role                   MembershipRole   @default(member)
+  relationship           String?
+  tokenHash              String           @unique @map("token_hash")
+  status                 InvitationStatus @default(pending)
+  expiresAt              DateTime         @map("expires_at")
+  acceptedAt             DateTime?        @map("accepted_at")
+  respondedAt            DateTime?        @map("responded_at")
+  createdAt              DateTime         @default(now()) @map("created_at")
+  updatedAt              DateTime         @updatedAt @map("updated_at")
+
+  family                 Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+
+  @@index([familyId, status])
+  @@map("family_invitations")
+}
+
+model Post {
+  id                 String     @id @default(uuid()) @db.Uuid
+  familyId           String     @map("family_id") @db.Uuid
+  authorMembershipId String     @map("author_membership_id") @db.Uuid
+  type               PostType   @default(text)
+  body               String?
+  visibility         String     @default("family")
+  isPinned           Boolean    @default(false) @map("is_pinned")
+  commentCount       Int        @default(0) @map("comment_count")
+  reactionCount      Int        @default(0) @map("reaction_count")
+  publishedAt        DateTime   @default(now()) @map("published_at")
+  editedAt           DateTime?  @map("edited_at")
+  deletedAt          DateTime?  @map("deleted_at")
+  createdAt          DateTime   @default(now()) @map("created_at")
+  updatedAt          DateTime   @updatedAt @map("updated_at")
+
+  family             Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  author             FamilyMembership @relation(fields: [authorMembershipId], references: [id])
+  media              PostMedia[]
+  comments           Comment[]
+
+  @@index([familyId, publishedAt(sort: Desc), id(sort: Desc)])
+  @@map("posts")
+}
+
+model PostMedia {
+  postId       String @map("post_id") @db.Uuid
+  mediaAssetId String @map("media_asset_id") @db.Uuid
+  familyId     String @map("family_id") @db.Uuid
+  sortOrder    Int    @default(0) @map("sort_order")
+  post         Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  media        MediaAsset @relation(fields: [mediaAssetId], references: [id])
+
+  @@id([postId, mediaAssetId])
+  @@map("post_media")
+}
+
+model Comment {
+  id                 String    @id @default(uuid()) @db.Uuid
+  familyId           String    @map("family_id") @db.Uuid
+  postId             String?   @map("post_id") @db.Uuid
+  memoryId           String?   @map("memory_id") @db.Uuid
+  authorMembershipId String    @map("author_membership_id") @db.Uuid
+  parentCommentId    String?   @map("parent_comment_id") @db.Uuid
+  body               String
+  editedAt           DateTime? @map("edited_at")
+  deletedAt          DateTime? @map("deleted_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  post               Post?            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  memory             Memory?          @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  author             FamilyMembership @relation(fields: [authorMembershipId], references: [id])
+  parent             Comment?         @relation("CommentReplies", fields: [parentCommentId], references: [id])
+  replies            Comment[]        @relation("CommentReplies")
+
+  @@index([postId, createdAt])
+  @@map("comments")
+}
+
+model Reaction {
+  id         String   @id @default(uuid()) @db.Uuid
+  familyId   String   @map("family_id") @db.Uuid
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id") @db.Uuid
+  memberId   String   @map("member_id") @db.Uuid
+  type       String   @default("like")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  member     FamilyMembership @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([targetType, targetId, memberId])
+  @@index([targetType, targetId])
+  @@map("reactions")
+}
+
+model MediaAsset {
+  id               String      @id @default(uuid()) @db.Uuid
+  familyId         String      @map("family_id") @db.Uuid
+  ownerMembershipId String?    @map("owner_membership_id") @db.Uuid
+  purpose          String
+  storageKey       String      @map("storage_key")
+  bucket           String
+  originalFilename String?     @map("original_filename")
+  mimeType         String?     @map("mime_type")
+  sizeBytes        Int?        @map("size_bytes")
+  width            Int?
+  height           Int?
+  durationSeconds  Float?      @map("duration_seconds")
+  status           MediaStatus @default(pending)
+  variantsJson     Json        @default("[]") @map("variants_json")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+  deletedAt        DateTime?   @map("deleted_at")
+
+  family           Family      @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  postMedia        PostMedia[]
+  albumMedia       AlbumMedia[]
+  memoryMedia      MemoryMedia[]
+  messageMedia     MessageMedia[]
+
+  @@index([familyId, createdAt(sort: Desc)])
+  @@map("media_assets")
+}
+
+model Album {
+  id                  String    @id @default(uuid()) @db.Uuid
+  familyId            String    @map("family_id") @db.Uuid
+  createdByMembershipId String  @map("created_by_membership_id") @db.Uuid
+  title               String
+  description         String?
+  coverMediaId        String?   @map("cover_media_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  family              Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdBy           FamilyMembership @relation("AlbumCreator", fields: [createdByMembershipId], references: [id])
+  media               AlbumMedia[]
+
+  @@index([familyId, createdAt(sort: Desc)])
+  @@map("albums")
+}
+
+model AlbumMedia {
+  albumId      String @map("album_id") @db.Uuid
+  mediaAssetId String @map("media_asset_id") @db.Uuid
+  familyId     String @map("family_id") @db.Uuid
+  sortOrder    Int    @default(0) @map("sort_order")
+  caption      String?
+  album        Album      @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  media        MediaAsset @relation(fields: [mediaAssetId], references: [id])
+
+  @@id([albumId, mediaAssetId])
+  @@map("album_media")
+}
+
+model Memory {
+  id                  String    @id @default(uuid()) @db.Uuid
+  familyId            String    @map("family_id") @db.Uuid
+  createdByMembershipId String  @map("created_by_membership_id") @db.Uuid
+  title               String
+  description         String?
+  memoryDate          DateTime? @map("memory_date") @db.Date
+  location            String?
+  category            String    @default("historical")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  family              Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdBy           FamilyMembership @relation("MemoryCreator", fields: [createdByMembershipId], references: [id])
+  media               MemoryMedia[]
+  comments            Comment[]
+
+  @@index([familyId, memoryDate(sort: Desc)])
+  @@map("memories")
+}
+
+model MemoryMedia {
+  memoryId     String @map("memory_id") @db.Uuid
+  mediaAssetId String @map("media_asset_id") @db.Uuid
+  familyId     String @map("family_id") @db.Uuid
+  sortOrder    Int    @default(0) @map("sort_order")
+  memory       Memory     @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  media        MediaAsset @relation(fields: [mediaAssetId], references: [id])
+
+  @@id([memoryId, mediaAssetId])
+  @@map("memory_media")
+}
+
+model FamilyEvent {
+  id                  String    @id @default(uuid()) @db.Uuid
+  familyId            String    @map("family_id") @db.Uuid
+  createdByMembershipId String  @map("created_by_membership_id") @db.Uuid
+  title               String
+  description         String?
+  location            String?
+  startAtUtc          DateTime  @map("start_at_utc")
+  endAtUtc            DateTime  @map("end_at_utc")
+  timezone            String    @default("UTC")
+  recurrenceRule      String?   @map("recurrence_rule")
+  coverMediaId        String?   @map("cover_media_id") @db.Uuid
+  status              String    @default("scheduled")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  family              Family           @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdBy           FamilyMembership @relation("EventCreator", fields: [createdByMembershipId], references: [id])
+  attendees           EventAttendee[]
+
+  @@index([familyId, startAtUtc])
+  @@map("family_events")
+}
+
+model EventAttendee {
+  eventId      String     @map("event_id") @db.Uuid
+  familyId     String     @map("family_id") @db.Uuid
+  membershipId String     @map("membership_id") @db.Uuid
+  rsvpStatus   RsvpStatus @default(invited) @map("rsvp_status")
+  respondedAt  DateTime?  @map("responded_at")
+  note         String?
+  event        FamilyEvent      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  member       FamilyMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, membershipId])
+  @@map("event_attendees")
+}
+
+model Conversation {
+  id                  String           @id @default(uuid()) @db.Uuid
+  familyId            String           @map("family_id") @db.Uuid
+  type                ConversationType @default(direct)
+  title               String?
+  createdByMembershipId String?        @map("created_by_membership_id") @db.Uuid
+  lastMessageAt       DateTime?        @map("last_message_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+
+  family              Family               @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  members             ConversationMember[]
+  messages            Message[]
+
+  @@index([familyId, lastMessageAt(sort: Desc)])
+  @@map("conversations")
+}
+
+model ConversationMember {
+  conversationId   String   @map("conversation_id") @db.Uuid
+  familyId         String   @map("family_id") @db.Uuid
+  membershipId     String   @map("membership_id") @db.Uuid
+  role             String   @default("member")
+  lastReadAt       DateTime? @map("last_read_at")
+  joinedAt         DateTime @default(now()) @map("joined_at")
+
+  conversation     Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  member           FamilyMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, membershipId])
+  @@index([membershipId])
+  @@map("conversation_members")
+}
+
+model Message {
+  id                 String      @id @default(uuid()) @db.Uuid
+  conversationId     String      @map("conversation_id") @db.Uuid
+  familyId           String      @map("family_id") @db.Uuid
+  senderMembershipId String      @map("sender_membership_id") @db.Uuid
+  body               String?
+  messageType        MessageType @default(text) @map("message_type")
+  createdAt          DateTime    @default(now()) @map("created_at")
+  editedAt           DateTime?   @map("edited_at")
+  deletedAt          DateTime?   @map("deleted_at")
+
+  conversation       Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender             FamilyMembership @relation(fields: [senderMembershipId], references: [id])
+  media              MessageMedia[]
+
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@map("messages")
+}
+
+model MessageMedia {
+  messageId    String @map("message_id") @db.Uuid
+  mediaAssetId String @map("media_asset_id") @db.Uuid
+  familyId     String @map("family_id") @db.Uuid
+  message      Message    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  media        MediaAsset @relation(fields: [mediaAssetId], references: [id])
+
+  @@id([messageId, mediaAssetId])
+  @@map("message_media")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String?   @map("family_id") @db.Uuid
+  type      String
+  title     String
+  body      String?
+  dataJson  Json      @default("{}") @map("data_json")
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id                 String   @id @default(uuid()) @db.Uuid
+  familyId           String?  @map("family_id") @db.Uuid
+  actorUserId        String?  @map("actor_user_id") @db.Uuid
+  actorMembershipId  String?  @map("actor_membership_id") @db.Uuid
+  action             String
+  targetType         String?  @map("target_type")
+  targetId           String?  @map("target_id") @db.Uuid
+  outcome            String   @default("success")
+  metadataJson       Json     @default("{}") @map("metadata_json")
+  ip                 String?
+  userAgent          String?  @map("user_agent")
+  traceId            String?  @map("trace_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  family             Family?  @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  actor              User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([familyId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+
+model SystemLookup {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique
+  label     String?
+  itemsJson Json     @default("[]") @map("items_json")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("system_lookups")
+}
+
+
+model SubscriptionPlan {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique
+  name        String
+  description String?
+  priceCents  Int      @default(0) @map("price_cents")
+  currency    String   @default("USD")
+  interval    String   @default("month")
+  isActive    Boolean  @default(true) @map("is_active")
+  limitsJson  Json     @default("{}") @map("limits_json")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("subscription_plans")
+}

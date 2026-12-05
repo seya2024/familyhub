@@ -1,0 +1,105 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
+import { UiService } from '../../core/ui.service';
+
+declare const google: any;
+
+@Component({
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  template: `
+  <div class="auth-wrap">
+    <div class="auth-hero">
+      <div>
+        <div class="brand" style="margin-bottom:18px"><div class="brand-mark" style="width:42px;height:42px;border-radius:14px">FH</div><div><div class="brand-name" style="color:#fff">FamilyHub</div><div class="brand-sub" style="color:rgba(255,255,255,.8)">Private family spaces</div></div></div>
+        <div class="eyebrow">Private & invitation-only</div>
+        <h1>A warm, secure home for your family's moments.</h1>
+        <p>Share memories, plan events, stay connected, and keep everything in one private family space designed for every generation.</p>
+      </div>
+      <div class="hero-points">
+        <div class="hero-point"><div class="hero-point-icon">🔒</div><div><div style="font-weight:700">Private by design</div><div class="meta" style="color:rgba(255,255,255,.82)">No public discovery. Invitation-only family spaces.</div></div></div>
+        <div class="hero-point"><div class="hero-point-icon">📸</div><div><div style="font-weight:700">Memories that last</div><div class="meta" style="color:rgba(255,255,255,.82)">Photos, stories, albums, and milestones in one place.</div></div></div>
+        <div class="hero-point"><div class="hero-point-icon">💬</div><div><div style="font-weight:700">Stay connected</div><div class="meta" style="color:rgba(255,255,255,.82)">Feed, chat, events, and reminders for your whole family.</div></div></div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <h2>Welcome back</h2>
+        <p class="sub">Sign in to continue to your family space.</p>
+
+        <form (ngSubmit)="submit()" class="stack">
+          <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" placeholder="you@example.com" required></div>
+          <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" placeholder="Enter your password" required></div>
+          <button class="btn btn-primary" type="submit" [disabled]="loading" style="width:100%;padding:13px 16px;display:inline-flex;align-items:center;justify-content:center;gap:10px"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Signing in...' : 'Sign in'}}</button>
+          <div class="error" *ngIf="error">{{error}}</div>
+        </form>
+
+        <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><div style="flex:1;height:1px;background:var(--border)"></div><div class="meta">or</div><div style="flex:1;height:1px;background:var(--border)"></div></div>
+
+        <button type="button" class="btn btn-secondary" style="width:100%;padding:12px 16px;justify-content:center;gap:10px;margin-bottom:10px" (click)="googleSignIn()">
+          <span style="width:18px;height:18px;display:inline-grid;place-items:center;font-weight:800;color:#4285F4">G</span>
+          <span>{{googleEnabled ? 'Continue with Google' : 'Continue with Google (setup required)'}}</span>
+        </button>
+        <div id="googleBtnHost" style="display:flex;justify-content:center;margin-bottom:10px"></div>
+        <div class="meta" *ngIf="googleChecked && !googleEnabled" style="margin:-4px 0 12px 0;text-align:center">Google sign-in is not configured. Set <code>GOOGLE_CLIENT_ID</code> in backend env.</div>
+
+        <div class="auth-footer">Need an account? <a routerLink="/register">Create one</a></div>
+      </div>
+    </div>
+  </div>`
+})
+export class LoginPage implements OnInit {
+  email = ''; password = ''; loading = false; error = '';
+  googleEnabled = false; googleChecked = false; googleClientId = '';
+  constructor(private auth: AuthService, private router: Router, private ui: UiService) {}
+  ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
+
+  submit() {
+    this.error = ''; this.loading = true;
+    this.auth.login({ email: this.email, password: this.password }).subscribe({
+      next: () => { this.loading = false; this.ui.success('Welcome back', 'Signed in successfully.'); this.router.navigateByUrl('/welcome'); },
+      error: (e) => { this.loading = false; this.error = e?.error?.message || e?.error?.error?.message || 'Login failed. Please check your credentials.'; this.ui.error('Sign in failed', this.error); }
+    });
+  }
+
+  googleSignIn() {
+    if (!this.googleEnabled || !this.googleClientId) { this.ui.warn('Google sign-in not configured', 'Set GOOGLE_CLIENT_ID in backend environment to enable Google login.'); return; }
+    this.loadGoogleScript().then(() => {
+      try { google.accounts.id.initialize({ client_id: this.googleClientId, callback: (resp: any) => this.handleGoogle(resp) }); google.accounts.id.prompt(); }
+      catch { this.ui.error('Google sign-in failed', 'Could not start Google sign-in.'); }
+    }).catch(() => this.ui.error('Google sign-in failed', 'Could not load Google script.'));
+  }
+
+  private handleGoogle(resp: any) {
+    const cred = resp?.credential; if (!cred) { this.ui.error('Google sign-in failed', 'No credential returned.'); return; }
+    this.loading = true;
+    this.auth.google(cred).subscribe({
+      next: () => { this.loading = false; this.ui.success('Welcome', 'Signed in with Google.'); this.router.navigateByUrl('/welcome'); },
+      error: (e: any) => { this.loading = false; this.ui.error('Google sign-in failed', e?.error?.message || e?.error?.error?.message || 'Could not sign in with Google.'); }
+    });
+  }
+
+  private maybeRenderGoogle() {
+    this.loadGoogleScript().then(() => {
+      try {
+        const host = document.getElementById('googleBtnHost'); if (!host) return;
+        google.accounts.id.initialize({ client_id: this.googleClientId, callback: (resp: any) => this.handleGoogle(resp) });
+        google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', width: 320, text: 'continue_with', shape: 'pill' });
+      } catch {}
+    }).catch(() => {});
+  }
+
+  private loadGoogleScript(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if ((window as any).google?.accounts?.id) return resolve();
+      const existing = document.getElementById('google-gsi') as HTMLScriptElement | null;
+      if (existing) { existing.addEventListener('load', () => resolve()); existing.addEventListener('error', () => reject()); return; }
+      const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true; s.id = 'google-gsi';
+      s.onload = () => resolve(); s.onerror = () => reject(); document.head.appendChild(s);
+    });
+  }
+}

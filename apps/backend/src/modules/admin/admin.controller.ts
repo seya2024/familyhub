@@ -1,0 +1,17 @@
+/**
+ * FamilyHub - apps/backend/src/modules/admin/admin.controller.ts
+ * Purpose: part of the FamilyHub backend/frontend application implementation.
+ */
+import { Controller, Get } from '@nestjs/common';
+import { CurrentUser } from '../../common/auth/current-user.decorator';
+import type { AuthUser } from '../../common/auth/current-user.decorator';
+import { AdminService } from './admin.service';
+@Controller('admin')
+/** export class definition. */
+export class AdminController {
+  constructor(private readonly admin: AdminService) {}
+  @Get('dashboard') dashboard(@CurrentUser() user: AuthUser) { return this.admin.dashboard(user); }
+  @Get('users') users(@CurrentUser() user: AuthUser) { return this.admin.users(user); }
+  @Get('families') families(@CurrentUser() user: AuthUser) { return this.admin.families(user); }
+  @Get('audit-logs') audit(@CurrentUser() user: AuthUser) { return this.admin.audit(user); }
+}

@@ -1,0 +1,173 @@
+/**
+ * FamilyHub - apps/backend/src/modules/auth/auth.service.ts
+ * Purpose: part of the FamilyHub backend/frontend application implementation.
+ */
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import * as argon2 from 'argon2';
+import { createHash, randomBytes, randomUUID } from 'crypto';
+import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+
+type SessionMeta = { ip?: string; userAgent?: string; deviceName?: string };
+
+@Injectable()
+/** export class definition. */
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
+    private readonly config: ConfigService,
+  ) {}
+
+  /** Handles this operation. */
+  async register(dto: { email: string; password: string; displayName: string }, meta: SessionMeta) {
+    const email = dto.email.toLowerCase().trim();
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) throw new BadRequestException('Email already in use');
+    const passwordHash = await argon2.hash(dto.password);
+    const user = await this.prisma.user.create({
+      data: {
+        email,
+        passwordHash,
+        profile: { create: { displayName: dto.displayName.trim() } },
+      },
+      include: { profile: true },
+    });
+    const safe = user!;
+    const tokens = await this.issueTokens(safe.id, safe.email, safe.isPlatformAdmin, meta);
+    return { user: this.safeUser(safe), ...tokens };
+  }
+
+  /** Handles this operation. */
+  async login(dto: { email: string; password: string }, meta: SessionMeta) {
+    const email = dto.email.toLowerCase().trim();
+    const user = await this.prisma.user.findUnique({ where: { email }, include: { profile: true } });
+    if (!user || user.deletedAt || user.status !== 'active') throw new UnauthorizedException('Invalid credentials');
+    const ok = await argon2.verify(user.passwordHash, dto.password).catch(() => false);
+    if (!ok) throw new UnauthorizedException('Invalid credentials');
+    await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), lastActiveAt: new Date() } });
+    const tokens = await this.issueTokens(user.id, user.email, user.isPlatformAdmin, meta);
+    return { user: this.safeUser(user), ...tokens };
+  }
+
+  /** Handles this operation. */
+  async refresh(rawRefreshToken: string | undefined, meta: SessionMeta) {
+    if (!rawRefreshToken) throw new UnauthorizedException('Missing refresh token');
+    const tokenHash = this.hashToken(rawRefreshToken);
+    const session = await this.prisma.userSession.findUnique({ where: { refreshTokenHash: tokenHash }, include: { user: { include: { profile: true } } } });
+    if (!session || session.revokedAt || session.expiresAt < new Date()) {
+      // reuse detection: if a revoked token is reused, revoke family
+      if (session?.revokedAt) {
+        await this.prisma.userSession.updateMany({ where: { tokenFamilyId: session.tokenFamilyId, revokedAt: null }, data: { revokedAt: new Date() } });
+      }
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+    await this.prisma.userSession.update({ where: { id: session.id }, data: { revokedAt: new Date() } });
+    const tokens = await this.issueTokens(session.user.id, session.user.email, session.user.isPlatformAdmin, meta, session.tokenFamilyId);
+    await this.prisma.userSession.update({ where: { refreshTokenHash: this.hashToken(tokens.refreshToken) }, data: { replacedBySessionId: undefined } }).catch(() => undefined);
+    return { user: this.safeUser(session.user), ...tokens };
+  }
+
+  /** Handles this operation. */
+  async logout(rawRefreshToken: string | undefined) {
+    if (!rawRefreshToken) return { success: true };
+    const tokenHash = this.hashToken(rawRefreshToken);
+    await this.prisma.userSession.updateMany({ where: { refreshTokenHash: tokenHash, revokedAt: null }, data: { revokedAt: new Date() } });
+    return { success: true };
+  }
+
+  /** Handles this operation. */
+  async me(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, include: { profile: true } });
+    if (!user) throw new UnauthorizedException();
+    return this.safeUser(user);
+  }
+
+  /** Sign in/up with Google ID token (Google Identity Services). */
+  async googleLogin(dto: { credential: string }, meta: SessionMeta) {
+    const credential = (dto.credential || '').trim();
+    if (!credential) throw new BadRequestException('Missing Google credential');
+    // Verify token with Google (no secret stored in code).
+    const resp = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential));
+    if (!resp.ok) throw new UnauthorizedException('Invalid Google sign-in token');
+    const payload: any = await resp.json();
+    const email = String(payload?.email || '').toLowerCase().trim();
+    const emailVerified = String(payload?.email_verified) === 'true' || payload?.email_verified === true;
+    const aud = String(payload?.aud || '');
+    const expectedAud = (this.config.get<string>('GOOGLE_CLIENT_ID') || process.env.GOOGLE_CLIENT_ID || '').trim();
+    if (expectedAud && aud !== expectedAud) throw new UnauthorizedException('Google token audience mismatch');
+    if (!email || !emailVerified) throw new UnauthorizedException('Google account email is not verified');
+
+    let user = await this.prisma.user.findUnique({ where: { email }, include: { profile: true } });
+    if (user && (user.deletedAt || user.status !== 'active')) throw new UnauthorizedException('Account is not active');
+    if (!user) {
+      const randomPasswordHash = await argon2.hash(randomBytes(32).toString('hex') + Date.now());
+      const displayName = String(payload?.name || email.split('@')[0] || 'User').slice(0, 120);
+      const avatarUrl = payload?.picture ? String(payload.picture) : undefined;
+      user = await this.prisma.user.create({
+        data: {
+          email,
+          passwordHash: randomPasswordHash,
+          emailVerifiedAt: new Date(),
+          profile: { create: { displayName, avatarUrl } },
+        },
+        include: { profile: true },
+      });
+    } else {
+      // Update profile avatar/name if missing.
+      const displayName = user.profile?.displayName || String(payload?.name || '').slice(0, 120) || undefined;
+      const avatarUrl = user.profile?.avatarUrl || (payload?.picture ? String(payload.picture) : undefined);
+      await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), lastActiveAt: new Date(), emailVerifiedAt: user.emailVerifiedAt || new Date() } });
+      if (user.profile) {
+        await this.prisma.userProfile.update({ where: { userId: user.id }, data: { ...(displayName ? { displayName } : {}), ...(avatarUrl ? { avatarUrl } : {}) } }).catch(() => undefined);
+      }
+      user = await this.prisma.user.findUnique({ where: { id: user.id }, include: { profile: true } }) as any;
+    }
+    if (!user) throw new UnauthorizedException('Account not found');
+    const tokens = await this.issueTokens(user.id, user.email, user.isPlatformAdmin, meta);
+    return { user: this.safeUser(user), ...tokens };
+  }
+
+  private async issueTokens(userId: string, email: string | null, isPlatformAdmin: boolean, meta: SessionMeta, tokenFamilyId?: string) {
+    const accessToken = await this.jwt.signAsync(
+      { sub: userId, email, isPlatformAdmin },
+      {
+        secret: this.config.get<string>('JWT_ACCESS_SECRET') ?? 'change-me-access-secret',
+        expiresIn: (this.config.get<string>('JWT_ACCESS_TTL') ?? '15m') as any,
+      },
+    );
+    const refreshToken = randomBytes(48).toString('base64url');
+    const refreshTokenHash = this.hashToken(refreshToken);
+    const days = Number(this.config.get<string>('JWT_REFRESH_TTL_DAYS') ?? 30);
+    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    await this.prisma.userSession.create({
+      data: {
+        userId,
+        refreshTokenHash,
+        tokenFamilyId: tokenFamilyId ?? randomUUID(),
+        ip: meta.ip,
+        userAgent: meta.userAgent,
+        deviceName: meta.deviceName,
+        expiresAt,
+      },
+    });
+    return { accessToken, refreshToken, expiresAt };
+  }
+
+  private hashToken(token: string) {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  private safeUser(user: any) {
+    return {
+      id: user.id,
+      email: user.email,
+      phone: user.phone,
+      status: user.status,
+      isPlatformAdmin: user.isPlatformAdmin,
+      profile: user.profile,
+      createdAt: user.createdAt,
+    };
+  }
+}

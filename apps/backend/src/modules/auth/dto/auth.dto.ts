@@ -1,0 +1,42 @@
+/**
+ * FamilyHub - apps/backend/src/modules/auth/dto/auth.dto.ts
+ * Purpose: part of the FamilyHub backend/frontend application implementation.
+ */
+import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+
+/** export class definition. */
+export class RegisterDto {
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  @MinLength(10)
+  password!: string;
+
+  @IsString()
+  @MinLength(2)
+  displayName!: string;
+}
+
+/** export class definition. */
+export class LoginDto {
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  password!: string;
+}
+
+/** export class definition. */
+export class RefreshDto {
+  @IsOptional()
+  @IsString()
+  refreshToken?: string;
+}
+
+
+/** Google Identity Services credential (ID token). */
+export class GoogleAuthDto {
+  @IsString()
+  credential!: string;
+}
