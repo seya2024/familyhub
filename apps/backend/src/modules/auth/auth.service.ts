@@ -20,16 +20,40 @@ export class AuthService {
     private readonly config: ConfigService,
   ) {}
 
+  /** Normalize Ethiopian phone formats (09..., 07..., +251...) for consistent storage/lookup. */
+  private normalizePhone(raw?: string | null) {
+    const v = (raw || '').trim().replace(/[\s()-]/g, '');
+    if (!v) return null;
+    if (/^\+251\d{9}$/.test(v)) return v;
+    if (/^0[79]\d{8}$/.test(v)) return '+251' + v.slice(1);
+    return v;
+  }
+  private phoneLookupCandidates(raw: string) {
+    const v = (raw || '').trim().replace(/[\s()-]/g, '');
+    const out = new Set<string>();
+    if (v) out.add(v);
+    const n = this.normalizePhone(v);
+    if (n) out.add(n);
+    if (/^\+251\d{9}$/.test(v)) out.add('0' + v.slice(4));
+    if (/^0[79]\d{8}$/.test(v)) out.add('+251' + v.slice(1));
+    return [...out];
+  }
+
   /** Handles this operation. */
   async register(dto: { email: string; password: string; displayName: string; phone?: string }, meta: SessionMeta) {
     const email = dto.email.toLowerCase().trim();
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) throw new BadRequestException('Email already in use');
     const passwordHash = await argon2.hash(dto.password);
+    const phone = this.normalizePhone(dto.phone);
+    if (phone) {
+      const existingPhone = await this.prisma.user.findFirst({ where: { phone: { in: this.phoneLookupCandidates(phone) } } });
+      if (existingPhone) throw new BadRequestException('Phone number already in use');
+    }
     const user = await this.prisma.user.create({
       data: {
         email,
-        phone: dto.phone?.trim() || null,
+        phone,
         passwordHash,
         profile: { create: { displayName: dto.displayName.trim() } },
       },
@@ -46,7 +70,7 @@ export class AuthService {
     const isEmail = identifier.includes('@');
     const user = isEmail
       ? await this.prisma.user.findUnique({ where: { email: identifier.toLowerCase() }, include: { profile: true } })
-      : await this.prisma.user.findUnique({ where: { phone: identifier }, include: { profile: true } });
+      : await this.prisma.user.findFirst({ where: { phone: { in: this.phoneLookupCandidates(identifier) } }, include: { profile: true } });
     if (!user || user.deletedAt || user.status !== 'active') throw new UnauthorizedException('Invalid credentials');
     const ok = await argon2.verify(user.passwordHash, dto.password).catch(() => false);
     if (!ok) throw new UnauthorizedException('Invalid credentials');
