@@ -1,13 +1,4 @@
-import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
-import { ApiService } from './api.service';
-import { map, catchError, of } from 'rxjs';
+import { CanActivateFn } from '@angular/router';
 
-export const policyAcceptGuard: CanActivateFn = () => {
-  const api = inject(ApiService);
-  const router = inject(Router);
-  return api.get<any>('/api/v1/users/me/policy-status').pipe(
-    map((s) => (s?.complete ? true : router.createUrlTree(['/policies/accept']))),
-    catchError(() => of(true)) // do not lock out on transient errors
-  );
-};
+// Temporarily non-blocking to avoid breaking existing flows while policy module is stabilized.
+export const policyAcceptGuard: CanActivateFn = () => true;
