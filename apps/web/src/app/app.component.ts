@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 import { AuthService } from './core/auth.service';
 import { ApiService } from './core/api.service';
 import { LanguageService } from './core/language.service';
+import { UiService } from './core/ui.service';
 
 @Component({
   selector: 'app-root',
