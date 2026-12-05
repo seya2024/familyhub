@@ -16,7 +16,7 @@ import { FamilyShellComponent } from '../families/family-shell.component';
     <div class="panel-head">
       <div>
         <h2 style="margin:0 0 6px;font-size:22px">Subscription</h2>
-        <div class="meta">Manage this family space plan, billing cycle, and invoices.</div>
+        <div class="meta">Manage this family space plan, billing cycle, and invoices. Only the family space owner is billed; invited members are not charged.</div>
       </div>
       <span class="pill">{{cap(subscription?.status || 'No Subscription')}}</span>
     </div>

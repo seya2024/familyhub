@@ -24,6 +24,8 @@ const DEFAULTS: Def[] = [
   { key:'family.max_members', category:'family', dataType:'number', value:50 },
   { key:'family.invitation_expiry_days', category:'family', dataType:'number', value:7 },
   { key:'subscription.enabled', category:'subscription', dataType:'boolean', value:true, isPublic:true },
+  { key:'subscription.required_for_system_use', category:'subscription', dataType:'boolean', value:false, description:'If enabled, an active subscription is required to use the system. If disabled, subscription requirements are inactive.', isPublic:true },
+  { key:'subscription.charge_scope', category:'subscription', dataType:'string', value:'family_space_owner', description:'Billing scope. family_space_owner = only the family space owner is charged; invited members are not charged.', isPublic:true },
   { key:'subscription.default_currency', category:'subscription', dataType:'string', value:'ETB', isPublic:true },
   { key:'subscription.allow_upgrades', category:'subscription', dataType:'boolean', value:true },
   { key:'subscription.allow_downgrades', category:'subscription', dataType:'boolean', value:true },
