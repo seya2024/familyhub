@@ -44,7 +44,7 @@ import { LanguageService } from './core/language.service';
 
         <div style="margin-top:auto;padding-top:24px;border-top:1px solid var(--border)">
           <div class="row" style="gap:10px;align-items:center">
-            <div class="avatar" style="overflow:hidden"><img *ngIf="user?.avatarUrl" [src]="user.avatarUrl" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span *ngIf="!user?.avatarUrl">{{(user?.displayName||user?.email||'A').slice(0,1)}}</span></div>
+            <div class="avatar" style="overflow:hidden"><img *ngIf="user?.avatarUrl || user?.profile?.avatarUrl" [src]="user?.avatarUrl || user?.profile?.avatarUrl" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span *ngIf="!(user?.avatarUrl || user?.profile?.avatarUrl)">{{(user?.displayName||user?.profile?.displayName||user?.email||'A').slice(0,1)}}</span></div>
             <div style="min-width:0">
               <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{user?.displayName || 'Admin'}}</div>
               <div class="meta" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{user?.email}}</div>
