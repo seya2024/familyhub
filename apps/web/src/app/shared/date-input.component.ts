@@ -1,7 +1,7 @@
 import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../core/api.service';
+import { CalendarConfigService } from '../core/calendar-config.service';
 import { ETH_MONTHS_AM, ethMonthDays, ethToIso, gregToEth, isoToEth, todayEth } from './ethiopian-date';
 
 /**
@@ -75,19 +75,9 @@ export class DateInputComponent implements OnInit, OnChanges {
   ngOnInit() { this.cal.load(); this.applyMode(); this.cal.modeChanges().subscribe(() => this.applyMode()); this.syncView(); }
   ngOnChanges(changes: SimpleChanges) { if (changes['value']) this.syncView(); }
 
-  loadConfig() {
-    this.api.get<any[]>('/api/v1/system-config/public').subscribe({
-      next: (rows) => {
-        const list = Array.isArray(rows) ? rows : [];
-        const p = list.find((r: any) => r.key === 'localization.calendar_system');
-        const s = list.find((r: any) => r.key === 'localization.secondary_calendar_system');
-        const pv = String(p?.value ?? '').toLowerCase();
-        const sv = String(s?.value ?? '').toLowerCase();
-        this.mode = (pv === 'gregorian' || pv === 'ge' || pv === 'gc') ? 'gregorian' : 'ethiopian';
-        this.secondary = (sv === 'ethiopian' || sv === 'ec' || sv === 'et') ? 'ethiopian' : 'gregorian';
-      },
-      error: () => { this.mode = 'ethiopian'; this.secondary = 'gregorian'; }
-    });
+  applyMode() {
+    this.mode = this.cal.mode;
+    this.secondary = this.cal.secondary;
   }
 
   syncView() {
