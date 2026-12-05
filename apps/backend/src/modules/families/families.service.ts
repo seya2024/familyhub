@@ -6,11 +6,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { MembershipRole, MembershipStatus } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { MembershipsService } from '../memberships/memberships.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 /** export class definition. */
 export class FamiliesService {
-  constructor(private readonly prisma: PrismaService, private readonly memberships: MembershipsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly memberships: MembershipsService, private readonly notifications: NotificationsService) {}
 
   /** Handles this operation. */
   async create(userId: string, dto: { name: string; description?: string }) {

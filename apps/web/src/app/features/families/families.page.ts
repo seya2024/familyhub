@@ -73,7 +73,10 @@ import { AuthService } from '../../core/auth.service';
                 </table>
               </div>
             </span>
-            <span style="color:var(--primary);font-weight:700">Open space</span>
+            <div class="row" style="gap:10px;align-items:center">
+              <span style="color:var(--primary);font-weight:700">Open space</span>
+              <button *ngIf="m.role==='owner'" class="btn btn-ghost btn-sm" style="color:#DC2626;padding:4px 8px" (click)="archiveFamily($event, m.family)">Remove</button>
+            </div>
           </div>
           </div>
         </a>
@@ -112,4 +115,14 @@ export class FamiliesPage implements OnInit {
     }
   }
   create() { this.error=''; if(!this.name.trim()) { this.error='Family name is required.'; return; } this.api.post<any>('/api/v1/families', { name: this.name, description: this.description }).subscribe({ next: () => { this.name=''; this.description=''; this.showCreate=false; this.load(); }, error: (e) => this.error = e?.error?.message || e?.error?.error?.message || 'Failed to create family space.' }); }
+
+  archiveFamily(ev: Event, family: any) {
+    ev.preventDefault(); ev.stopPropagation();
+    const ok = window.confirm(`Remove "${family?.name || 'this family space'}"? Members will be notified that the family space is closed.`);
+    if (!ok) return;
+    this.api.post(`/api/v1/families/${family.id}/archive`, {}).subscribe({
+      next: () => { this.load(); },
+      error: (e) => { this.error = e?.error?.message || 'Could not remove family space.'; }
+    });
+  }
 }
