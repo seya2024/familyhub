@@ -151,6 +151,8 @@ model Family {
   conversations    Conversation[]
   auditLogs        AuditLog[]
 
+  familySubscriptions FamilySubscription[]
+
   @@map("families")
 }
 
@@ -547,6 +549,11 @@ model SubscriptionPlan {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
+  features               SubscriptionPlanFeature[]
+  subscriptions          FamilySubscription[]
+  oldPlanHistory         SubscriptionHistory[]    @relation("OldPlan")
+  newPlanHistory         SubscriptionHistory[]    @relation("NewPlan")
+
   @@map("subscription_plans")
 }
 
@@ -595,4 +602,109 @@ model PolicyAcceptance {
 
   @@unique([userId, policyVersionId])
   @@map("policy_acceptances")
+}
+
+
+model SubscriptionPlanFeature {
+  id          String           @id @default(uuid()) @db.Uuid
+  planId      String           @map("plan_id") @db.Uuid
+  featureKey  String           @map("feature_key")
+  featureName String           @map("feature_name")
+  description String?
+  isEnabled   Boolean          @default(true) @map("is_enabled")
+  limitValue  Int?             @map("limit_value")
+  configJson  Json             @default("{}") @map("config_json")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  plan        SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, featureKey])
+  @@map("subscription_plan_features")
+}
+
+model FamilySubscription {
+  id                 String                @id @default(uuid()) @db.Uuid
+  familyId           String                @map("family_id") @db.Uuid
+  planId             String                @map("plan_id") @db.Uuid
+  status             String                @default("pending")
+  billingInterval    String                @default("monthly") @map("billing_interval")
+  startsAt           DateTime?             @map("starts_at") @db.Timestamptz(6)
+  trialEndsAt        DateTime?             @map("trial_ends_at") @db.Timestamptz(6)
+  currentPeriodStart DateTime?             @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd   DateTime?             @map("current_period_end") @db.Timestamptz(6)
+  nextBillingDate    DateTime?             @map("next_billing_date") @db.Timestamptz(6)
+  canceledAt         DateTime?             @map("canceled_at") @db.Timestamptz(6)
+  expiresAt          DateTime?             @map("expires_at") @db.Timestamptz(6)
+  autoRenew          Boolean               @default(false) @map("auto_renew")
+  provider           String?               @default("manual")
+  createdByUserId    String?               @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  family             Family                @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  plan               SubscriptionPlan      @relation(fields: [planId], references: [id])
+  payments           SubscriptionPayment[]
+  invoices           SubscriptionInvoice[]
+  history            SubscriptionHistory[]
+
+  @@index([familyId, status])
+  @@map("family_subscriptions")
+}
+
+model SubscriptionPayment {
+  id                    String             @id @default(uuid()) @db.Uuid
+  subscriptionId        String             @map("subscription_id") @db.Uuid
+  paymentReference      String             @unique @map("payment_reference")
+  provider              String             @default("manual")
+  providerTransactionId String?            @unique @map("provider_transaction_id")
+  amountCents           Int                @map("amount_cents")
+  currency              String             @default("USD")
+  status                String             @default("pending")
+  paymentMethod         String?            @map("payment_method")
+  paidAt                DateTime?          @map("paid_at") @db.Timestamptz(6)
+  failureReason         String?            @map("failure_reason")
+  metadataJson          Json               @default("{}") @map("metadata_json")
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  subscription          FamilySubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, status])
+  @@map("subscription_payments")
+}
+
+model SubscriptionInvoice {
+  id             String             @id @default(uuid()) @db.Uuid
+  subscriptionId String             @map("subscription_id") @db.Uuid
+  invoiceNumber  String             @unique @map("invoice_number")
+  amountCents    Int                @map("amount_cents")
+  currency       String             @default("USD")
+  taxAmountCents Int                @default(0) @map("tax_amount_cents")
+  totalCents     Int                @map("total_cents")
+  status         String             @default("pending")
+  issuedAt       DateTime           @default(now()) @map("issued_at") @db.Timestamptz(6)
+  dueAt          DateTime?          @map("due_at") @db.Timestamptz(6)
+  paidAt         DateTime?          @map("paid_at") @db.Timestamptz(6)
+  metadataJson   Json               @default("{}") @map("metadata_json")
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  subscription   FamilySubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, status])
+  @@map("subscription_invoices")
+}
+
+model SubscriptionHistory {
+  id             String              @id @default(uuid()) @db.Uuid
+  subscriptionId String              @map("subscription_id") @db.Uuid
+  previousPlanId String?             @map("previous_plan_id") @db.Uuid
+  newPlanId      String?             @map("new_plan_id") @db.Uuid
+  previousStatus String?             @map("previous_status")
+  newStatus      String?             @map("new_status")
+  action         String
+  performedBy    String?             @map("performed_by") @db.Uuid
+  metadataJson   Json                @default("{}") @map("metadata_json")
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  subscription   FamilySubscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  previousPlan   SubscriptionPlan?   @relation("OldPlan", fields: [previousPlanId], references: [id])
+  newPlan        SubscriptionPlan?   @relation("NewPlan", fields: [newPlanId], references: [id])
+
+  @@index([subscriptionId, createdAt(sort: Desc)])
+  @@map("subscription_history")
 }
