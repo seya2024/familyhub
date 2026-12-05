@@ -8,11 +8,11 @@ import { UiService } from '../../core/ui.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-<div class="stack" style="gap:16px">
-  <div class="card" style="margin:0">
+<div class="stack" style="gap:10px">
+  <div class="card" style="margin:0;padding:14px">
     <div class="panel-head">
       <div>
-        <h2 style="margin:0 0 6px;font-size:22px">Subscription Management</h2>
+        <h2 style="margin:0 0 2px;font-size:18px">Subscription Management</h2>
         <div class="meta">Manage plans and subscription records (standalone). Payment providers: Telebirr, Bank Transfer, M-Pesa, Dashen Super App (integration pending).</div>
       </div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -21,15 +21,15 @@ import { UiService } from '../../core/ui.service';
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px">
-      <button class="btn" [class.btn-primary]="tab==='plans'" [class.btn-secondary]="tab!=='plans'" (click)="tab='plans'" style="border-radius:999px;padding:8px 14px">Plans</button>
-      <button class="btn" [class.btn-primary]="tab==='overview'" [class.btn-secondary]="tab!=='overview'" (click)="tab='overview'; loadOverview()" style="border-radius:999px;padding:8px 14px">Overview</button>
+      <button class="btn" [class.btn-primary]="tab==='plans'" [class.btn-secondary]="tab!=='plans'" (click)="tab='plans'" style="border-radius:999px;padding:5px 10px;font-size:12px">Plans</button>
+      <button class="btn" [class.btn-primary]="tab==='overview'" [class.btn-secondary]="tab!=='overview'" (click)="tab='overview'; loadOverview()" style="border-radius:999px;padding:5px 10px;font-size:12px">Overview</button>
     </div>
   </div>
 
   <ng-container *ngIf="tab==='plans'">
     <div class="grid grid-2" style="align-items:start;gap:16px">
-      <div class="card" style="margin:0">
-        <div class="panel-head"><div><h3 style="margin:0 0 4px;font-size:16px">Plans</h3><div class="meta">Select a plan to edit.</div></div><span class="pill">{{plans.length}}</span></div>
+      <div class="card" style="margin:0;padding:14px">
+        <div class="panel-head"><div><h3 style="margin:0 0 2px;font-size:15px">Plans</h3><div class="meta">Select a plan to edit.</div></div><span class="pill">{{plans.length}}</span></div>
         <div class="stack">
           <div *ngFor="let p of plans" class="list-item" style="cursor:pointer;align-items:flex-start" [style.borderColor]="selected?.id===p.id ? '#93C5FD' : ''" [style.background]="selected?.id===p.id ? '#F8FBFF' : '#fff'" (click)="select(p)">
             <div>
@@ -43,8 +43,8 @@ import { UiService } from '../../core/ui.service';
         </div>
       </div>
 
-      <div class="card" style="margin:0">
-        <div class="panel-head"><div><h3 style="margin:0 0 4px;font-size:16px">{{selected?.id ? 'Edit plan' : 'Create plan'}}</h3><div class="meta">Configurable plan details and limits.</div></div></div>
+      <div class="card" style="margin:0;padding:14px">
+        <div class="panel-head"><div><h3 style="margin:0 0 2px;font-size:15px">{{selected?.id ? 'Edit plan' : 'Create plan'}}</h3><div class="meta">Configurable plan details and limits.</div></div></div>
         <div class="stack">
           <div class="grid grid-2" style="gap:10px">
             <div><label class="label">Name</label><input class="input" [(ngModel)]="form.name"></div>
@@ -70,7 +70,7 @@ import { UiService } from '../../core/ui.service';
 
   <ng-container *ngIf="tab==='overview'">
     <div class="grid grid-2" style="gap:16px">
-      <div class="card" style="margin:0"><div class="panel-head"><div><h3 style="margin:0 0 4px;font-size:16px">Overview</h3><div class="meta">Subscription module summary.</div></div></div>
+      <div class="card" style="margin:0;padding:14px"><div class="panel-head"><div><h3 style="margin:0 0 2px;font-size:15px">Overview</h3><div class="meta">Subscription module summary.</div></div></div>
         <div class="stack" *ngIf="overview; else noOv">
           <div class="list-item"><div><div style="font-weight:600;font-size:14px">Plans</div><div class="meta">Configured plans</div></div><span class="pill">{{overview.plans}}</span></div>
           <div class="list-item"><div><div style="font-weight:600;font-size:14px">Payments</div><div class="meta">Payment records</div></div><span class="pill">{{overview.payments}}</span></div>
@@ -78,7 +78,7 @@ import { UiService } from '../../core/ui.service';
         </div>
         <ng-template #noOv><div class="empty">No overview data.</div></ng-template>
       </div>
-      <div class="card" style="margin:0"><div class="panel-head"><div><h3 style="margin:0 0 4px;font-size:16px">Supported providers (pending integration)</h3><div class="meta">Ethiopia-ready provider codes.</div></div></div>
+      <div class="card" style="margin:0;padding:14px"><div class="panel-head"><div><h3 style="margin:0 0 2px;font-size:15px">Supported providers (pending integration)</h3><div class="meta">Ethiopia-ready provider codes.</div></div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <span class="pill" *ngFor="let p of (overview?.supportedProviders || ['telebirr','bank_transfer','mpesa','dashen_super_app','manual'])">{{cap(p)}}</span>
         </div>

@@ -8,11 +8,11 @@ import { UiService } from '../../core/ui.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-<div class="stack" style="gap:16px">
-  <div class="card" style="margin:0">
+<div class="stack" style="gap:10px">
+  <div class="card" style="margin:0;padding:14px">
     <div class="panel-head">
       <div>
-        <h2 style="margin:0 0 6px;font-size:22px">System Configuration</h2>
+        <h2 style="margin:0 0 2px;font-size:18px">System Configuration</h2>
         <div class="meta">Manage platform settings by category. Changes are saved per tab.</div>
       </div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -23,11 +23,11 @@ import { UiService } from '../../core/ui.service';
     <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px">
       <button *ngFor="let c of categories" (click)="tab=c"
         class="btn" [class.btn-primary]="tab===c" [class.btn-secondary]="tab!==c"
-        style="border-radius:999px;padding:8px 14px">{{label(c)}}</button>
+        style="border-radius:999px;padding:5px 10px;font-size:12px">{{label(c)}}</button>
     </div>
   </div>
 
-  <div class="card" style="margin:0">
+  <div class="card" style="margin:0;padding:14px">
     <div class="panel-head" style="margin-bottom:14px">
       <div>
         <h3 style="margin:0 0 4px;font-size:16px">{{label(tab)}}</h3>
@@ -39,7 +39,7 @@ import { UiService } from '../../core/ui.service';
     <div class="stack" style="gap:12px">
       <div *ngFor="let cfg of itemsFor(tab)" style="display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(260px,1fr);gap:14px;align-items:start;padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fcfdff">
         <div>
-          <div style="font-weight:600;color:#0f172a;font-size:14px">{{prettyKey(cfg.key)}}</div>
+          <div style="font-weight:600;color:#0f172a;font-size:13px">{{prettyKey(cfg.key)}}</div>
           <div class="meta" style="margin-top:4px">{{cfg.description || 'No description provided.'}}</div>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
             <span class="pill" style="font-size:11px">{{cfg.dataType}}</span>

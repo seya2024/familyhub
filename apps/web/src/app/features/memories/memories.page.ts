@@ -6,11 +6,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common'; import { FormsModule } from '@angular/forms'; import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/api.service'; import { FamilyShellComponent } from '../families/family-shell.component';
 import { UiService } from '../../core/ui.service';
-@Component({ standalone:true, imports:[CommonModule,FormsModule,FamilyShellComponent], template:`
+import { DateInputComponent } from '../../shared/date-input.component';
+@Component({ standalone:true, imports:[CommonModule,FormsModule,FamilyShellComponent,DateInputComponent], template:`
 <family-shell [family]="family" [familyId]="familyId"></family-shell>
 <div class="grid grid-2">
   <div class="card"><div class="panel-head"><div><h3>Add memory</h3><div class="meta">Save a family story or milestone.</div></div></div>
-    <div class="stack"><input class="input" [(ngModel)]="title" placeholder="Title"><input class="input" [(ngModel)]="memoryDate" type="date"><textarea class="input" rows="3" [(ngModel)]="description" placeholder="What happened?"></textarea>
+    <div class="stack"><input class="input" [(ngModel)]="title" placeholder="Title"><app-date-input [value]="memoryDate" (valueChange)="memoryDate = $any($event)"></app-date-input><textarea class="input" rows="3" [(ngModel)]="description" placeholder="What happened?"></textarea>
     <div><label class="btn btn-secondary" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px">Photo/Video<input type="file" accept="image/*,video/*" multiple (change)="onFiles($event)" style="display:none"></label>
       <div class="meta" style="margin-top:8px" *ngIf="selectedFiles.length">{{selectedFiles.length}} file(s) selected</div>
       <div *ngIf="previews.length" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
