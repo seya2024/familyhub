@@ -18,7 +18,7 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { id: userId }, include: { profile: true } });
   }
 
-  async updateMe(userId: string, data: { displayName?: string; bio?: string; locale?: string; timezone?: string; phone?: string; dateOfBirth?: string }) {
+  async updateMe(userId: string, data: { displayName?: string; bio?: string; locale?: string; timezone?: string; phone?: string; dateOfBirth?: string; address?: string }) {
     let phone: string | undefined;
     if (data.phone !== undefined) {
       const normalized = normalizeEthiopianPhone(String(data.phone || ''));

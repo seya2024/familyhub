@@ -6,6 +6,7 @@ import { ApiService } from '../../core/api.service';
 import { FamilyShellComponent } from '../families/family-shell.component';
 import { UiService } from '../../core/ui.service';
 import { DateTimeTextComponent } from '../../shared/calendar/date-time-text.component';
+import { io, Socket } from 'socket.io-client';
 
 @Component({
   standalone: true,
@@ -91,6 +92,7 @@ import { DateTimeTextComponent } from '../../shared/calendar/date-time-text.comp
           </div>
         </div>
         <div *ngIf="!messages.length" class="empty" style="margin:auto">No messages yet. Say hello to start the conversation.</div>
+        <div *ngIf="typingUser" class="meta" style="padding:4px 8px;font-style:italic">{{typingUser}} is typing...</div>
       </div>
 
       <div style="margin-top:12px;position:relative">
@@ -101,7 +103,8 @@ import { DateTimeTextComponent } from '../../shared/calendar/date-time-text.comp
         </div>
         <div style="display:flex;gap:10px;align-items:flex-end">
           <button type="button" class="btn btn-secondary" (click)="showEmoji=!showEmoji" style="padding:10px 12px;font-size:18px">😊</button>
-          <textarea class="input" [(ngModel)]="draft" (keydown)="onEnter($event)" placeholder="Write a message..." rows="2" style="flex:1;resize:vertical;min-height:46px"></textarea>
+          <label class="btn btn-secondary" style="padding:10px 12px;font-size:18px;cursor:pointer;margin:0">📷<input type="file" accept="image/*" (change)="sendPhoto($event)" style="display:none"></label>
+          <textarea class="input" [(ngModel)]="draft" (keydown)="onEnter($event)" (input)="onDraftChange()" placeholder="Write a message..." rows="2" style="flex:1;resize:vertical;min-height:46px"></textarea>
           <button class="btn btn-primary" (click)="send()" [disabled]="sending || !draft.trim()">{{sending ? 'Sending...' : 'Send'}}</button>
         </div>
       </div>
@@ -128,6 +131,10 @@ export class MessagingPage implements OnInit, OnDestroy {
   draft = '';
   sending = false;
   showEmoji = false;
+  showGroupInfo = false;
+  typingUser = '';
+  private socket?: Socket;
+  private typingTimer: any;
   emojis = ['😀','😁','😂','🤣','😊','😍','😘','😎','🤔','🙏','👍','👎','👏','🔥','🎉','❤️','💙','✅','❌','😢','😡','🙌','🤝','💐','🌹','☕','🍰','🏠','📷','💬'];
   loadingMessages = false;
   poll: any;
@@ -141,12 +148,14 @@ export class MessagingPage implements OnInit, OnDestroy {
   constructor(private route: ActivatedRoute, private api: ApiService, private ui: UiService) {}
 
   ngOnInit() {
+    this.connectSocket();
     this.familyId = this.route.snapshot.paramMap.get('familyId') || '';
     this.api.get<any>('/api/v1/users/me').subscribe({ next: r => { this.me = r; this.loadMembers(); }, error: () => this.loadMembers() });
     this.load();
     this.poll = setInterval(() => { if (this.selectedId) this.refreshMessages(true); this.refreshConversations(); }, 5000);
   }
-  ngOnDestroy() { if (this.poll) clearInterval(this.poll); }
+  ngOnDestroy() {
+    try { this.socket?.disconnect(); } catch {} if (this.poll) clearInterval(this.poll); }
 
   get selectedConversation() { return this.conversations.find(c => c.id === this.selectedId) || null; }
 
@@ -164,7 +173,7 @@ export class MessagingPage implements OnInit, OnDestroy {
     }, error: () => this.members = [] });
   }
 
-  open(id: string) { this.selectedId = id; this.refreshMessages(); }
+  open(id: string) { this.selectedId = id; this.typingUser=''; this.refreshMessages(); this.joinConversationRoom(); }
   refreshMessages(silent = false) {
     if (!this.selectedId) return;
     if (!silent) this.loadingMessages = true;
@@ -174,11 +183,54 @@ export class MessagingPage implements OnInit, OnDestroy {
     });
   }
 
-  addEmoji(e:string){ this.draft = (this.draft || '') + e; }
+  connectSocket() {
+    try {
+      const token = localStorage.getItem('fh_access_token') || '';
+      this.socket = io((location.origin.replace(':4200', ':3000')) + '/realtime', { auth: { token }, transports: ['websocket','polling'] });
+      this.socket.on('conversation.typing', (p:any) => {
+        if (p?.conversationId !== this.selectedId) return;
+        if (p?.userId === this.me?.id) return;
+        this.typingUser = p?.typing ? (p?.displayName || 'Someone') : '';
+        if (this.typingTimer) clearTimeout(this.typingTimer);
+        if (p?.typing) this.typingTimer = setTimeout(()=> this.typingUser='', 2500);
+      });
+    } catch {}
+  }
+  joinConversationRoom() {
+    try { if (this.selectedId) this.socket?.emit('conversation.join', { conversationId: this.selectedId }); } catch {}
+  }
+  onDraftChange() {
+    try { if (this.selectedId) this.socket?.emit('conversation.typing', { conversationId: this.selectedId, typing: !!this.draft?.trim(), displayName: this.me?.profile?.displayName || this.me?.email || 'Someone' }); } catch {}
+  }
+  addEmoji(e:string){ this.draft = (this.draft || '') + e; this.onDraftChange(); }
+  async sendPhoto(ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !this.selectedId) return;
+    if (!file.type.startsWith('image/')) { this.ui.error('Invalid file', 'Please select an image.'); return; }
+    try {
+      const dataBase64 = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || ''));
+        r.onerror = () => reject(new Error('read failed'));
+        r.readAsDataURL(file);
+      });
+      const asset: any = await this.api.post(`/api/v1/families/${this.familyId}/media/upload`, { fileName: file.name, mimeType: file.type, sizeBytes: file.size, dataBase64 }).toPromise();
+      await this.api.post(`/api/v1/conversations/${this.selectedId}/messages`, { body: this.draft || '', mediaAssetId: asset?.id }).toPromise();
+      this.draft = '';
+      this.showEmoji = false;
+      this.refreshMessages();
+      this.refreshConversations();
+    } catch (e:any) {
+      this.ui.error('Could not send photo', e?.error?.message || 'Please try again.');
+    }
+  }
   onEnter(ev: KeyboardEvent) {
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); this.send(); }
   }
   send() {
+    try { if (this.selectedId) this.socket?.emit('conversation.typing', { conversationId: this.selectedId, typing: false, displayName: this.me?.profile?.displayName || this.me?.email || 'Someone' }); } catch {}
     const body = (this.draft || '').trim();
     if (!body || !this.selectedId || this.sending) return;
     this.sending = true;

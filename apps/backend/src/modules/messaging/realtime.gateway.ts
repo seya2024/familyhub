@@ -45,6 +45,21 @@ export class RealtimeGateway {
     return { ok: true };
   }
 
+  /** Broadcast typing state to other members in a conversation. */
+  @SubscribeMessage('conversation.typing')
+  async typing(@ConnectedSocket() client: Socket, @MessageBody() data: { conversationId: string; typing: boolean; displayName?: string }) {
+    const userId = (client.data as any)?.userId;
+    const conversationId = data?.conversationId;
+    if (!userId || !conversationId) return { ok: false };
+    client.to(`conversation:${conversationId}`).emit('conversation.typing', {
+      conversationId,
+      userId,
+      typing: !!data?.typing,
+      displayName: data?.displayName || 'Someone',
+    });
+    return { ok: true };
+  }
+
   emitToConversation(conversationId: string, event: string, payload: unknown) {
     this.server?.to(`conversation:${conversationId}`).emit(event, payload);
   }
