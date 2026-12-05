@@ -33,12 +33,12 @@ import { ApiService } from '../../core/api.service';
       <table style="width:100%;border-collapse:collapse;border:1px solid #D1D5DB">
         <thead>
           <tr style="background:#F3F4F6">
-            <th style="padding:7px 10px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">User</th>
-            <th style="padding:7px 10px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Email</th>
-            <th style="padding:7px 10px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Role</th>
-            <th style="padding:7px 10px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Status</th>
-            <th style="padding:7px 10px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Joined</th>
-            <th style="padding:7px 10px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Account</th>
+            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">User</th>
+            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Email</th>
+            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Role</th>
+            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Status</th>
+            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Joined</th>
+            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Account</th>
           </tr>
         </thead>
         <tbody>
@@ -50,15 +50,15 @@ import { ApiService } from '../../core/api.service';
               </td>
             </tr>
             <tr *ngFor="let m of g.members">
-              <td style="padding:5px 10px;border:1px solid #D1D5DB;font-size:12px;color:#111827">{{m.name}}</td>
-              <td style="padding:5px 10px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.email}}</td>
-              <td style="padding:5px 10px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.role}}</td>
-              <td style="padding:5px 10px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.status}}</td>
-              <td style="padding:5px 10px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.joinedAt | date:'mediumDate'}}</td>
-              <td style="padding:5px 10px;border:1px solid #D1D5DB;font-size:12px;color:#374151">
+              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#111827">{{m.name}}</td>
+              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.email}}</td>
+              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.role}}</td>
+              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.status}}</td>
+              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.joinedAt | date:'mediumDate'}}</td>
+              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                   <span [style.color]="m.accountStatus==='suspended' ? '#B45309' : '#166534'" style="font-weight:600">{{m.accountStatus || 'active'}}</span>
-                  <button class="btn" style="padding:3px 8px;font-size:11px;line-height:1.2" (click)="toggleStatus(m)" [disabled]="savingId===m.userId">
+                  <button class="btn" style="padding:2px 7px;font-size:11px;line-height:1.1" (click)="toggleStatus(m)" [disabled]="savingId===m.userId">
                     {{(m.accountStatus==='suspended') ? 'Release' : 'Suspend'}}
                   </button>
                 </div>
