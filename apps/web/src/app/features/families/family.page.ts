@@ -260,6 +260,7 @@ export class FamilyPage implements OnInit {
   cancelEdit() { this.editingPostId = null; this.editPostBody = ''; }
   savePost(postId: string) { const body = this.editPostBody.trim(); if (!body) { this.ui.warn('Validation', 'Post content cannot be empty.'); return; } this.api.patch(`/api/v1/posts/${postId}`, { body }).subscribe({ next: () => { this.cancelEdit(); this.ui.success('Post updated'); this.load(); }, error: (e) => this.ui.error('Update failed', e?.error?.message || 'Unable to update post.') }); }
   async removePost(postId: string) { const ok = await this.ui.confirm('Delete post', 'This post will be removed from the family feed.', 'Delete', 'Cancel', 'danger'); if (!ok) return; this.api.delete(`/api/v1/posts/${postId}`).subscribe({ next: () => { this.ui.success('Post deleted'); this.load(); }, error: (e) => this.ui.error('Delete failed', e?.error?.message || 'Unable to delete post.') }); }
+  reactionTotal(p: any) { const s = p?.reactionSummary || {}; return Object.values(s).reduce((a: number, b: any) => a + Number(b || 0), 0); }
   react(postId: string, type: string) { this.api.post(`/api/v1/posts/${postId}/reactions`, { type }).subscribe({ next: () => { this.reactionPickerFor = null; this.ui.success('Reaction saved'); this.load(); }, error: (e) => this.ui.error('Reaction failed', e?.error?.message || 'Unable to react.') }); }
   reactEmoji(postId: string, emoji: string) { this.react(postId, emoji); }
   toggleReactionPicker(postId: string) { this.reactionPickerFor = this.reactionPickerFor === postId ? null : postId; }
