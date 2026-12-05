@@ -6,7 +6,7 @@ import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 
 /** export class definition. */
 export class RegisterDto {
-  @IsEmail()
+  @IsEmail({}, { message: 'Please enter a valid email address' })
   email!: string;
 
   @IsString()
@@ -24,8 +24,8 @@ export class RegisterDto {
 
 /** export class definition. */
 export class LoginDto {
-  @IsEmail()
-  email!: string;
+  @IsString()
+  email!: string; // identifier: email or phone number
 
   @IsString()
   password!: string;
