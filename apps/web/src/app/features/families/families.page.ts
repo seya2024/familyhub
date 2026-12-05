@@ -66,7 +66,7 @@ import { AuthService } from '../../core/auth.service';
                 </div>
               </ng-template>
             </div>
-            <div class="row" style="gap:6px;align-items:center;flex:0 0 auto"><span class="pill">{{m.role}}</span><span *ngIf="m.family.status==='archived'" class="pill" style="background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">Inactive</span></div>
+            <div class="row" style="gap:6px;align-items:center;flex:0 0 auto"><span class="pill" [style.background]="m.family.status==='archived' ? '#FEF2F2' : '#ECFDF5'" [style.color]="m.family.status==='archived' ? '#B91C1C' : '#166534'" [style.border]="m.family.status==='archived' ? '1px solid #FECACA' : '1px solid #BBF7D0'">{{m.family.status==='archived' ? 'Inactive' : 'Activated'}}</span></div>
           </div>
           <div class="row" style="margin-top:18px;justify-content:space-between;align-items:center">
             <span class="meta" (mouseenter)="hoverFamily=m.family.id" (mouseleave)="hoverFamily=null" (click)="$event.preventDefault(); $event.stopPropagation(); hoverFamily = hoverFamily===m.family.id ? null : m.family.id" style="position:relative;cursor:pointer;text-decoration:underline dotted">
