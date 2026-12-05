@@ -37,7 +37,7 @@ import { AuthService } from '../../core/auth.service';
     </div>
 
     <div class="card" [style.gridColumn]="showCreate ? 'auto' : '1 / -1'">
-      <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h3 class="card-title">Your spaces</h3><p class="card-sub">Open a family space to see its feed, members, and memories.</p></div></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h3 class="card-title">Your family space(s)</h3><p class="card-sub">Open a family space to see its feed, members, and memories.</p></div></div>
       <div *ngIf="!families.length" class="empty"><strong>No family spaces yet</strong><div style="margin-top:8px">Create your first family space to start sharing moments privately.</div></div>
       <div class="grid" style="gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))">
         <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]" [style.z-index]="hoverFamily===m.family.id ? 50 : 1" style="position:relative;display:flex;overflow:visible;border:1px solid #DCE8F7;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(31,42,55,.06);text-decoration:none;color:inherit;background:#fff;min-height:110px">
