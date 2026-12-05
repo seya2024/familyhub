@@ -27,27 +27,28 @@ declare const google: any;
     </div>
 
     <div class="auth-panel">
-      <div class="auth-card">
-        <h2>Welcome back</h2>
-        <p class="sub">Sign in to continue to your family space.</p>
+      <div class="auth-card" style="border:1px solid #E6EBF2;box-shadow:0 20px 50px rgba(15,23,42,.08);border-radius:24px;padding:34px 34px 28px;background:linear-gradient(180deg,#FFFFFF 0%,#FBFCFF 100%)">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#F3F7FF;border:1px solid #E3ECFA;color:#1F6FEB;font-size:11px;font-weight:700;margin-bottom:16px">Secure sign-in</div>
+        <h2 style="font-size:30px;letter-spacing:-.02em;margin:0 0 6px">Welcome back</h2>
+        <p class="sub" style="margin-bottom:24px;color:#6B7280">Sign in to continue to your family space.</p>
 
         <form (ngSubmit)="submit()" class="stack">
           <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" placeholder="you@example.com" required></div>
           <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" placeholder="Enter your password" required></div>
-          <button class="btn btn-primary" type="submit" [disabled]="loading" style="width:100%;padding:13px 16px;display:inline-flex;align-items:center;justify-content:center;gap:10px"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Signing in...' : 'Sign in'}}</button>
+          <button class="btn btn-primary" type="submit" [disabled]="loading" style="width:100%;padding:14px 16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;box-shadow:0 10px 24px rgba(31,111,235,.22);font-weight:700"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Signing in...' : 'Sign in'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
         </form>
 
         <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><div style="flex:1;height:1px;background:var(--border)"></div><div class="meta">or</div><div style="flex:1;height:1px;background:var(--border)"></div></div>
 
-        <button type="button" class="btn btn-secondary" style="width:100%;padding:12px 16px;justify-content:center;gap:10px;margin-bottom:10px" (click)="googleSignIn()">
+        <button type="button" class="btn btn-secondary" style="width:100%;padding:13px 16px;justify-content:center;gap:10px;margin-bottom:10px;border-radius:12px;background:#fff;border:1px solid #D7DFEA;box-shadow:0 2px 8px rgba(15,23,42,.04)" (click)="googleSignIn()">
           <span style="width:18px;height:18px;display:inline-grid;place-items:center;font-weight:800;color:#4285F4">G</span>
           <span>{{googleEnabled ? 'Continue with Google' : 'Continue with Google (setup required)'}}</span>
         </button>
         <div id="googleBtnHost" style="display:flex;justify-content:center;margin-bottom:10px"></div>
         <div class="meta" *ngIf="googleChecked && !googleEnabled" style="margin:-4px 0 12px 0;text-align:center">Google sign-in is not configured. Set <code>GOOGLE_CLIENT_ID</code> in backend env.</div>
 
-        <div class="auth-footer">Need an account? <a routerLink="/register">Create one</a></div>
+        <div class="auth-footer" style="margin-top:20px;padding-top:16px;border-top:1px solid #EDF1F6;color:#6B7280">Need an account? <a routerLink="/register" style="font-weight:700">Create one</a></div>
       </div>
     </div>
   </div>`
