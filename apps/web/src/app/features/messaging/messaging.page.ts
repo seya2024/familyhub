@@ -5,10 +5,11 @@ import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { FamilyShellComponent } from '../families/family-shell.component';
 import { UiService } from '../../core/ui.service';
+import { DateTimeTextComponent } from '../../shared/calendar/date-time-text.component';
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, FamilyShellComponent],
+  imports: [CommonModule, FormsModule, FamilyShellComponent, DateTimeTextComponent],
   template: `
 <family-shell [family]="family" [familyId]="familyId"></family-shell>
 <div class="grid grid-2" style="align-items:start">
@@ -86,15 +87,23 @@ import { UiService } from '../../core/ui.service';
           <div [style.maxWidth]="'78%'" [style.background]="isMine(m) ? 'linear-gradient(135deg,#2563EB,#1D4ED8)' : '#F8FAFC'" [style.color]="isMine(m) ? '#fff' : '#0f172a'" [style.border]="isMine(m) ? 'none' : '1px solid #E2E8F0'" style="padding:10px 12px;border-radius:16px;box-shadow:0 4px 12px rgba(15,23,42,.04)">
             <div style="font-size:11px;font-weight:700;margin-bottom:4px" [style.color]="isMine(m) ? 'rgba(255,255,255,.85)' : '#64748B'">{{m.sender?.user?.profile?.displayName || 'Member'}}<span *ngIf="isMine(m)"> (You)</span></div>
             <div style="white-space:pre-wrap;word-break:break-word;line-height:1.5">{{m.body}}</div>
-            <div style="font-size:11px;margin-top:6px;text-align:right" [style.color]="isMine(m) ? 'rgba(255,255,255,.75)' : '#94A3B8'">{{m.createdAt | date:'short'}}</div>
+            <div style="font-size:11px;margin-top:6px;text-align:right" [style.color]="isMine(m) ? 'rgba(255,255,255,.75)' : '#94A3B8'"><app-date-time-text [value]="m.createdAt"></app-date-time-text></div>
           </div>
         </div>
         <div *ngIf="!messages.length" class="empty" style="margin:auto">No messages yet. Say hello to start the conversation.</div>
       </div>
 
-      <div style="margin-top:12px;display:flex;gap:10px;align-items:flex-end">
-        <textarea class="input" [(ngModel)]="draft" placeholder="Write a message..." rows="2" style="flex:1;resize:vertical;min-height:46px"></textarea>
-        <button class="btn btn-primary" (click)="send()" [disabled]="sending || !draft.trim()">{{sending ? 'Sending...' : 'Send'}}</button>
+      <div style="margin-top:12px;position:relative">
+        <div *ngIf="showEmoji" class="card" style="position:absolute;bottom:58px;left:0;z-index:20;padding:8px;margin:0;max-width:320px;max-height:220px;overflow:auto;box-shadow:0 10px 24px rgba(0,0,0,.12)">
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button type="button" *ngFor="let e of emojis" (click)="addEmoji(e)" style="border:1px solid #e5e7eb;background:#fff;border-radius:8px;padding:6px 8px;cursor:pointer;font-size:18px;line-height:1">{{e}}</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end">
+          <button type="button" class="btn btn-secondary" (click)="showEmoji=!showEmoji" style="padding:10px 12px;font-size:18px">😊</button>
+          <textarea class="input" [(ngModel)]="draft" (keydown)="onEnter($event)" placeholder="Write a message..." rows="2" style="flex:1;resize:vertical;min-height:46px"></textarea>
+          <button class="btn btn-primary" (click)="send()" [disabled]="sending || !draft.trim()">{{sending ? 'Sending...' : 'Send'}}</button>
+        </div>
       </div>
     </ng-container>
     <ng-template #noChat>
@@ -118,6 +127,8 @@ export class MessagingPage implements OnInit, OnDestroy {
   selectedId = '';
   draft = '';
   sending = false;
+  showEmoji = false;
+  emojis = ['😀','😁','😂','🤣','😊','😍','😘','😎','🤔','🙏','👍','👎','👏','🔥','🎉','❤️','💙','✅','❌','😢','😡','🙌','🤝','💐','🌹','☕','🍰','🏠','📷','💬'];
   loadingMessages = false;
   poll: any;
 
@@ -163,6 +174,10 @@ export class MessagingPage implements OnInit, OnDestroy {
     });
   }
 
+  addEmoji(e:string){ this.draft = (this.draft || '') + e; }
+  onEnter(ev: KeyboardEvent) {
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); this.send(); }
+  }
   send() {
     const body = (this.draft || '').trim();
     if (!body || !this.selectedId || this.sending) return;
