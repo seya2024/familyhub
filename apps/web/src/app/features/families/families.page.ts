@@ -95,7 +95,7 @@ import { AuthService } from '../../core/auth.service';
               </div>
             </span>
                         <div class="row" style="gap:10px;align-items:center">
-              <span style="color:var(--primary);font-weight:700">Go space</span>
+              <span style="color:var(--primary);font-weight:700;display:inline-flex;align-items:center;gap:6px">Go to space <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
             </div>
           </div>
           </div>
