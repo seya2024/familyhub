@@ -19,6 +19,13 @@ export class AdminService {
   /** Handles this operation. */
   async audit(user: { isPlatformAdmin?: boolean }) { this.assertAdmin(user); return this.prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 200 }); }
 
+  /** Suspends or activates a user account. */
+  async setUserStatus(actor: { isPlatformAdmin?: boolean }, userId: string, status: 'active' | 'suspended') {
+    this.assertAdmin(actor);
+    const safe = status === 'suspended' ? 'suspended' : 'active';
+    return this.prisma.user.update({ where: { id: userId }, data: { status: safe }, include: { profile: true } });
+  }
+
   /** Returns users grouped by family space for platform admin. */
   async userAccounts(user: { isPlatformAdmin?: boolean }) {
     this.assertAdmin(user);
@@ -41,8 +48,10 @@ export class AdminService {
       admins: f.memberships.filter((m: any) => m.role === 'owner' || m.role === 'admin').map((m: any) => m.user?.profile?.displayName || m.user?.email),
       members: f.memberships.map((m: any) => ({
         id: m.id,
+        userId: m.user?.id,
         role: m.role,
         status: m.status,
+        accountStatus: m.user?.status || 'active',
         joinedAt: m.joinedAt,
         name: m.user?.profile?.displayName || 'Unnamed user',
         email: m.user?.email,
