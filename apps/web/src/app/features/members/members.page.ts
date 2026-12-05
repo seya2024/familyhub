@@ -20,8 +20,8 @@ import { FamilyShellComponent } from '../families/family-shell.component';
     <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Admins</div><div class="kpi-icon" style="background:#F5F3FF;color:#7C3AED">??</div></div><div class="kpi-value">{{adminCount}}</div><div class="meta">Owners/admins managing space</div></div>
   </div>
 
-  <div class="grid grid-2" style="margin-bottom:20px">
-    <div class="card">
+  <div class="grid grid-2" style="margin-bottom:20px;overflow:visible;position:relative;z-index:10">
+    <div class="card" style="overflow:visible;position:relative;z-index:20">
       <div class="panel-head">
         <div><h3>Invite a member</h3><div class="meta">Send a secure, private invitation by email or phone.</div></div>
         <span class="badge blue">Invitation-only</span>
