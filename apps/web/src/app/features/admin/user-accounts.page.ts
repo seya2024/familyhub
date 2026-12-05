@@ -9,7 +9,7 @@ import { ApiService } from '../../core/api.service';
   <div class="page-header">
     <div>
       <h2>User Accounts</h2>
-      <p>All user accounts in one table, grouped by family space owner.</p>
+      <p>User accounts grouped by family space owner/admin.</p>
     </div>
     <button class="btn btn-primary" (click)="load()">Refresh</button>
   </div>
@@ -19,60 +19,40 @@ import { ApiService } from '../../core/api.service';
   <div class="card">
     <div class="panel-head">
       <div>
-        <h3 style="margin:0">Accounts by family space</h3>
-        <div class="meta">Grouped by family space and owner/admin</div>
+        <h3 style="margin:0">Family spaces & accounts</h3>
+        <div class="meta">Grouped by family space</div>
       </div>
       <span class="pill">{{groups.length}} spaces</span>
     </div>
 
     <div class="table-wrap" *ngIf="groups.length; else noData">
-      <table>
+      <table style="width:100%;border-collapse:collapse;border:1px solid #D1D5DB">
         <thead>
-          <tr>
-            <th>Family space</th>
-            <th>Space owner/admin</th>
-            <th>User</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Joined</th>
+          <tr style="background:#F3F4F6">
+            <th style="padding:10px 12px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">User</th>
+            <th style="padding:10px 12px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Email</th>
+            <th style="padding:10px 12px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Role</th>
+            <th style="padding:10px 12px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Status</th>
+            <th style="padding:10px 12px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Joined</th>
           </tr>
         </thead>
         <tbody>
           <ng-container *ngFor="let g of groups">
-            <tr style="background:#F7FAFF;border-top:2px solid #DCE8F7">
-              <td colspan="7" style="padding:10px 12px">
-                <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
-                  <div>
-                    <span style="font-weight:700;color:#183B73">{{g.name}}</span>
-                    <span class="meta" style="margin-left:8px">{{g.description || 'Private family space'}}</span>
-                  </div>
-                  <div class="row" style="gap:8px;flex-wrap:wrap">
-                    <span class="pill">Owner/Admin: {{(g.admins && g.admins.length) ? g.admins.join(', ') : '—'}}</span>
-                    <span class="badge" [class.green]="g.status==='active'" [class.amber]="g.status!=='active'"><span class="dot"></span>{{g.status || 'active'}}</span>
-                    <span class="meta">{{g.members?.length || 0}} members</span>
-                  </div>
-                </div>
+            <tr style="background:#EEF2F7">
+              <td colspan="5" style="padding:10px 12px;border:1px solid #D1D5DB;font-size:13px;color:#111827">
+                <strong>{{g.name}}</strong>
+                <span style="color:#6B7280"> &nbsp;|&nbsp; Owner/Admin: {{(g.admins && g.admins.length) ? g.admins.join(', ') : '—'}} &nbsp;|&nbsp; {{g.status || 'active'}} &nbsp;|&nbsp; {{g.members?.length || 0}} members</span>
               </td>
             </tr>
             <tr *ngFor="let m of g.members">
-              <td style="color:#4B5563">{{g.name}}</td>
-              <td style="color:#1F6FEB;font-weight:600">{{(g.admins && g.admins.length) ? g.admins.join(', ') : '—'}}</td>
-              <td>
-                <div class="row">
-                  <div class="post-avatar" style="width:30px;height:30px;border-radius:10px;font-size:11px">{{(m.name||m.email||'U').slice(0,1)}}</div>
-                  <div style="font-weight:600">{{m.name}}</div>
-                </div>
-              </td>
-              <td class="meta">{{m.email}}</td>
-              <td>
-                <span class="badge" [class.blue]="m.role==='owner' || m.role==='admin'" [class.green]="m.role!=='owner' && m.role!=='admin'"><span class="dot"></span>{{m.role}}</span>
-              </td>
-              <td><span class="badge" [class.green]="m.status==='active'" [class.amber]="m.status!=='active'"><span class="dot"></span>{{m.status}}</span></td>
-              <td class="meta">{{m.joinedAt | date:'mediumDate'}}</td>
+              <td style="padding:9px 12px;border:1px solid #D1D5DB;font-size:13px;color:#111827">{{m.name}}</td>
+              <td style="padding:9px 12px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.email}}</td>
+              <td style="padding:9px 12px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.role}}</td>
+              <td style="padding:9px 12px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.status}}</td>
+              <td style="padding:9px 12px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.joinedAt | date:'mediumDate'}}</td>
             </tr>
             <tr *ngIf="!g.members?.length">
-              <td colspan="7" class="meta" style="padding:10px 12px">No members in this space.</td>
+              <td colspan="5" style="padding:9px 12px;border:1px solid #D1D5DB;font-size:12px;color:#6B7280">No members in this space.</td>
             </tr>
           </ng-container>
         </tbody>
