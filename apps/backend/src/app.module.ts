@@ -19,6 +19,7 @@ import { MessagingModule } from './modules/messaging/messaging.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { LookupsModule } from './modules/lookups/lookups.module';
+import { PoliciesModule } from './modules/policies/policies.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { HealthController } from './common/health.controller';
 
@@ -41,6 +42,7 @@ import { HealthController } from './common/health.controller';
     NotificationsModule,
     AdminModule,
     LookupsModule,
+    PoliciesModule,
   ],
   controllers: [HealthController],
 })
