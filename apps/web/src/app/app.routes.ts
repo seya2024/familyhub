@@ -40,5 +40,6 @@ export const routes: Routes = [
   { path: 'admin/users', loadComponent: () => import('./features/admin/user-accounts.page').then(m => m.UserAccountsPage), canActivate: [authGuard, policyAcceptGuard] },
   { path: 'admin/system-config', loadComponent: () => import('./features/admin/system-config.page').then(m => m.SystemConfigPage), canActivate: [authGuard, policyAcceptGuard] },
   { path: 'admin/policies', loadComponent: () => import('./features/admin/policies.page').then(m => m.PoliciesPage), canActivate: [authGuard, policyAcceptGuard] },
+  { path: 'admin/subscriptions', loadComponent: () => import('./features/admin/subscriptions.page').then(m => m.SubscriptionsPage), canActivate: [authGuard, policyAcceptGuard] },
   { path: '**', redirectTo: 'families' },
 ];
