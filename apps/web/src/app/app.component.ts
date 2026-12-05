@@ -42,16 +42,7 @@ import { LanguageService } from './core/language.service';
           <button class="nav-link" (click)="logout()" style="width:100%;background:none;border:none;cursor:pointer;text-align:left"><span class="nav-icon">↪</span>{{lang.t('signOut')}}</button>
         </div>
 
-        <div style="margin-top:auto;padding-top:24px;border-top:1px solid var(--border)">
-          <div class="row" style="gap:10px;align-items:center">
-            <div class="avatar" style="overflow:hidden"><img *ngIf="user?.avatarUrl || user?.profile?.avatarUrl" [src]="user?.avatarUrl || user?.profile?.avatarUrl" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span *ngIf="!(user?.avatarUrl || user?.profile?.avatarUrl)">{{(user?.displayName||user?.profile?.displayName||user?.email||'A').slice(0,1)}}</span></div>
-            <div style="min-width:0">
-              <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{user?.displayName || 'Admin'}}</div>
-              <div class="meta" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{user?.email}}</div>
-            </div>
-          </div>
-        </div>
-      </aside>
+        </aside>
 
       <main class="main">
         <header class="topbar">
