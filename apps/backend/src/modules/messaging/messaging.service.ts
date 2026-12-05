@@ -34,17 +34,24 @@ export class MessagingService {
     if (!conv) throw new NotFoundException('Conversation not found');
     const me = await this.memberships.requireActiveMembership(conv.familyId, userId);
     if (!conv.members.some((m) => m.membershipId === me.id)) throw new ForbiddenException('Not a conversation member');
-    return this.prisma.message.findMany({ where: { conversationId, deletedAt: null }, include: { sender: { include: { user: { include: { profile: true } } } } }, orderBy: { createdAt: 'asc' }, take: 100 });
+    return this.prisma.message.findMany({ where: { conversationId, deletedAt: null }, include: { sender: { include: { user: { include: { profile: true } } } }, media: { include: { media: true } } }, orderBy: { createdAt: 'asc' }, take: 100 });
   }
 
   /** Handles this operation. */
-  async sendMessage(conversationId: string, userId: string, body: string) {
+  async sendMessage(conversationId: string, userId: string, body: string, mediaAssetId?: string) {
     const conv = await this.prisma.conversation.findUnique({ where: { id: conversationId }, include: { members: true } });
     if (!conv) throw new NotFoundException('Conversation not found');
     const me = await this.memberships.requireActiveMembership(conv.familyId, userId);
     if (!conv.members.some((m) => m.membershipId === me.id)) throw new ForbiddenException('Not a conversation member');
+    const messageType = mediaAssetId ? 'media' : 'text';
     const [msg] = await this.prisma.$transaction([
-      this.prisma.message.create({ data: { conversationId, familyId: conv.familyId, senderMembershipId: me.id, body, messageType: 'text' }, include: { sender: { include: { user: { include: { profile: true } } } } } }),
+      this.prisma.message.create({
+        data: {
+          conversationId, familyId: conv.familyId, senderMembershipId: me.id, body: body || '', messageType,
+          ...(mediaAssetId ? { media: { create: [{ mediaAssetId, familyId: conv.familyId }] } } : {}),
+        },
+        include: { sender: { include: { user: { include: { profile: true } } } }, media: { include: { media: true } } },
+      }),
       this.prisma.conversation.update({ where: { id: conversationId }, data: { lastMessageAt: new Date() } }),
     ]);
     // Real-time: emit to conversation room.

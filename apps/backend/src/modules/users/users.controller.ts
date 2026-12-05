@@ -19,7 +19,7 @@ class AvatarUploadDto {
 export class UsersController {
   constructor(private readonly users: UsersService) {}
   @Get('me') me(@CurrentUser() user: AuthUser) { return this.users.getMe(user.userId); }
-  @Patch('me') update(@CurrentUser() user: AuthUser, @Body() body: { displayName?: string; bio?: string; locale?: string; timezone?: string; phone?: string; dateOfBirth?: string }) { return this.users.updateMe(user.userId, body); }
+  @Patch('me') update(@CurrentUser() user: AuthUser, @Body() body: { displayName?: string; bio?: string; locale?: string; timezone?: string; phone?: string; dateOfBirth?: string; address?: string }) { return this.users.updateMe(user.userId, body); }
 
   /** Heartbeat: marks the current user as online (presence). */
   @Post('me/heartbeat')
