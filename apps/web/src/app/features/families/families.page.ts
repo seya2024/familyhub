@@ -141,8 +141,7 @@ export class FamiliesPage implements OnInit {
 
   archiveFamily(ev: Event, family: any) {
     ev.preventDefault(); ev.stopPropagation();
-    const ok = window.confirm(`Remove "${family?.name || 'this family space'}"? Members will be notified that the family space is closed.`);
-    if (!ok) return;
+    // Global confirmation modal handles confirmation.
     this.api.post(`/api/v1/families/${family.id}/archive`, {}).subscribe({
       next: () => { this.load(); },
       error: (e) => { this.error = e?.error?.message || 'Could not remove family space.'; }

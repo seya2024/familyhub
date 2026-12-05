@@ -8,7 +8,9 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { authInterceptor } from './app/core/auth.interceptor';
+import { successInterceptor } from './app/core/success.interceptor';
+import { confirmInterceptor } from './app/core/confirm.interceptor';
 
 bootstrapApplication(AppComponent, {
-  providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor]))],
+  providers: [provideRouter(routes), provideHttpClient(withInterceptors([confirmInterceptor, authInterceptor, successInterceptor]))],
 }).catch((err) => console.error(err));

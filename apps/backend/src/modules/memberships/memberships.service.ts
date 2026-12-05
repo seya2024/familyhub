@@ -50,7 +50,7 @@ export class MembershipsService {
   /** Handles this operation. */
   async getMyFamilies(userId: string) {
     return this.prisma.familyMembership.findMany({
-      where: { userId, status: { in: [MembershipStatus.active, MembershipStatus.pending_approval] }, family: { status: { not: 'archived' as any } } },
+      where: { userId, status: { in: [MembershipStatus.active, MembershipStatus.pending_approval] } }, // keep archived/inactive spaces in history for reactivation
       include: { family: true },
       orderBy: { createdAt: 'desc' },
     });

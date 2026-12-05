@@ -100,7 +100,7 @@ export class AppComponent implements OnInit {
   loadingOnline = false;
   private heartbeatTimer: any;
 
-  constructor(public auth: AuthService, private router: Router, private api: ApiService, public lang: LanguageService) {
+  constructor(public auth: AuthService, private router: Router, private api: ApiService, public lang: LanguageService, public ui: UiService) {
     this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => {
       this.profileOpen = false;
       if (this.isAuthed()) this.refreshUnread();
