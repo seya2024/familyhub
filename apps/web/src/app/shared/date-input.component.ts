@@ -70,9 +70,9 @@ export class DateInputComponent implements OnInit, OnChanges {
   days: number[] = [];
   blanks: number[] = [];
 
-  constructor(private api: ApiService) {}
+  constructor(private cal: CalendarConfigService) {}
 
-  ngOnInit() { this.loadConfig(); this.syncView(); }
+  ngOnInit() { this.cal.load(); this.applyMode(); this.cal.modeChanges().subscribe(() => this.applyMode()); this.syncView(); }
   ngOnChanges(changes: SimpleChanges) { if (changes['value']) this.syncView(); }
 
   loadConfig() {
@@ -117,6 +117,12 @@ export class DateInputComponent implements OnInit, OnChanges {
   goToday() { const t = todayEth(); this.viewYear = t.year; this.viewMonth = t.month; this.buildGrid(); }
   isSelected(d: number) { const e = isoToEth(this.value || undefined); return !!e && e.year===this.viewYear && e.month===this.viewMonth && e.day===d; }
   isToday(d: number) { const t = todayEth(); return t.year===this.viewYear && t.month===this.viewMonth && t.day===d; }
+  isDisabled(d: number) {
+    const iso = ethToIso({ year: this.viewYear, month: this.viewMonth, day: d });
+    if (this.min && iso < this.min) return true;
+    if (this.max && iso > this.max) return true;
+    return false;
+  }
   displayValue() { const e = isoToEth(this.value || undefined); return e ? `${e.day} ${this.months[e.month-1]} ${e.year}` : ''; }
   ethLabelFromIso(iso: string) { const e = isoToEth(iso); return e ? `${e.day} ${this.months[e.month-1]} ${e.year}` : '—'; }
   onGreg(v: string) { this.value = v || ''; this.valueChange.emit(this.value); }

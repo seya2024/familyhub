@@ -7,7 +7,8 @@ import { CommonModule } from '@angular/common'; import { FormsModule } from '@an
 import { ApiService } from '../../core/api.service'; import { FamilyShellComponent } from '../families/family-shell.component';
 import { UiService } from '../../core/ui.service';
 import { DateInputComponent } from '../../shared/date-input.component';
-@Component({ standalone:true, imports:[CommonModule,FormsModule,FamilyShellComponent,DateInputComponent], template:`
+import { DateTextComponent } from '../../shared/date-text.component';
+@Component({ standalone:true, imports:[CommonModule,FormsModule,FamilyShellComponent,DateInputComponent,DateTextComponent], template:`
 <family-shell [family]="family" [familyId]="familyId"></family-shell>
 <div class="grid grid-2">
   <div class="card"><div class="panel-head"><div><h3>Add memory</h3><div class="meta">Save a family story or milestone.</div></div></div>
@@ -25,8 +26,8 @@ import { DateInputComponent } from '../../shared/date-input.component';
     <button class="btn btn-primary" (click)="create()" [disabled]="saving">{{saving ? 'Saving...' : 'Save memory'}}</button></div></div>
   <div class="card"><div class="panel-head"><div><h3>On this day</h3><div class="meta">From this date in past years.</div></div></div>
     <div *ngIf="onThisDay?.memories?.length || onThisDay?.posts?.length; else noneDay" class="stack">
-      <div *ngFor="let m of (onThisDay?.memories||[])" class="list-item"><div><div style="font-weight:700">?? {{m.title}}</div><div class="meta">{{m.memoryDate || m.createdAt | date:'mediumDate'}}</div></div></div>
-      <div *ngFor="let p of (onThisDay?.posts||[])" class="list-item"><div><div style="font-weight:700">?? {{(p.body||'') | slice:0:90}}</div><div class="meta">{{p.createdAt | date:'mediumDate'}}</div></div></div>
+      <div *ngFor="let m of (onThisDay?.memories||[])" class="list-item"><div><div style="font-weight:700">?? {{m.title}}</div><div class="meta"><app-date-text [value]="m.memoryDate || m.createdAt"></app-date-text></div></div></div>
+      <div *ngFor="let p of (onThisDay?.posts||[])" class="list-item"><div><div style="font-weight:700">?? {{(p.body||'') | slice:0:90}}</div><div class="meta"><app-date-text [value]="p.createdAt"></app-date-text></div></div></div>
     </div>
     <ng-template #noneDay><div class="empty">No "on this day" memories yet.</div></ng-template>
   </div>
