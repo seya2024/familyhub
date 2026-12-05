@@ -71,7 +71,7 @@ export class RegisterPage implements OnInit {
     if (!nameOk) { this.error = 'Name can contain letters and spaces only (no numbers or special characters).'; this.ui.warn('Check your details', this.error); return; }
     if (!emailOk) { this.error = 'Please enter a valid email address.'; this.ui.warn('Check your details', this.error); return; }
     if (!phoneOk) { this.error = 'Please enter a valid phone number.'; this.ui.warn('Check your details', this.error); return; }
-    if (this.password.length < 10) { this.error = 'Password must be at least 10 characters.'; this.ui.warn('Password too short', this.error); return; }
+    if (this.password.length < 6) { this.error = 'Password must be at least 6 characters.'; this.ui.warn('Password too short', this.error); return; }
     this.loading = true;
     this.auth.register({ email, password: this.password, displayName: name, phone }).subscribe({
       next: () => { this.loading = false; this.ui.success('Account created', 'Welcome to FamilyHub.'); this.router.navigateByUrl('/welcome'); },
