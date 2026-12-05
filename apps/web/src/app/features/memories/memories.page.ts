@@ -6,8 +6,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common'; import { FormsModule } from '@angular/forms'; import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/api.service'; import { FamilyShellComponent } from '../families/family-shell.component';
 import { UiService } from '../../core/ui.service';
-import { DateInputComponent } from '../../shared/date-input.component';
-import { DateTextComponent } from '../../shared/date-text.component';
+import { DateInputComponent } from '../../shared/calendar/date-input.component';
+import { DateTextComponent } from '../../shared/calendar/date-text.component';
 @Component({ standalone:true, imports:[CommonModule,FormsModule,FamilyShellComponent,DateInputComponent,DateTextComponent], template:`
 <family-shell [family]="family" [familyId]="familyId"></family-shell>
 <div class="grid grid-2">

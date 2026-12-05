@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { DateInputComponent } from '../../shared/date-input.component';
+import { DateInputComponent } from '../../shared/calendar/date-input.component';
 import { UiService } from '../../core/ui.service';
 import { dobLimitsYears, isValidEmail, isValidEthiopianPhone, isValidPersonName, validateDob } from '../../core/validation.utils';
 
@@ -90,6 +90,7 @@ export class RegisterPage implements OnInit {
     const today = new Date(); today.setHours(0,0,0,0);
     const minDobDate = new Date(today); minDobDate.setFullYear(minDobDate.getFullYear() - 100);
     const maxDobDate = new Date(today); maxDobDate.setFullYear(maxDobDate.getFullYear() - 1);
+    if (dob > today) { this.error = 'Date of birth cannot be in the future.'; this.ui.warn('Check your details', this.error); return; }
     if (dob > maxDobDate) { this.error = 'Age must be at least 1 year.'; this.ui.warn('Check your details', this.error); return; }
     if (dob < minDobDate) { this.error = 'Age cannot be more than 100 years.'; this.ui.warn('Check your details', this.error); return; }
     if (this.password.length < 6) { this.error = 'Password must be at least 6 characters.'; this.ui.warn('Password too short', this.error); return; }

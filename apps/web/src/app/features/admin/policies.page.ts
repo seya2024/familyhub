@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
-import { DateInputComponent } from '../../shared/date-input.component';
+import { DateInputComponent } from '../../shared/calendar/date-input.component';
 import { UiService } from '../../core/ui.service';
 import { PoliciesAdminService } from './policies-admin.service';
 

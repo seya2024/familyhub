@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { ApiService } from '../core/api.service';
+import { ApiService } from '../../core/api.service';
 
 export type CalendarMode = 'ethiopian' | 'gregorian';
 
