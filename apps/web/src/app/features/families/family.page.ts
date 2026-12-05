@@ -90,6 +90,7 @@ import { UiService } from '../../core/ui.service';
           <div *ngIf="p.media?.length" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
             <ng-container *ngFor="let m of p.media">
               <img *ngIf="(m.media?.mimeType||'').startsWith('image/')" [src]="mediaUrl(m.media)" [alt]="m.media?.originalFilename||'photo'" style="width:100%;height:auto;max-height:70vh;object-fit:contain;display:block;background:#F8FAFC;border-radius:14px;border:1px solid var(--border);cursor:zoom-in" (click)="openPreview(mediaUrl(m.media), m.media?.originalFilename)">
+              <video *ngIf="(m.media?.mimeType||'').startsWith('video/')" [src]="mediaUrl(m.media)" controls preload="metadata" style="width:100%;max-height:70vh;display:block;background:#000;border-radius:14px;border:1px solid var(--border)"></video>
             </ng-container>
           </div>
 
@@ -242,18 +243,19 @@ export class FamilyPage implements OnInit {
   openPreview(url:string, title?:string){ this.previewImage = url; this.previewTitle = title || 'Photo'; }
   closePreview(){ this.previewImage = null; }
   async publish() {
-    if (!this.body.trim() && !this.feedFile) { this.ui.warn('Validation', 'Write something or choose a photo.'); return; }
+    if (!this.body.trim() && !this.feedFile) { this.ui.warn('Validation', 'Write something or choose a photo/video.'); return; }
     this.posting = true;
     let mediaAssetIds: string[] = [];
     try {
       if (this.feedFile) {
         this.feedUploading = true;
         const dataBase64 = await new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result||'')); r.onerror = () => reject(r.error); r.readAsDataURL(this.feedFile!); });
-        const media: any = await this.api.post(`/api/v1/families/${this.familyId}/media/upload`, { originalName: this.feedFile.name, mimeType: this.feedFile.type || 'image/jpeg', dataBase64 }).toPromise();
+        const media: any = await this.api.post(`/api/v1/families/${this.familyId}/media/upload`, { originalName: this.feedFile.name, mimeType: this.feedFile.type || 'application/octet-stream', dataBase64 }).toPromise();
         if (media?.id) mediaAssetIds = [media.id];
         this.feedUploading = false;
       }
-      this.api.post(`/api/v1/families/${this.familyId}/posts`, { body: this.body || (this.feedFile ? 'Shared a photo' : ''), mediaAssetIds }).subscribe({ next: () => { this.body = ''; this.clearFeedFile(); this.posting = false; this.ui.success('Post published', 'Your update was shared with the family.'); this.load(); }, error: (e) => { this.posting = false; this.ui.error('Could not publish post', e?.error?.message || 'Please try again.'); } });
+      const fallback = this.feedFile ? (this.feedFile.type?.startsWith('video/') ? 'Shared a video' : 'Shared a photo') : '';
+      this.api.post(`/api/v1/families/${this.familyId}/posts`, { body: this.body || fallback, mediaAssetIds }).subscribe({ next: () => { this.body = ''; this.clearFeedFile(); this.posting = false; this.ui.success('Post published', 'Your update was shared with the family.'); this.load(); }, error: (e) => { this.posting = false; this.ui.error('Could not publish post', e?.error?.message || 'Please try again.'); } });
     } catch (e:any) { this.posting = false; this.feedUploading = false; this.ui.error('Upload failed', e?.error?.message || 'Could not upload photo.'); }
   }
   startEdit(p: any) { this.editingPostId = p.id; this.editPostBody = p.body || ''; }
