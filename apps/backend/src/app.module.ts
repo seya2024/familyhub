@@ -25,6 +25,8 @@ import { SystemConfigModule } from './modules/system-config/system-config.module
 import { PolicyEnforcementGuard } from './common/auth/policy-enforcement.guard';
 import { AuditModule } from './modules/audit/audit.module';
 import { HealthController } from './common/health.controller';
+import { APP_GUARD } from '@nestjs/core';
+import { RateLimitGuard } from './common/security/rate-limit.guard';
 
 @Module({
   imports: [
