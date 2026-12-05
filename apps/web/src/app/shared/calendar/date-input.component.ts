@@ -1,8 +1,8 @@
 import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CalendarConfigService } from '../core/calendar-config.service';
-import { ETH_MONTHS_AM, ethMonthDays, ethToIso, gregToEth, isoToEth, todayEth } from './ethiopian-date';
+import { CalendarConfigService } from './calendar-config.service';
+import { ETH_MONTHS_AM, ethMonthDays, ethToIso, gregToEth, isoToEth, todayEth } from './ethiopian-calendar';
 
 /**
  * Reusable Ethiopian/Gregorian date picker.

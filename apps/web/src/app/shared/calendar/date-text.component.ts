@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CalendarConfigService } from '../core/calendar-config.service';
-import { ETH_MONTHS_AM, isoToEth, parseIsoDate } from './ethiopian-date';
+import { CalendarConfigService } from './calendar-config.service';
+import { ETH_MONTHS_AM, isoToEth, parseIsoDate } from './ethiopian-calendar';
 
 /** Displays a date in EC or GC based on system calendar config. Input is Gregorian ISO. */
 @Component({
