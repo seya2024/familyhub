@@ -49,7 +49,7 @@ declare const google: any;
               </button>
             </div>
           </div>
-          <button class="btn btn-primary" type="submit" [disabled]="loading" style="width:100%;padding:14px 16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;box-shadow:0 10px 24px rgba(31,111,235,.22);font-weight:700"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Signing in...' : 'Sign in'}}</button>
+          <button class="btn btn-primary" type="button" (click)="submit()" [disabled]="loading" style="width:100%;padding:14px 16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;box-shadow:0 10px 24px rgba(31,111,235,.22);font-weight:700"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Signing in...' : 'Sign in'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
         </form>
 
