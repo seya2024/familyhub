@@ -40,9 +40,8 @@ export class UsersService {
 
     return this.prisma.userProfile.upsert({
       where: { userId },
-      create: { userId, displayName: data.displayName ?? 'User', bio: data.bio, locale: data.locale ?? 'en', timezone: data.timezone ?? 'UTC', dateOfBirth },
-      update: { displayName: data.displayName, bio: data.bio, locale: data.locale, timezone: data.timezone, dateOfBirth },
-    });
+      create: { userId, displayName: data.displayName ?? 'User', bio: data.bio, locale: data.locale ?? 'en', timezone: data.timezone ?? 'UTC', dateOfBirth, ...(data.address !== undefined ? { address: data.address } : {}) },
+      update: { displayName: data.displayName, bio: data.bio, locale: data.locale, timezone: data.timezone, dateOfBirth, ...(data.address !== undefined ? { address: data.address } : {}) },});
   }
 
   /** Records user activity for online/offline presence. */
