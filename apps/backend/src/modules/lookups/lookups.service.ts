@@ -26,11 +26,12 @@ const DEFAULT_RELATIONSHIPS: string[] = [
 export class LookupsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Returns relationship lookup options from DB (fallback to defaults). */
+  /** Returns relationship lookup options (defaults always included; DB can add custom ones). */
   async getRelationships() {
     const row = await (this.prisma as any).systemLookup.findUnique({ where: { key: 'relationships' } }).catch(() => null);
-    const items = Array.isArray(row?.itemsJson) && row.itemsJson.length ? row.itemsJson : DEFAULT_RELATIONSHIPS;
-    return { key: 'relationships', items };
+    const dbItems = Array.isArray(row?.itemsJson) ? row.itemsJson.filter((s: any) => String(s).trim()) : [];
+    const merged = Array.from(new Set([...DEFAULT_RELATIONSHIPS, ...dbItems.map((s: any) => String(s).trim())]));
+    return { key: 'relationships', items: merged };
   }
 
   /** Updates relationship lookup options (admin-configurable). */
