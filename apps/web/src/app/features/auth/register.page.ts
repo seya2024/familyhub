@@ -61,7 +61,7 @@ declare const google: any;
   </div>`
 })
 export class RegisterPage implements OnInit {
-  email=''; password=''; displayName=''; phone=''; dateOfBirth=''; loading=false; error='';
+  email=''; password=''; displayName=''; phone=''; dateOfBirth=''; loading=false; error=''; showPassword=false;
   // DOB limits: human age allowed 1-100 years (centralized validator for reuse/scalability).
   private readonly dobLimits = dobLimitsYears(1, 100);
   maxDob = this.dobLimits.maxDob;

@@ -40,7 +40,15 @@ declare const google: any;
 
         <form (ngSubmit)="submit()" class="stack">
           <div class="field"><label class="label">Email or phone number</label><input class="input" [(ngModel)]="email" name="email" type="text" placeholder="you@example.com or +251..." required></div>
-          <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" placeholder="Enter your password" required></div>
+          <div class="field"><label class="label">Password</label>
+            <div style="position:relative">
+              <input class="input" [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" placeholder="Enter your password" required style="padding-right:44px">
+              <button type="button" (click)="showPassword=!showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px;display:flex;align-items:center">
+                <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18"/><path d="M10.6 6.3A12.6 12.6 0 0 1 12 6c6.5 0 10 6 10 6a17.7 17.7 0 0 1-3.8 4.4M9.5 9.6A2.7 2.7 0 0 0 12 14.7c.6 0 1.1-.2 1.6-.5M6.2 6.3C2.8 8.2 2 12 2 12s3.5 6 10 6c1.7 0 3.2-.4 4.6-1"/></svg>
+              </button>
+            </div>
+          </div>
           <button class="btn btn-primary" type="submit" [disabled]="loading" style="width:100%;padding:14px 16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;box-shadow:0 10px 24px rgba(31,111,235,.22);font-weight:700"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Signing in...' : 'Sign in'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
         </form>
@@ -65,7 +73,7 @@ declare const google: any;
   </div>`
 })
 export class LoginPage implements OnInit {
-  email = ''; password = ''; loading = false; error = '';
+  email = ''; password = ''; loading = false; error = ''; showPassword = false;
   googleEnabled = false; googleChecked = false; googleClientId = '';
   constructor(private auth: AuthService, private router: Router, private ui: UiService) {}
   ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
