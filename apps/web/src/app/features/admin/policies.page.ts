@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { UiService } from '../../core/ui.service';
+import { PoliciesAdminService } from './policies-admin.service';
 
 @Component({ standalone:true, imports:[CommonModule,FormsModule], template:`
 <div class="card" style="max-width:1200px">
@@ -69,25 +70,25 @@ import { UiService } from '../../core/ui.service';
 export class PoliciesPage implements OnInit {
   policies:any[]=[]; acceptances:any[]=[]; selected:any=null; selectedAdmin:any=null; report:any[]=[];
   newVersion=''; newEffectiveAt=''; newContent=''; saving=false;
-  constructor(private api:ApiService, private ui:UiService, private auth:AuthService){}
+  constructor(private policiesApi:PoliciesAdminService, private ui:UiService, private auth:AuthService){}
   ngOnInit(){ this.load(); }
-  isAdmin(){ return !!this.auth.me()?.isPlatformAdmin; }
+  isAdmin(){ return !!this.auth.user()?.isPlatformAdmin; }
   load(){
-    this.api.get<any[]>('/api/v1/policies').subscribe(r=>{ this.policies=r||[]; if(!this.selected && this.policies.length) this.open(this.policies[0]); });
-    this.api.get<any[]>('/api/v1/policies/acceptances/me').subscribe({next:r=>this.acceptances=r||[], error:()=>this.acceptances=[]});
-    if(this.isAdmin()) this.api.get<any[]>('/api/v1/admin/policies/acceptance-report').subscribe({next:r=>this.report=r||[], error:()=>this.report=[]});
+    this.policiesApi.listPublic().subscribe((r:any[])=>{ this.policies=r||[]; if(!this.selected && this.policies.length) this.open(this.policies[0]); });
+    this.policiesApi.myAcceptances().subscribe({next:(r:any[])=>this.acceptances=r||[], error:()=>this.acceptances=[]});
+    if(this.isAdmin()) this.policiesApi.acceptanceReport().subscribe({next:(r:any[])=>this.report=r||[], error:()=>this.report=[]});
   }
   open(p:any){
-    this.api.get<any>(`/api/v1/policies/${p.key}`).subscribe({next:r=>{ this.selected=r; this.api.get<any[]>(`/api/v1/policies/${p.key}/versions`).subscribe({next:v=>this.selected.versions=v||[], error:()=>this.selected.versions=[]}); this.loadAdmin(p); }, error:(e)=>this.ui.error('Could not load policy', e?.error?.message||'Please try again.')});
+    this.policiesApi.getPublic(p.key).subscribe({next:(r:any)=>{ this.selected=r; this.policiesApi.listVersions(p.key).subscribe({next:(v:any[])=>this.selected.versions=v||[], error:()=>this.selected.versions=[]}); this.loadAdmin(p); }, error:(e:any)=>this.ui.error('Could not load policy', e?.error?.message||'Please try again.')});
   }
-  loadAdmin(p:any){ if(!this.isAdmin()) return; this.api.get<any[]>('/api/v1/admin/policies').subscribe({next:(rows)=>{ this.selectedAdmin=(rows||[]).find((x:any)=>x.code===p.key)||null; }, error:()=>{}}); }
+  loadAdmin(p:any){ if(!this.isAdmin()) return; this.policiesApi.adminList().subscribe({next:(rows:any[])=>{ this.selectedAdmin=(rows||[]).find((x:any)=>x.code===p.key)||null; }, error:()=>{}}); }
   accepted(key:string){ return this.acceptances.some(a=>a.policyKey===key && a.policyVersion === (this.policies.find(p=>p.key===key)?.version)); }
-  accept(p:any){ this.api.post(`/api/v1/policies/${p.key}/accept`,{}).subscribe({next:()=>{ this.ui.success('Policy accepted', p.title + ' accepted.'); this.load(); }, error:(e)=>this.ui.error('Could not record acceptance', e?.error?.message||'Please try again.')}); }
+  accept(p:any){ this.policiesApi.accept(p.key).subscribe({next:()=>{ this.ui.success('Policy accepted', p.title + ' accepted.'); this.load(); }, error:(e)=>this.ui.error('Could not record acceptance', (e as any)?.error?.message||'Please try again.')}); }
   createVersion(){
     if(!this.selectedAdmin) return;
     if(!this.newVersion.trim() || !this.newContent.trim()){ this.ui.warn('Missing fields','Version and content are required.'); return; }
     this.saving=true;
-    this.api.post(`/api/v1/admin/policies/${this.selectedAdmin.id}/versions`, { version:this.newVersion.trim(), content:this.newContent, effectiveAt:this.newEffectiveAt||undefined, requiresReacceptance:true }).subscribe({next:()=>{ this.ui.success('Draft version created'); this.newVersion=''; this.newEffectiveAt=''; this.newContent=''; this.saving=false; this.load(); this.loadAdmin(this.selectedAdmin); }, error:(e)=>{ this.saving=false; this.ui.error('Could not create version', e?.error?.message||'Try again.'); }});
+    this.policiesApi.createVersion(this.selectedAdmin.id, { version:this.newVersion.trim(), content:this.newContent, effectiveAt:this.newEffectiveAt||undefined, requiresReacceptance:true }).subscribe({next:()=>{ this.ui.success('Draft version created'); this.newVersion=''; this.newEffectiveAt=''; this.newContent=''; this.saving=false; this.load(); this.loadAdmin(this.selectedAdmin); }, error:(e:any)=>{ this.saving=false; this.ui.error('Could not create version', e?.error?.message||'Try again.'); }});
   }
-  publish(v:any){ if(!this.selectedAdmin) return; this.saving=true; this.api.post(`/api/v1/admin/policies/${this.selectedAdmin.id}/publish`, { versionId:v.id }).subscribe({next:()=>{ this.ui.success('Policy version published'); this.saving=false; this.load(); this.loadAdmin(this.selectedAdmin); }, error:(e)=>{ this.saving=false; this.ui.error('Could not publish', e?.error?.message||'Try again.'); }}); }
+  publish(v:any){ if(!this.selectedAdmin) return; this.saving=true; this.policiesApi.publish(this.selectedAdmin.id, v.id).subscribe({next:()=>{ this.ui.success('Policy version published'); this.saving=false; this.load(); this.loadAdmin(this.selectedAdmin); }, error:(e:any)=>{ this.saving=false; this.ui.error('Could not publish', e?.error?.message||'Try again.'); }}); }
 }
