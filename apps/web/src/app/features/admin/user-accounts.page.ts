@@ -16,6 +16,7 @@ import { ApiService } from '../../core/api.service';
   </div>
 
   <div class="error" *ngIf="error" style="margin-bottom:18px">{{error}}</div>
+  <div *ngIf="success" style="margin-bottom:18px;padding:10px 12px;border:1px solid #A7F3D0;background:#ECFDF5;color:#166534;border-radius:8px;font-size:13px">{{success}}</div>
 
   <div class="card">
     <div class="panel-head">
@@ -33,12 +34,12 @@ import { ApiService } from '../../core/api.service';
       <table style="width:100%;border-collapse:collapse;border:1px solid #D1D5DB">
         <thead>
           <tr style="background:#F3F4F6">
-            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">User</th>
-            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Email</th>
-            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Role</th>
-            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Status</th>
-            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Joined</th>
-            <th style="padding:4px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Account</th>
+            <th style="padding:5px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">User</th>
+            <th style="padding:5px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Email</th>
+            <th style="padding:5px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Role</th>
+            <th style="padding:5px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Status</th>
+            <th style="padding:5px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Joined</th>
+            <th style="padding:5px 8px;text-align:left;font-size:12px;color:#374151;font-weight:700;border:1px solid #D1D5DB">Account</th>
           </tr>
         </thead>
         <tbody>
@@ -50,17 +51,30 @@ import { ApiService } from '../../core/api.service';
               </td>
             </tr>
             <tr *ngFor="let m of g.members">
-              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#111827">{{m.name}}</td>
-              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.email}}</td>
-              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.role}}</td>
-              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.status}}</td>
-              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">{{m.joinedAt | date:'mediumDate'}}</td>
-              <td style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151">
+              <td style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#111827;line-height:1.2">{{m.name}}</td>
+              <td style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151;line-height:1.2">{{m.email}}</td>
+              <td style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151;line-height:1.2">{{m.role}}</td>
+              <td style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151;line-height:1.2">{{m.status}}</td>
+              <td style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151;line-height:1.2">{{m.joinedAt | date:'mediumDate'}}</td>
+              <td style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151;line-height:1.2">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                   <span [style.color]="m.accountStatus==='suspended' ? '#B45309' : '#166534'" style="font-weight:600">{{m.accountStatus || 'active'}}</span>
-                  <button class="btn" style="padding:2px 7px;font-size:11px;line-height:1.1" (click)="toggleStatus(m)" [disabled]="savingId===m.userId">
-                    {{(m.accountStatus==='suspended') ? 'Release' : 'Suspend'}}
-                  </button>
+                  <ng-container *ngIf="pendingSuspendId !== m.userId; else confirmSuspend">
+                    <button
+                      (click)="toggleStatus(m)"
+                      [disabled]="savingId===m.userId"
+                      [style.background]="m.accountStatus==='suspended' ? '#ECFDF5' : '#FEF2F2'"
+                      [style.color]="m.accountStatus==='suspended' ? '#166534' : '#B91C1C'"
+                      [style.border]="m.accountStatus==='suspended' ? '1px solid #A7F3D0' : '1px solid #FECACA'"
+                      style="padding:3px 10px;font-size:11px;line-height:1.2;border-radius:6px;cursor:pointer;font-weight:600;min-width:72px">
+                      {{savingId===m.userId ? '...' : ((m.accountStatus==='suspended') ? 'Release' : 'Suspend')}}
+                    </button>
+                  </ng-container>
+                  <ng-template #confirmSuspend>
+                    <span style="font-size:11px;color:#92400E">Confirm suspend?</span>
+                    <button (click)="confirmSuspendAction(m)" [disabled]="savingId===m.userId" style="padding:3px 8px;font-size:11px;line-height:1.2;border-radius:6px;cursor:pointer;font-weight:600;border:1px solid #FECACA;background:#FEF2F2;color:#B91C1C">Yes</button>
+                    <button (click)="cancelSuspend()" [disabled]="savingId===m.userId" style="padding:3px 8px;font-size:11px;line-height:1.2;border-radius:6px;cursor:pointer;font-weight:600;border:1px solid #D1D5DB;background:#fff;color:#374151">No</button>
+                  </ng-template>
                 </div>
               </td>
             </tr>
@@ -75,7 +89,7 @@ import { ApiService } from '../../core/api.service';
       <div class="row" style="gap:10px;flex-wrap:wrap">
         <div class="meta">Showing {{pageStart + 1}}-{{pageEnd}} of {{groups.length}} family spaces</div>
         <label class="meta" style="display:flex;align-items:center;gap:6px">Per page
-          <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()" style="padding:6px 8px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;font-size:12px">
+          <select [(ngModel)]="pageSize" (change)="onPageSizeChange()" style="padding:5px 10px;border:1px solid #9CA3AF;border-radius:6px;background:#fff;font-size:12px;color:#111827;min-width:64px">
             <option *ngFor="let n of pageSizeOptions" [ngValue]="n">{{n}}</option>
           </select>
         </label>
@@ -92,10 +106,13 @@ import { ApiService } from '../../core/api.service';
 export class UserAccountsPage implements OnInit {
   groups: any[] = [];
   error = '';
+  success = '';
   page = 1;
-  pageSize = 5;
+  pageSize = 10;
   pageSizeOptions = [5, 10, 15, 20, 30];
   savingId: string | null = null;
+  collapsed: Record<string, boolean> = {};
+  pendingSuspendId: string | null = null;
   constructor(private api: ApiService) {}
   get totalPages() { return Math.max(1, Math.ceil(this.groups.length / this.pageSize)); }
   get pagedGroups() { const start = (this.page - 1) * this.pageSize; return this.groups.slice(start, start + this.pageSize); }
@@ -103,23 +120,41 @@ export class UserAccountsPage implements OnInit {
   get pageEnd() { return Math.min(this.page * this.pageSize, this.groups.length); }
   prev() { if (this.page > 1) this.page--; }
   next() { if (this.page < this.totalPages) this.page++; }
-  onPageSizeChange() { this.page = 1; }
+  onPageSizeChange() { this.pageSize = Number(this.pageSize); this.page = 1; }
+  toggleGroup(id: string) { if (!id) return; this.collapsed[id] = !this.collapsed[id]; }
+  isCollapsed(id: string) { return !!this.collapsed[id]; }
   toggleStatus(m: any) {
     if (!m?.userId) return;
+    this.error = '';
+    this.success = '';
     const nextStatus = m.accountStatus === 'suspended' ? 'active' : 'suspended';
     if (nextStatus === 'suspended') {
-      const ok = confirm('Suspend this account? The user will be marked as suspended.');
-      if (!ok) return;
+      this.pendingSuspendId = m.userId;
+      return;
     }
+    this.applyStatus(m, nextStatus);
+  }
+  confirmSuspendAction(m: any) { this.pendingSuspendId = null; this.applyStatus(m, 'suspended'); }
+  cancelSuspend() { this.pendingSuspendId = null; }
+  private applyStatus(m: any, nextStatus: 'active' | 'suspended') {
     this.savingId = m.userId;
     this.api.patch<any>('/api/v1/admin/users/' + m.userId + '/status', { status: nextStatus }).subscribe({
-      next: () => { m.accountStatus = nextStatus; this.savingId = null; },
-      error: (e) => { this.error = e?.error?.message || e?.error?.error?.message || 'Failed to update account status'; this.savingId = null; }
+      next: () => {
+        m.accountStatus = nextStatus;
+        this.savingId = null;
+        this.success = nextStatus === 'suspended' ? 'Account suspended successfully.' : 'Account released successfully.';
+      },
+      error: (e) => {
+        this.error = e?.error?.message || e?.error?.error?.message || 'Failed to update account status';
+        this.savingId = null;
+      }
     });
   }
   ngOnInit() { this.load(); }
   load() {
     this.error = '';
+    this.success = '';
+    this.pendingSuspendId = null;
     this.api.get<any[]>('/api/v1/admin/user-accounts').subscribe({
       next: (r) => { this.groups = r || []; this.page = 1; },
       error: (e) => this.error = e?.error?.message || e?.error?.error?.message || 'Admin access required'
