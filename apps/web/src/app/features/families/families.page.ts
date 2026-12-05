@@ -20,8 +20,8 @@ import { AuthService } from '../../core/auth.service';
   <div class="grid grid-4" style="margin-bottom:24px">
     <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Family spaces</div><div class="stat-value">{{families.length}}</div></div><div class="stat-icon">⌂</div></div>
     <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Active memberships</div><div class="stat-value">{{families.length}}</div></div><div class="stat-icon">👥</div></div>
-    <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Private by design</div><div class="stat-value" style="font-size:13px;margin-top:6px;line-height:1.3">Invitation only</div></div><div class="stat-icon">🔒</div></div>
-    <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Built for connection</div><div class="stat-value" style="font-size:13px;margin-top:6px;line-height:1.3">Memories & events</div></div><div class="stat-icon">✨</div></div>
+    <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Private by design</div><div class="stat-value" style="font-size:12px;margin-top:6px;line-height:1.2">Invitation only</div></div><div class="stat-icon">🔒</div></div>
+    <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Built for connection</div><div class="stat-value" style="font-size:12px;margin-top:6px;line-height:1.2">Memories & events</div></div><div class="stat-icon">✨</div></div>
   </div>
 
   <div class="grid grid-2">
