@@ -28,7 +28,7 @@ declare const google: any;
     <section class="auth-panel">
       <div class="auth-card">
         <div class="pill" style="margin-bottom:12px">Get started</div>
-        <h2>Create family private space</h2>
+        <h2 style="font-size:26px">Create family private space</h2>
         <p class="sub">Join FamilyHub and start managing your private family platform.</p>
 
         <form (ngSubmit)="submit()" class="stack">
