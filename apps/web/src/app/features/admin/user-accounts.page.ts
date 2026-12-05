@@ -121,8 +121,8 @@ export class UserAccountsPage implements OnInit {
   prev() { if (this.page > 1) this.page--; }
   next() { if (this.page < this.totalPages) this.page++; }
   onPageSizeChange() { this.pageSize = Number(this.pageSize); this.page = 1; }
-  toggleGroup(id: string) { if (!id) return; this.collapsed[id] = !this.collapsed[id]; }
-  isCollapsed(id: string) { return !!this.collapsed[id]; }
+  toggleGroup(id: string) { if (!id) return; this.collapsed[id] = !this.isCollapsed(id); }
+  isCollapsed(id: string) { return this.collapsed[id] === undefined ? true : !!this.collapsed[id]; }
   toggleStatus(m: any) {
     if (!m?.userId) return;
     this.error = '';
