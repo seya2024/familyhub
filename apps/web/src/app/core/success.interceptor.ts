@@ -10,7 +10,7 @@ export const successInterceptor: HttpInterceptorFn = (req, next) => {
   const isMutation = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method);
   const url = req.url || '';
   // Skip noisy/background endpoints and pages that show their own specific success message.
-  const skip = //auth/refresh|/heartbeat|/notifications/unread-count|/auth/me$|/system-config(/|$)|/admin/subscriptions/plans(/|$)|/families/[^/]+/subscription(s)?(/|$)/.test(url);
+  const skip = /\/auth\/refresh|\/heartbeat|\/notifications\/unread-count|\/auth\/me$|\/system-config(\/|$)|\/admin\/subscriptions\/plans(\/|$)|\/families\/[^/]+\/subscription(s)?(\/|$)/.test(url);
   return next(req).pipe(
     tap({
       next: () => {
