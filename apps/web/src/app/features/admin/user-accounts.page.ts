@@ -44,12 +44,14 @@ import { ApiService } from '../../core/api.service';
         </thead>
         <tbody>
           <ng-container *ngFor="let g of pagedGroups">
-            <tr style="background:#EEF2F7">
-              <td colspan="6" style="padding:10px 12px;border:1px solid #D1D5DB;font-size:13px;color:#111827">
+            <tr style="background:#EEF2F7;cursor:pointer" (click)="toggleGroup(g.id)">
+              <td colspan="6" style="padding:4px 8px;border:1px solid #D1D5DB;font-size:12px;color:#111827;line-height:1.2">
+                <span style="display:inline-block;width:16px;color:#4B5563;font-weight:700">{{isCollapsed(g.id) ? '▸' : '▾'}}</span>
                 <strong>{{g.name}}</strong>
                 <span style="color:#6B7280"> &nbsp;|&nbsp; Owner/Admin: {{(g.admins && g.admins.length) ? g.admins.join(', ') : '—'}} &nbsp;|&nbsp; {{g.status || 'active'}} &nbsp;|&nbsp; {{g.members?.length || 0}} members</span>
               </td>
             </tr>
+            <ng-container *ngIf="!isCollapsed(g.id)">
             <tr *ngFor="let m of g.members">
               <td style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#111827;line-height:1.2">{{m.name}}</td>
               <td style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#374151;line-height:1.2">{{m.email}}</td>
@@ -79,8 +81,9 @@ import { ApiService } from '../../core/api.service';
               </td>
             </tr>
             <tr *ngIf="!g.members?.length">
-              <td colspan="6" style="padding:9px 12px;border:1px solid #D1D5DB;font-size:12px;color:#6B7280">No members in this space.</td>
+              <td colspan="6" style="padding:3px 8px;border:1px solid #D1D5DB;font-size:12px;color:#6B7280;line-height:1.2">No members in this space.</td>
             </tr>
+            </ng-container>
           </ng-container>
         </tbody>
       </table>
