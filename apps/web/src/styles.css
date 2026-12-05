@@ -277,3 +277,5 @@ td{font-size:13px;}
   .topbar-right { width: 100%; flex-wrap: wrap; gap: 8px; }
   .search { width: 100%; min-width: 0; }
 }
+
+@media (max-width: 900px) { .config-layout { grid-template-columns: 1fr !important; } }

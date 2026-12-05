@@ -9,34 +9,42 @@ import { UiService } from '../../core/ui.service';
   imports: [CommonModule, FormsModule],
   template: `
 <div class="stack" style="gap:10px">
-  <div class="card" style="margin:0;padding:14px">
+    <div class="card" style="margin:0;padding:14px">
     <div class="panel-head">
       <div>
         <h2 style="margin:0 0 2px;font-size:18px">System Configuration</h2>
-        <div class="meta">Manage platform settings by category. Changes are saved per tab.</div>
+        <div class="meta" style="font-size:12px">Manage platform settings by category. Changes are saved per selected section.</div>
       </div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <button class="btn btn-secondary" (click)="load()">Refresh</button>
-        <button class="btn btn-primary" (click)="saveCategory()" [disabled]="saving">{{saving ? 'Saving...' : 'Save changes'}}</button>
+        <button class="btn btn-primary" (click)="saveCategory()" [disabled]="saving">{{saving ? 'Saving...' : 'Save Changes'}}</button>
       </div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px">
-      <button *ngFor="let c of categories" (click)="tab=c"
-        class="btn" [class.btn-primary]="tab===c" [class.btn-secondary]="tab!==c"
-        style="border-radius:999px;padding:5px 10px;font-size:12px">{{label(c)}}</button>
     </div>
   </div>
 
-  <div class="card" style="margin:0;padding:14px">
-    <div class="panel-head" style="margin-bottom:14px">
-      <div>
-        <h3 style="margin:0 0 4px;font-size:16px">{{label(tab)}}</h3>
-        <div class="meta">Configure {{label(tab).toLowerCase()}} settings for FamilyHub.</div>
+  <div class="config-layout" style="display:grid;grid-template-columns:250px 1fr;gap:12px;align-items:start">
+    <div class="card" style="margin:0;padding:10px;position:sticky;top:12px">
+      <div class="meta" style="font-size:11px;margin:4px 6px 8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">Sections</div>
+      <div class="stack" style="gap:6px">
+        <button *ngFor="let c of categories" (click)="tab=c"
+          class="btn" [class.btn-primary]="tab===c" [class.btn-secondary]="tab!==c"
+          style="width:100%;justify-content:space-between;text-align:left;border-radius:10px;padding:9px 10px;font-size:12px">
+          <span class="row" style="gap:8px"><span style="width:18px;display:inline-flex;justify-content:center">{{icon(c)}}</span><span>{{label(c)}}</span></span>
+          <span style="font-weight:700">+</span>
+        </button>
       </div>
-      <span class="pill">{{itemsFor(tab).length}} settings</span>
     </div>
 
-    <div class="stack" style="gap:12px">
+    <div class="card" style="margin:0;padding:14px">
+      <div class="panel-head" style="margin-bottom:14px">
+        <div>
+          <h3 style="margin:0 0 4px;font-size:16px">{{label(tab)}}</h3>
+          <div class="meta">Configure {{label(tab).toLowerCase()}} settings for FamilyHub.</div>
+        </div>
+        <span class="pill">{{itemsFor(tab).length}} settings</span>
+      </div>
+
+      <div class="stack" style="gap:12px">
       <div *ngFor="let cfg of itemsFor(tab)" style="display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(260px,1fr);gap:14px;align-items:start;padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fcfdff">
         <div>
           <div style="font-weight:600;color:#0f172a;font-size:13px">{{prettyKey(cfg.key)}}</div>
@@ -57,8 +65,8 @@ import { UiService } from '../../core/ui.service';
             <ng-template #normalField>
             <ng-container [ngSwitch]="cfg.dataType">
               <select *ngSwitchCase="'boolean'" class="input" [(ngModel)]="cfg._draft" style="padding:8px 10px;font-size:12px">
-                <option [ngValue]="true">True</option>
-                <option [ngValue]="false">False</option>
+                <option [ngValue]="true">On</option>
+                <option [ngValue]="false">Off</option>
               </select>
               <input *ngSwitchCase="'number'" class="input" type="number" [(ngModel)]="cfg._draft" style="padding:8px 10px;font-size:12px">
               <textarea *ngSwitchCase="'json'" class="input" rows="2" style="padding:8px 10px;font-size:12px" [ngModel]="jsonText(cfg)" (ngModelChange)="setJson(cfg,$event)"></textarea>
@@ -70,6 +78,7 @@ import { UiService } from '../../core/ui.service';
       </div>
       <div *ngIf="!itemsFor(tab).length" class="empty">No settings in this category.</div>
     </div>
+  </div>
   </div>
 </div>
 `
@@ -98,6 +107,10 @@ export class SystemConfigPage implements OnInit {
 
   itemsFor(cat: string) { return this.configs.filter(c => c.category === cat); }
   label(cat: string) { return String(cat || '').replace(/[_-]/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()).trim(); }
+  icon(cat: string) {
+    const map: Record<string,string> = { general:'⚙️', registration:'📝', auth:'🔐', family:'👨‍👩‍👧', subscription:'💳', content:'🗂️', storage:'💾', notifications:'🔔', privacy:'🛡️', security:'🔒', child_protection:'🧒', localization:'🌍', communication:'💬', integration:'🔌', system:'🖥️' };
+    return map[String(cat||'').toLowerCase()] || '➕';
+  }
   prettyKey(key: string) { const p = String(key || '').split('.').slice(1).join(' ') || String(key || ''); return this.label(p); }
   jsonText(cfg:any){ try { return JSON.stringify(cfg.valueJson ?? null, null, 2); } catch { return String(cfg.valueJson ?? ''); } }
   setJson(cfg:any, text:string){ try { cfg.valueJson = JSON.parse(text); } catch { cfg.valueJson = text; } }
