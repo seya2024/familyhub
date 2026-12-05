@@ -36,10 +36,8 @@ import { LanguageService } from './core/language.service';
 
         <div class="nav-group">
           <div class="nav-label">Platform Administration</div>
-          <a class="nav-link" routerLink="/profile" routerLinkActive="active"><span class="nav-icon">👤</span>{{lang.t('myProfile')}}</a>
           <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"><span class="nav-icon">⚙</span>Dashboard</a>
           <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin/users" routerLinkActive="active"><span class="nav-icon">👥</span>User Accounts</a>
-          <button class="nav-link" (click)="logout()" style="width:100%;background:none;border:none;cursor:pointer;text-align:left"><span class="nav-icon">↪</span>{{lang.t('signOut')}}</button>
         </div>
 
         </aside>
