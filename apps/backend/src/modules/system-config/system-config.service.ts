@@ -15,6 +15,7 @@ const DEFAULTS: Def[] = [
   { key:'registration.terms_acceptance_required', category:'registration', dataType:'boolean', value:true, isPublic:true },
   { key:'auth.email_login_enabled', category:'auth', dataType:'boolean', value:true, isPublic:true },
   { key:'auth.phone_login_enabled', category:'auth', dataType:'boolean', value:true, isPublic:true },
+  { key:'auth.min_password_length', category:'auth', dataType:'number', value:10, description:'Minimum password length for registration/password changes.', isPublic:true },
   { key:'auth.google_signin_enabled', category:'auth', dataType:'boolean', value:false, isPublic:true },
   { key:'auth.password_min_length', category:'auth', dataType:'number', value:6 },
   { key:'auth.max_login_attempts', category:'auth', dataType:'number', value:5 },

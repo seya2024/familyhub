@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { ApiService } from '../../core/api.service';
 import { DateInputComponent } from '../../shared/calendar/date-input.component';
 import { UiService } from '../../core/ui.service';
 import { dobLimitsYears, isValidEmail, isValidEthiopianPhone, isValidPersonName, validateDob } from '../../core/validation.utils';
@@ -38,7 +39,8 @@ declare const google: any;
           <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com"></div>
           <div class="field"><label class="label">Phone number</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" required placeholder="09..., 07..., or +251..."></div>
           <div class="field"><label class="label">Date of birth</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)" [max]="maxDob" [min]="minDob"></app-date-input></div>
-          <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" required minlength="10" placeholder="At least 10 characters"><div class="help">Use a strong password with at least 10 characters.</div></div>
+          <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" required [minlength]="minPasswordLength" [placeholder]="'At least ' + minPasswordLength + ' characters'"></div>
+          <div class="field"><label class="label">Confirm password</label><input class="input" [(ngModel)]="confirmPassword" name="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" required [placeholder]="'Confirm password'"></div>
           <button class="btn btn-primary" type="button" (click)="submit()" style="width:100%;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px" [disabled]="loading || !acceptedTerms"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Creating account...' : 'Create account'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
         </form>
@@ -64,6 +66,7 @@ declare const google: any;
 })
 export class RegisterPage implements OnInit {
   email=''; password=''; displayName=''; phone=''; dateOfBirth=''; loading=false; error=''; showPassword=false; showConfirmPassword=false; confirmPassword=''; acceptedTerms=false;
+  minPasswordLength=10;
   // DOB limits: human age allowed 1-100 years (centralized validator for reuse/scalability).
   private readonly dobLimits = dobLimitsYears(1, 100);
   maxDob = this.dobLimits.maxDob;
