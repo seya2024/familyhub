@@ -12,7 +12,7 @@ declare const google: any;
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
   <div class="auth-wrap">
-    <div class="auth-hero">
+    <div class="auth-hero" style="background-image:linear-gradient(180deg, rgba(24,59,115,.72), rgba(24,59,115,.78)), url('/family.png');background-size:cover;background-position:center;">
       <div>
         <div class="brand" style="margin-bottom:18px"><div class="brand-mark" style="width:42px;height:42px;border-radius:14px">FH</div><div><div class="brand-name" style="color:#fff">FamilyHub</div><div class="brand-sub" style="color:rgba(255,255,255,.8)">Private family spaces</div></div></div>
         <div class="eyebrow">Private & invitation-only</div>
