@@ -269,3 +269,11 @@ td{font-size:13px;}
 @keyframes fh-fade{from{opacity:0}to{opacity:1}}
 @keyframes fh-pop{from{opacity:.7; transform:translateY(8px) scale(.98)}to{opacity:1; transform:none}}
 @keyframes fh-slidein{from{opacity:0; transform:translateY(-8px) translateX(8px)}to{opacity:1; transform:none}}
+
+
+/* Mobile tweaks */
+@media (max-width: 600px) {
+  .hide-mobile { display: none !important; }
+  .topbar-right { width: 100%; flex-wrap: wrap; gap: 8px; }
+  .search { width: 100%; min-width: 0; }
+}
