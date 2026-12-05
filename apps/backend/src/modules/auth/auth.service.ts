@@ -166,6 +166,8 @@ export class AuthService {
       phone: user.phone,
       status: user.status,
       isPlatformAdmin: user.isPlatformAdmin,
+      displayName: user.profile?.displayName || null,
+      avatarUrl: user.profile?.avatarUrl || null,
       profile: user.profile,
       createdAt: user.createdAt,
     };
