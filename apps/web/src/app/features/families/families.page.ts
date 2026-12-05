@@ -65,8 +65,8 @@ import { AuthService } from '../../core/auth.service';
                   <tbody>
                     <tr *ngFor="let mb of membersByFamily[m.family.id]; let i = index" style="border-bottom:1px solid #F1F5F9">
                       <td style="padding:3px 6px;color:#6B7280;white-space:nowrap">{{i + 1}}</td>
-                      <td style="padding:3px 8px;color:#1F2A37;font-weight:500;white-space:nowrap">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
-                      <td style="padding:3px 8px;color:#4B5563;white-space:nowrap">{{mb.role}}</td>
+                      <td style="padding:3px 8px;color:#1F2A37;font-weight:500;white-space:nowrap;font-size:12px">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
+                      <td style="padding:3px 8px;color:#4B5563;white-space:nowrap;font-size:12px">{{mb.role}}</td>
                       <td style="padding:3px 8px"><span style="padding:1px 6px;border-radius:999px;background:#EEF4FF;color:#1F6FEB;font-size:8px;font-weight:600;white-space:nowrap">{{mb.status}}</span></td>
                     </tr>
                   </tbody>
