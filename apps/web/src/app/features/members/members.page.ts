@@ -205,3 +205,4 @@ export class MembersPage implements OnInit {
   async cancelInvite(invitationId: string) { const ok = await this.ui.confirm({ title: 'Cancel invitation', message: 'Cancel this pending invitation?', confirmText: 'Cancel invitation', danger: true }); if (!ok) return; this.api.post(`/api/v1/families/${this.familyId}/invitations/${invitationId}/cancel`, {}).subscribe({ next: () => { this.ui.success('Cancelled', 'Invitation cancelled.'); this.load(); }, error: (e) => this.ui.error('Action failed', e?.error?.message || 'Could not cancel invitation.') }); }
   resend(invitationId: string) { this.api.post<any>(`/api/v1/families/${this.familyId}/invitations/${invitationId}/resend`, {}).subscribe({ next: (r) => { this.inviteToken = r?.token || ''; this.ui.success('Invitation resent', 'A new token was generated.'); this.load(); }, error: (e) => this.ui.error('Action failed', e?.error?.message || 'Could not resend invitation.') }); }
 }
+
