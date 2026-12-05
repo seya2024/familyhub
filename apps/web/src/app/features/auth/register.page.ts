@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { DateInputComponent } from '../../shared/date-input.component';
 import { UiService } from '../../core/ui.service';
 import { dobLimitsYears, isValidEmail, isValidEthiopianPhone, isValidPersonName, validateDob } from '../../core/validation.utils';
 
@@ -10,7 +11,7 @@ declare const google: any;
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, DateInputComponent],
   template: `
   <div class="auth-wrap">
     <section class="auth-hero" style="background-image:linear-gradient(180deg, rgba(24,59,115,.72), rgba(24,59,115,.78)), url('/family.png');background-size:cover;background-position:center;">
@@ -36,7 +37,7 @@ declare const google: any;
           <div class="field"><label class="label">Full name</label><input class="input" [(ngModel)]="displayName" (ngModelChange)="displayName = ($event || '').toUpperCase()" name="displayName" required minlength="2" placeholder="Your name"></div>
           <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com"></div>
           <div class="field"><label class="label">Phone number</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" required placeholder="09..., 07..., or +251..."></div>
-          <div class="field"><label class="label">Date of birth</label><input class="input" [(ngModel)]="dateOfBirth" name="dateOfBirth" type="date" required [max]="maxDob" [min]="minDob"></div>
+          <div class="field"><label class="label">Date of birth</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)" [max]="maxDob" [min]="minDob"></app-date-input></div>
           <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" required minlength="10" placeholder="At least 10 characters"><div class="help">Use a strong password with at least 10 characters.</div></div>
           <button class="btn btn-primary" type="button" (click)="submit()" style="width:100%;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px" [disabled]="loading || !acceptedTerms"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Creating account...' : 'Create account'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>

@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { DateInputComponent } from '../../shared/date-input.component';
 import { UiService } from '../../core/ui.service';
 import { PoliciesAdminService } from './policies-admin.service';
 
-@Component({ standalone:true, imports:[CommonModule,FormsModule], template:`
+@Component({ standalone:true, imports:[CommonModule,FormsModule,DateInputComponent], template:`
 <div class="card" style="max-width:1200px">
   <div class="panel-head"><div><h2 style="margin:0 0 6px">Policy & Governance</h2><div class="meta">Review policies, record acceptance, and manage versions (admin).</div></div><span class="pill">{{policies.length}} policies</span></div>
   <div class="grid grid-2" style="align-items:start">
@@ -40,7 +41,7 @@ import { PoliciesAdminService } from './policies-admin.service';
           <label class="label">New version</label>
           <input class="input" [(ngModel)]="newVersion" placeholder="e.g. 1.1">
           <label class="label">Effective date</label>
-          <input class="input" type="date" [(ngModel)]="newEffectiveAt">
+          <app-date-input [value]="newEffectiveAt" (valueChange)="newEffectiveAt = $any($event)"></app-date-input>
           <label class="label">Content (markdown)</label>
           <textarea class="input" rows="6" [(ngModel)]="newContent" placeholder="Policy content..."></textarea>
           <div class="row" style="gap:8px;flex-wrap:wrap">

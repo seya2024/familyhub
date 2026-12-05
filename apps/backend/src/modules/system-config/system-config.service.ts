@@ -39,6 +39,8 @@ const DEFAULTS: Def[] = [
   { key:'security.audit_logging', category:'security', dataType:'boolean', value:true },
   { key:'child_protection.minimum_age', category:'child_protection', dataType:'number', value:13 },
   { key:'child_protection.reporting_enabled', category:'child_protection', dataType:'boolean', value:true },
+  { key:'localization.calendar_system', category:'localization', dataType:'string', value:'ethiopian', description:'Primary calendar system for date inputs/display (ethiopian or gregorian). Storage remains Gregorian.', isPublic:true },
+  { key:'localization.secondary_calendar_system', category:'localization', dataType:'string', value:'gregorian', description:'Secondary calendar system shown/available for date inputs.', isPublic:true },
   { key:'localization.default_timezone', category:'localization', dataType:'string', value:'Africa/Addis_Ababa', isPublic:true },
   { key:'localization.default_currency', category:'localization', dataType:'string', value:'ETB', isPublic:true },
 ];
