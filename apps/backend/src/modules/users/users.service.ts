@@ -2,11 +2,12 @@
  * FamilyHub - apps/backend/src/modules/users/users.service.ts
  * Purpose: part of the FamilyHub backend/frontend application implementation.
  */
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { assertHumanDob, normalizeEthiopianPhone, phoneLookupCandidates } from '../auth/utils/auth.validators';
 
 @Injectable()
 /** export class definition. */
@@ -17,11 +18,30 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { id: userId }, include: { profile: true } });
   }
 
-  updateMe(userId: string, data: { displayName?: string; bio?: string; locale?: string; timezone?: string }) {
+  async updateMe(userId: string, data: { displayName?: string; bio?: string; locale?: string; timezone?: string; phone?: string; dateOfBirth?: string }) {
+    let phone: string | undefined;
+    if (data.phone !== undefined) {
+      const normalized = normalizeEthiopianPhone(String(data.phone || ''));
+      if (!normalized) throw new BadRequestException('Phone must be a valid number (09..., 07..., or +251...)');
+      const candidates = phoneLookupCandidates(normalized);
+      const existing = await this.prisma.user.findFirst({ where: { id: { not: userId }, phone: { in: candidates } }, select: { id: true } });
+      if (existing) throw new ConflictException('An account with this phone number already exists');
+      phone = normalized;
+    }
+
+    let dateOfBirth: Date | undefined;
+    if (data.dateOfBirth !== undefined && String(data.dateOfBirth).trim()) {
+      dateOfBirth = assertHumanDob(String(data.dateOfBirth), 1, 100);
+    }
+
+    if (phone !== undefined) {
+      await this.prisma.user.update({ where: { id: userId }, data: { phone } });
+    }
+
     return this.prisma.userProfile.upsert({
       where: { userId },
-      create: { userId, displayName: data.displayName ?? 'User', bio: data.bio, locale: data.locale ?? 'en', timezone: data.timezone ?? 'UTC' },
-      update: { displayName: data.displayName, bio: data.bio, locale: data.locale, timezone: data.timezone },
+      create: { userId, displayName: data.displayName ?? 'User', bio: data.bio, locale: data.locale ?? 'en', timezone: data.timezone ?? 'UTC', dateOfBirth },
+      update: { displayName: data.displayName, bio: data.bio, locale: data.locale, timezone: data.timezone, dateOfBirth },
     });
   }
 

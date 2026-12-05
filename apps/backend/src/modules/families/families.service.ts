@@ -46,6 +46,11 @@ export class FamiliesService {
   }
 
   /** Handles this operation. */
+  async activate(familyId: string, userId: string) {
+    await this.memberships.requireRole(familyId, userId, ['owner']);
+    return this.prisma.family.update({ where: { id: familyId }, data: { status: 'active' } });
+  }
+
   async archive(familyId: string, userId: string) {
     await this.memberships.requireRole(familyId, userId, [MembershipRole.owner]);
     return this.prisma.family.update({ where: { id: familyId }, data: { status: 'archived' } });

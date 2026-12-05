@@ -37,6 +37,11 @@ export class FamiliesController {
     return this.families.archive(familyId, user.userId);
   }
 
+  @Post(':familyId/activate')
+  activate(@Param('familyId') familyId: string, @CurrentUser() user: AuthUser) {
+    return this.families.activate(familyId, user.userId);
+  }
+
   @Get(':familyId/search')
   search(@Param('familyId') familyId: string, @CurrentUser() user: AuthUser, @Query('q') q = '') {
     return this.families.searchFamily(familyId, user.userId, q);
