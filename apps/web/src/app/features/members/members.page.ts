@@ -27,12 +27,17 @@ import { FamilyShellComponent } from '../families/family-shell.component';
         <span class="badge blue">Invitation-only</span>
       </div>
       <div class="stack">
-        <div class="field" style="position:relative;z-index:30">
+        <div class="field" style="position:relative;z-index:3000">
           <label class="label">Relationship type</label>
-          <select class="input" [(ngModel)]="relationship">
-            <option value="">Select relationship (optional)</option>
-            <option *ngFor="let r of relationships" [value]="r">{{r}}</option>
-          </select>
+          <div class="input" (click)="showRel=!showRel" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#fff">
+            <span [style.color]="relationship ? '#1F2A37' : '#8A94A3'">{{relationship || 'Select relationship (optional)'}}</span>
+            <span style="font-size:12px;color:#6B7280">▼</span>
+          </div>
+          <div *ngIf="showRel" style="position:absolute;z-index:4000;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1px solid #DCE3EE;border-radius:14px;box-shadow:0 16px 36px rgba(31,42,55,.16);max-height:260px;overflow:auto;padding:6px">
+            <div (mousedown)="relationship=''; showRel=false" style="padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13px;color:#6B7280">Select relationship (optional)</div>
+            <div *ngFor="let r of relationships" (mousedown)="relationship=r; showRel=false" style="padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13px" onmouseover="this.style.background='#F3F7FF'" onmouseout="this.style.background='transparent'">{{r}}</div>
+            <div *ngIf="!relationships.length" class="meta" style="padding:10px 12px">No relationship types found.</div>
+          </div>
           <div class="meta" style="margin-top:6px" *ngIf="!relationships.length">Relationship list is loading from settings...</div>
         </div>
 
@@ -163,6 +168,7 @@ export class MembersPage implements OnInit {
   inviteChannel: 'email' | 'phone' = 'email';
   email = ''; phone = ''; role = 'member'; note = ''; inviteToken = ''; error = ''; inviting = false;
   relationship = '';
+  showRel = false;
   relationships: string[] = []; // loaded from lookup API
   private presenceTimer: any;
   constructor(private route: ActivatedRoute, private api: ApiService, private ui: UiService) {}
