@@ -74,13 +74,13 @@ button,input,select,textarea{font:inherit}
 .auth-hero{border-radius:28px;padding:48px;background:linear-gradient(160deg,#1A5FCC 0%,#2F80ED 45%,#5AA7FF 100%);color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;justify-content:space-between;min-height:680px}
 .auth-hero:before,.auth-hero:after{content:"";position:absolute;border-radius:999px;background:rgba(255,255,255,.08)}
 .auth-hero:before{width:320px;height:320px;right:-80px;top:-60px}.auth-hero:after{width:220px;height:220px;left:-40px;bottom:80px}
-.auth-hero h1{font-size:48px;line-height:1.1;margin:18px 0 14px 0;letter-spacing:-.04em;max-width:560px}
+.auth-hero h1{font-size:38px;line-height:1.15;margin:18px 0 14px 0;letter-spacing:-.04em;max-width:560px}
 .auth-hero p{font-size:18px;line-height:1.7;color:rgba(255,255,255,.88);max-width:520px}
 .auth-feature{display:flex;gap:14px;align-items:flex-start;margin-top:18px}
 .auth-feature-icon{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-weight:700}
 .auth-panel{display:flex;align-items:center;justify-content:center}
 .auth-card{width:100%;max-width:520px;background:rgba(255,255,255,.92);border:1px solid rgba(230,234,242,.9);border-radius:28px;padding:36px;box-shadow:var(--shadow-lg)}
-.auth-card h2{margin:0;font-size:32px;letter-spacing:-.03em}
+.auth-card h2{margin:0;font-size:28px;letter-spacing:-.03em}
 .auth-card .sub{margin:8px 0 24px 0;color:var(--muted);line-height:1.6}
 .divider{height:1px;background:var(--border);margin:8px 0}
 .family-card{padding:20px;border:1px solid var(--border);border-radius:16px;background:#fff;transition:.18s ease}
