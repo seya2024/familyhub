@@ -19,6 +19,9 @@ export class RegisterDto {
 
   @IsString()
   phone!: string;
+
+  @IsString()
+  dateOfBirth!: string;
 }
 
 /** export class definition. */
