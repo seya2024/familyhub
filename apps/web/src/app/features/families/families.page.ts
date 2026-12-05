@@ -40,11 +40,11 @@ import { AuthService } from '../../core/auth.service';
       <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h3 class="card-title">Your family space(s)</h3><p class="card-sub">Open a family space to see its feed, members, and memories.</p></div></div>
       <div *ngIf="!families.length" class="empty"><strong>No family spaces yet</strong><div style="margin-top:8px">Create your first family space to start sharing moments privately.</div></div>
       <div class="grid" [style.gridTemplateColumns]="showCreate ? '1fr' : 'repeat(auto-fit,minmax(380px,1fr))'" style="gap:16px">
-        <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]" [style.z-index]="hoverFamily===m.family.id ? 50 : 1" style="position:relative;display:flex;overflow:visible;border:1px solid #DCE8F7;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(31,42,55,.06);text-decoration:none;color:inherit;background:#fff;min-height:110px">
+        <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]" [style.z-index]="hoverFamily===m.family.id ? 50 : 1" style="position:relative;display:flex;overflow:visible;border:1px solid #DCE8F7;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(31,42,55,.06);text-decoration:none;color:inherit;background:#fff;min-height:110px;width:100%;box-sizing:border-box">
           <div [style.width]="showCreate ? '96px' : '120px'" [style.minWidth]="showCreate ? '96px' : '120px'" style="background-image:url('/family.png');background-size:cover;background-position:center;background-color:#DCEBFF;border-radius:14px 0 0 14px"></div>
-          <div style="padding:12px 14px;flex:1;min-width:0;overflow:hidden">
+          <div style="padding:12px 14px;flex:1;min-width:0">
           <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
-            <div style="min-width:0"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.family.name}}</div><div class="meta" style="margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.family.description || 'Private family space'}}</div></div>
+            <div style="min-width:0"><div style="font-weight:700;font-size:14px;line-height:1.3;word-break:break-word">{{m.family.name}}</div><div class="meta" style="margin-top:4px;line-height:1.4;word-break:break-word">{{m.family.description || 'Private family space'}}</div></div>
             <span class="pill" style="flex:0 0 auto">{{m.role}}</span>
           </div>
           <div class="row" style="margin-top:18px;justify-content:space-between;align-items:center">
