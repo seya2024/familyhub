@@ -18,7 +18,7 @@ import { FamilyShellComponent } from '../families/family-shell.component';
         <h2 style="margin:0 0 6px">Subscription</h2>
         <div class="meta">Manage this family space plan, billing cycle, and invoices.</div>
       </div>
-      <span class="pill">{{subscription?.status || 'No subscription'}}</span>
+      <span class="pill">{{cap(subscription?.status || 'No Subscription')}}</span>
     </div>
   </div>
 
@@ -26,9 +26,9 @@ import { FamilyShellComponent } from '../families/family-shell.component';
     <div class="card" style="margin:0">
       <div class="panel-head"><div><h3 style="margin:0 0 4px">Current plan</h3><div class="meta">Applies to the whole family space.</div></div></div>
       <div *ngIf="subscription; else noSub" class="stack">
-        <div class="list-item"><div><div style="font-weight:700">{{subscription.plan?.name}}</div><div class="meta">{{subscription.plan?.description}}</div></div><span class="pill">{{subscription.billingInterval}}</span></div>
+        <div class="list-item"><div><div style="font-weight:700">{{subscription.plan?.name}}</div><div class="meta">{{subscription.plan?.description}}</div></div><span class="pill">{{cap(subscription.billingInterval)}}</span></div>
         <div class="grid grid-2" style="gap:10px">
-          <div class="list-item"><div><div class="meta">Status</div><div style="font-weight:700">{{subscription.status}}</div></div></div>
+          <div class="list-item"><div><div class="meta">Status</div><div style="font-weight:700">{{cap(subscription.status)}}</div></div></div>
           <div class="list-item"><div><div class="meta">Next billing</div><div style="font-weight:700">{{(subscription.nextBillingDate | date:'mediumDate') || '—'}}</div></div></div>
           <div class="list-item"><div><div class="meta">Period end</div><div style="font-weight:700">{{(subscription.currentPeriodEnd | date:'mediumDate') || '—'}}</div></div></div>
           <div class="list-item"><div><div class="meta">Provider</div><div style="font-weight:700">{{subscription.provider || 'manual'}}</div></div></div>
@@ -66,8 +66,8 @@ import { FamilyShellComponent } from '../families/family-shell.component';
     <div class="panel-head"><div><h3 style="margin:0 0 4px">Invoices</h3><div class="meta">Billing records for this family space.</div></div></div>
     <div class="stack">
       <div *ngFor="let inv of invoices" class="list-item">
-        <div><div style="font-weight:700">{{inv.invoiceNumber}}</div><div class="meta">{{inv.status}} · {{inv.currency}} {{(inv.totalCents||0)/100}} · Due {{(inv.dueAt|date:'mediumDate') || '—'}}</div></div>
-        <span class="pill">{{inv.status}}</span>
+        <div><div style="font-weight:700">{{inv.invoiceNumber}}</div><div class="meta">{{cap(inv.status)}} · {{inv.currency}} {{(inv.totalCents||0)/100}} · Due {{(inv.dueAt|date:'mediumDate') || '—'}}</div></div>
+        <span class="pill">{{cap(inv.status)}}</span>
       </div>
       <div *ngIf="!invoices.length" class="empty">No invoices yet.</div>
     </div>
@@ -78,6 +78,7 @@ import { FamilyShellComponent } from '../families/family-shell.component';
 export class FamilySubscriptionPage implements OnInit {
   familyId=''; family:any; plans:any[]=[]; subscription:any=null; invoices:any[]=[];
   selectedPlanId=''; billingInterval:'monthly'|'annual'='monthly'; provider='telebirr'; working=false;
+  cap(v:any){ return String(v||'').replace(/[_-]/g,' ').replace(/\b\w/g,(m:string)=>m.toUpperCase()); }
   constructor(private route:ActivatedRoute, private api:ApiService, private ui:UiService){}
   ngOnInit(){ this.familyId=this.route.snapshot.paramMap.get('familyId')||''; this.load(); }
   load(){
