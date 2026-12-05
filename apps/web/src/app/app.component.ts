@@ -40,8 +40,8 @@ import { UiService } from './core/ui.service';
           <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"><span class="nav-icon">⚙</span>Dashboard</a>
           <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin/users" routerLinkActive="active"><span class="nav-icon">👥</span>User Accounts</a>
           <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin/system-config" routerLinkActive="active"><span class="nav-icon">⚙️</span>System Configuration</a>
-          <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin/policies" routerLinkActive="active"><span class="nav-icon">📜</span>Applicable Polices</a>
-          <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin/subscriptions" routerLinkActive="active"><span class="nav-icon">💳</span>Subscription Managemnt</a>
+          <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin/subscriptions" routerLinkActive="active"><span class="nav-icon">💳</span>Subscriptions</a>
+          <a class="nav-link" *ngIf="user?.isPlatformAdmin" routerLink="/admin/policies" routerLinkActive="active"><span class="nav-icon">📜</span>Applicable Polices</a>
         </div>
 
         </aside>
