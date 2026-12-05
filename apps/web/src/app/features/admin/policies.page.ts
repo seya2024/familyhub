@@ -22,7 +22,10 @@ import { UiService } from '../../core/ui.service';
         <div class="panel-head"><div><h3 style="margin:0 0 4px">{{selected.title}}</h3><div class="meta">Version {{selected.version}} · Effective {{selected.effectiveDate}}</div></div>
           <button class="btn btn-primary" (click)="accept(selected)" [disabled]="accepted(selected.key)">{{accepted(selected.key) ? 'Accepted' : 'Accept policy'}}</button>
         </div>
-        <pre style="white-space:pre-wrap;word-break:break-word;margin:0;font:13px/1.7 Inter,system-ui,sans-serif;color:#334155;max-height:60vh;overflow:auto;padding:4px 2px">{{selected.content}}</pre>
+        <div *ngIf="selected.versions?.length" style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <span *ngFor="let v of selected.versions" class="pill">v{{v.version}} · {{v.status}}</span>
+        </div>
+        <pre style="white-space:pre-wrap;word-break:break-word;margin:0;font:13px/1.7 Inter,system-ui,sans-serif;color:#334155;max-height:55vh;overflow:auto;padding:4px 2px">{{selected.content}}</pre>
       </div>
       <ng-template #pick><div class="empty">Select a policy to view its details.</div></ng-template>
     </div>
@@ -36,7 +39,7 @@ export class PoliciesPage implements OnInit {
     this.api.get<any[]>('/api/v1/policies').subscribe(r=>{ this.policies=r||[]; if(!this.selected && this.policies.length) this.open(this.policies[0]); });
     this.api.get<any[]>('/api/v1/policies/acceptances/me').subscribe({next:r=>this.acceptances=r||[], error:()=>this.acceptances=[]});
   }
-  open(p:any){ this.api.get<any>(`/api/v1/policies/${p.key}`).subscribe({next:r=>this.selected=r, error:(e)=>this.ui.error('Could not load policy', e?.error?.message||'Please try again.')}); }
+  open(p:any){ this.api.get<any>(`/api/v1/policies/${p.key}`).subscribe({next:r=>{ this.selected=r; this.api.get<any[]>(`/api/v1/policies/${p.key}/versions`).subscribe({next:v=>this.selected.versions=v||[], error:()=>this.selected.versions=[]}); }, error:(e)=>this.ui.error('Could not load policy', e?.error?.message||'Please try again.')}); }
   accepted(key:string){ return this.acceptances.some(a=>a.policyKey===key && a.policyVersion === (this.policies.find(p=>p.key===key)?.version)); }
   accept(p:any){ this.api.post(`/api/v1/policies/${p.key}/accept`,{}).subscribe({next:()=>{ this.ui.success('Policy accepted', p.title + ' accepted.'); this.load(); }, error:(e)=>this.ui.error('Could not record acceptance', e?.error?.message||'Please try again.')}); }
 }

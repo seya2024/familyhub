@@ -1,11 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import * as fs from 'fs';
 import * as path from 'path';
 
-export type PolicyMeta = { key: string; title: string; version: string; effectiveDate: string; file: string; summary: string; required: boolean; category: string };
+type SeedPolicy = { key: string; title: string; version: string; effectiveDate: string; file: string; summary: string; required: boolean; category: string };
 
-const POLICIES: PolicyMeta[] = [
+const SEED: SeedPolicy[] = [
   { key:'privacy-policy', title:'Privacy Policy', version:'1.0', effectiveDate:'2026-12-05', file:'privacy-policy.md', summary:'How FamilyHub collects, uses, stores, and protects personal information.', required:true, category:'privacy' },
   { key:'terms-of-service', title:'Terms of Service', version:'1.0', effectiveDate:'2026-12-05', file:'terms-of-service.md', summary:'Rules for using FamilyHub, accounts, subscriptions, and responsibilities.', required:true, category:'terms' },
   { key:'community-guidelines', title:'Community Guidelines', version:'1.0', effectiveDate:'2026-12-05', file:'community-guidelines.md', summary:'Standards for respectful, safe communication and moderation.', required:true, category:'community' },
@@ -19,58 +19,110 @@ const POLICIES: PolicyMeta[] = [
 export class PoliciesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  list() { return POLICIES; }
-
-  /** Reads a policy markdown document by key. */
-  get(key: string) {
-    const meta = POLICIES.find(p => p.key === key);
-    if (!meta) throw new NotFoundException('Policy not found');
+  private readDoc(file: string, title: string) {
     const candidates = [
-      path.resolve(process.cwd(), 'docs/policies', meta.file),
-      path.resolve(process.cwd(), '../../docs/policies', meta.file),
-      path.resolve(__dirname, '../../../../../../docs/policies', meta.file),
-      path.resolve(__dirname, '../../../../../docs/policies', meta.file),
+      path.resolve(process.cwd(), 'docs/policies', file),
+      path.resolve(process.cwd(), '../../docs/policies', file),
+      path.resolve(__dirname, '../../../../../../docs/policies', file),
+      path.resolve(__dirname, '../../../../../docs/policies', file),
     ];
-    let content = '';
-    for (const p of candidates) { if (fs.existsSync(p)) { content = fs.readFileSync(p, 'utf8'); break; } }
-    if (!content) content = '# ' + meta.title + '\n\nPolicy document is not available on this server.';
-    return { ...meta, content };
+    for (const p of candidates) { if (fs.existsSync(p)) return fs.readFileSync(p, 'utf8'); }
+    return '# ' + title + '\n\nPolicy document is not available on this server.';
   }
 
-  /** Records a user's acceptance of a policy version (audit-friendly). */
-  async accept(userId: string, key: string) {
-    const meta = POLICIES.find(p => p.key === key);
-    if (!meta) throw new NotFoundException('Policy not found');
-    return (this.prisma as any).policyAcceptance.upsert({
-      where: { userId_policyKey_policyVersion: { userId, policyKey: meta.key, policyVersion: meta.version } },
-      update: { acceptedAt: new Date() },
-      create: { userId, policyKey: meta.key, policyVersion: meta.version },
+  /** Ensures the 7 baseline policies exist as published v1.0 (idempotent). */
+  async ensureSeeded() {
+    for (const p of SEED) {
+      const policy = await (this.prisma as any).policy.upsert({
+        where: { code: p.key },
+        update: { title: p.title, description: p.summary, category: p.category, isActive: true },
+        create: { code: p.key, title: p.title, description: p.summary, category: p.category, isActive: true },
+      });
+      const existing = await (this.prisma as any).policyVersion.findFirst({ where: { policyId: policy.id, version: p.version } });
+      if (!existing) {
+        await (this.prisma as any).policyVersion.create({
+          data: { policyId: policy.id, version: p.version, content: this.readDoc(p.file, p.title), effectiveAt: new Date(p.effectiveDate), publishedAt: new Date(), requiresReacceptance: true, status: 'published' },
+        });
+      }
+    }
+  }
+
+  async list() {
+    await this.ensureSeeded();
+    const policies = await (this.prisma as any).policy.findMany({ where: { isActive: true }, include: { versions: { orderBy: { createdAt: 'desc' } } }, orderBy: { createdAt: 'asc' } });
+    return policies.map((p:any) => {
+      const current = p.versions.find((v:any)=>v.status==='published') || p.versions[0];
+      return { key: p.code, id: p.id, title: p.title, description: p.description, category: p.category, version: current?.version || '1.0', effectiveDate: current?.effectiveAt || current?.publishedAt || p.createdAt, required: true, summary: p.description };
     });
   }
 
-  /** Lists versions for a policy (file-backed manifest currently keeps current + historical metadata). */
-  versions(key: string) {
-    const meta = POLICIES.find(p => p.key === key);
-    if (!meta) throw new NotFoundException('Policy not found');
-    return [{ version: meta.version, effectiveDate: meta.effectiveDate, status: 'published', requiresReacceptance: true }];
+  async get(code: string) {
+    await this.ensureSeeded();
+    const p = await (this.prisma as any).policy.findUnique({ where: { code }, include: { versions: { orderBy: { createdAt: 'desc' } } } });
+    if (!p) throw new NotFoundException('Policy not found');
+    const current = p.versions.find((v:any)=>v.status==='published') || p.versions[0];
+    if (!current) throw new NotFoundException('Policy version not found');
+    return { key: p.code, id: p.id, title: p.title, description: p.description, category: p.category, version: current.version, effectiveDate: current.effectiveAt || current.publishedAt, required: true, summary: p.description, content: current.content, policyVersionId: current.id, status: current.status };
   }
 
-  /** Returns required/outstanding policy status for a user (used for enforcement). */
-  async status(userId: string) {
-    const acceptances = await (this.prisma as any).policyAcceptance.findMany({ where: { userId } });
-    const required = POLICIES.filter(p => p.required);
-    const outstanding = required.filter(p => !acceptances.some((a:any) => a.policyKey === p.key && a.policyVersion === p.version));
-    return { required: required.map(p => ({ key:p.key, title:p.title, version:p.version })), accepted: acceptances, outstanding: outstanding.map(p => ({ key:p.key, title:p.title, version:p.version })), complete: outstanding.length === 0 };
+  async versions(code: string) {
+    await this.ensureSeeded();
+    const p = await (this.prisma as any).policy.findUnique({ where: { code }, include: { versions: { orderBy: { createdAt: 'desc' } } } });
+    if (!p) throw new NotFoundException('Policy not found');
+    return p.versions.map((v:any) => ({ id:v.id, version:v.version, effectiveDate:v.effectiveAt, publishedAt:v.publishedAt, status:v.status, requiresReacceptance:v.requiresReacceptance }));
   }
 
-  /** Lists the current user's policy acceptances. */
+  async accept(userId: string, code: string) {
+    const detail = await this.get(code);
+    const existing = await (this.prisma as any).policyAcceptance.findFirst({ where: { userId, policyVersionId: detail.policyVersionId } });
+    if (existing) return existing;
+    return (this.prisma as any).policyAcceptance.create({ data: { userId, policyVersionId: detail.policyVersionId, acceptanceMethod: 'web_click' } });
+  }
+
   async myAcceptances(userId: string) {
-    return (this.prisma as any).policyAcceptance.findMany({ where: { userId }, orderBy: { acceptedAt: 'desc' } });
+    await this.ensureSeeded();
+    const rows = await (this.prisma as any).policyAcceptance.findMany({ where: { userId }, include: { policyVersion: { include: { policy: true } } }, orderBy: { acceptedAt: 'desc' } });
+    return rows.map((r:any) => ({ id:r.id, policyKey:r.policyVersion.policy.code, policyVersion:r.policyVersion.version, acceptedAt:r.acceptedAt, acceptanceMethod:r.acceptanceMethod }));
   }
 
-  /** Admin report: acceptance counts per policy version. */
-  async acceptanceReport() {
-    const rows = await (this.prisma as any).policyAcceptance.groupBy({ by: ['policyKey', 'policyVersion'], _count: { _all: true } });
-    return POLICIES.map(p => ({ key:p.key, title:p.title, version:p.version, required:p.required, acceptances: (rows.find((r:any)=>r.policyKey===p.key && r.policyVersion===p.version)?._count?._all) || 0 }));
+  async status(userId: string) {
+    const policies = await this.list();
+    const acceptances = await this.myAcceptances(userId);
+    const outstanding = policies.filter((p:any) => !acceptances.some((a:any)=>a.policyKey===p.key && a.policyVersion===p.version));
+    return { required: policies.map((p:any)=>({key:p.key,title:p.title,version:p.version})), accepted: acceptances, outstanding: outstanding.map((p:any)=>({key:p.key,title:p.title,version:p.version})), complete: outstanding.length===0 };
   }
+
+  async acceptanceReport() {
+    await this.ensureSeeded();
+    const policies = await (this.prisma as any).policy.findMany({ include: { versions: { orderBy: { createdAt: 'desc' } } }, orderBy: { createdAt: 'asc' } });
+    const rows = await (this.prisma as any).policyAcceptance.groupBy({ by: ['policyVersionId'], _count: { _all: true } });
+    return policies.map((p:any) => {
+      const current = p.versions.find((v:any)=>v.status==='published') || p.versions[0];
+      const count = current ? (rows.find((r:any)=>r.policyVersionId===current.id)?._count?._all || 0) : 0;
+      return { key:p.code, title:p.title, version:current?.version||'1.0', required:true, acceptances: count };
+    });
+  }
+
+  // Phase 1 admin operations (minimal)
+  async createPolicy(dto:any) {
+    return (this.prisma as any).policy.create({ data: { code:dto.code, title:dto.title, description:dto.description||null, category:dto.category||'general', isActive: dto.isActive ?? true } });
+  }
+  async updatePolicy(id:string, dto:any) {
+    return (this.prisma as any).policy.update({ where:{id}, data:{ title:dto.title ?? undefined, description:dto.description ?? undefined, category:dto.category ?? undefined, isActive:dto.isActive ?? undefined } });
+  }
+  async createVersion(policyId:string, dto:any, userId:string) {
+    const p = await (this.prisma as any).policy.findUnique({ where:{id:policyId} });
+    if(!p) throw new NotFoundException('Policy not found');
+    return (this.prisma as any).policyVersion.create({ data:{ policyId, version:dto.version, content:dto.content, effectiveAt:dto.effectiveAt?new Date(dto.effectiveAt):null, requiresReacceptance:dto.requiresReacceptance ?? true, status:'draft', createdBy:userId } });
+  }
+  async publishVersion(policyId:string, versionId:string) {
+    const v = await (this.prisma as any).policyVersion.findUnique({ where:{id:versionId} });
+    if(!v || v.policyId !== policyId) throw new NotFoundException('Policy version not found');
+    if(v.status === 'published') return v;
+    // archive other published versions for this policy (immutable history kept)
+    await (this.prisma as any).policyVersion.updateMany({ where:{ policyId, status:'published' }, data:{ status:'archived' } });
+    return (this.prisma as any).policyVersion.update({ where:{id:versionId}, data:{ status:'published', publishedAt:new Date(), effectiveAt: v.effectiveAt || new Date() } });
+  }
+  async adminList() { await this.ensureSeeded(); return (this.prisma as any).policy.findMany({ include:{ versions:{ orderBy:{ createdAt:'desc' } } }, orderBy:{ createdAt:'asc' } }); }
+  async adminGet(id:string) { return (this.prisma as any).policy.findUnique({ where:{id}, include:{ versions:{ orderBy:{ createdAt:'desc' } } } }); }
 }
