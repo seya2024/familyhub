@@ -14,15 +14,26 @@ export class FeedService {
 
   /** Handles this operation. */
   async listFeed(familyId: string, userId: string, cursor?: string, limit = 20) {
-    await this.memberships.requireActiveMembership(familyId, userId);
+    const member = await this.memberships.requireActiveMembership(familyId, userId);
     const items = await this.prisma.post.findMany({
       where: { familyId, deletedAt: null, ...(cursor ? { publishedAt: { lt: new Date(cursor) } } : {}) },
       include: { author: { include: { user: { include: { profile: true } } } }, media: { include: { media: true } }, _count: { select: { comments: true } } },
       orderBy: [{ isPinned: 'desc' }, { publishedAt: 'desc' }, { id: 'desc' }],
       take: Math.min(limit, 100),
     });
+    // Attach reaction breakdown (like/love/etc) and viewer's reaction for each post.
+    const ids = items.map((p: any) => p.id);
+    const reactions = ids.length ? await this.prisma.reaction.findMany({ where: { targetType: 'post', targetId: { in: ids } }, select: { targetId: true, type: true, memberId: true } }) : [];
+    const byPost: Record<string, { counts: Record<string, number>; myReaction: string | null }> = {};
+    for (const id of ids) byPost[id] = { counts: {}, myReaction: null };
+    for (const r of reactions as any[]) {
+      const entry = byPost[r.targetId]; if (!entry) continue;
+      entry.counts[r.type] = (entry.counts[r.type] || 0) + 1;
+      if (r.memberId === (member as any).id) entry.myReaction = r.type;
+    }
+    const data = items.map((p: any) => ({ ...p, reactionSummary: byPost[p.id]?.counts || {}, myReaction: byPost[p.id]?.myReaction || null, reactionCount: Object.values(byPost[p.id]?.counts || {}).reduce((a: number, b: any) => a + Number(b), 0) }));
     const nextCursor = items.length === limit ? items[items.length - 1].publishedAt.toISOString() : null;
-    return { data: items, page: { nextCursor, hasMore: !!nextCursor } };
+    return { data, page: { nextCursor, hasMore: !!nextCursor } };
   }
 
   /** Handles this operation. */
@@ -111,8 +122,14 @@ export class FeedService {
   async listComments(postId: string, userId: string) {
     const post = await this.prisma.post.findUnique({ where: { id: postId } });
     if (!post) throw new NotFoundException('Post not found');
-    await this.memberships.requireActiveMembership(post.familyId, userId);
-    return this.prisma.comment.findMany({ where: { postId, deletedAt: null }, include: { author: { include: { user: { include: { profile: true } } } } }, orderBy: { createdAt: 'asc' } });
+    const member = await this.memberships.requireActiveMembership(post.familyId, userId);
+    const comments = await this.prisma.comment.findMany({ where: { postId, deletedAt: null }, include: { author: { include: { user: { include: { profile: true } } } } }, orderBy: { createdAt: 'asc' } });
+    const ids = comments.map((c: any) => c.id);
+    const reactions = ids.length ? await this.prisma.reaction.findMany({ where: { targetType: 'comment', targetId: { in: ids } }, select: { targetId: true, type: true, memberId: true } }) : [];
+    const map: Record<string, { counts: Record<string, number>; myReaction: string | null }> = {};
+    for (const id of ids) map[id] = { counts: {}, myReaction: null };
+    for (const r of reactions as any[]) { const e = map[r.targetId]; if (!e) continue; e.counts[r.type] = (e.counts[r.type] || 0) + 1; if (r.memberId === (member as any).id) e.myReaction = r.type; }
+    return comments.map((c: any) => ({ ...c, reactionSummary: map[c.id]?.counts || {}, myReaction: map[c.id]?.myReaction || null, reactionCount: Object.values(map[c.id]?.counts || {}).reduce((a: number, b: any) => a + Number(b), 0) }));
   }
 
   /** Reacts to a post. */
@@ -125,11 +142,14 @@ export class FeedService {
       create: { familyId: post.familyId, targetType: 'post', targetId: postId, memberId: member.id, type },
       update: { type },
     });
+    // Keep denormalized reaction count in sync for quick display.
+    const total = await this.prisma.reaction.count({ where: { targetType: 'post', targetId: postId } });
+    await this.prisma.post.update({ where: { id: postId }, data: { reactionCount: total } });
     const postAuthor = await this.prisma.familyMembership.findUnique({ where: { id: post.authorMembershipId } });
     if (postAuthor?.userId && postAuthor.userId !== userId) {
       await this.notifications.create({ userId: postAuthor.userId, familyId: post.familyId, type: 'reaction', title: 'Someone reacted to your post', body: type, dataJson: { postId, reactionType: type } });
     }
-    return reaction;
+    return { ...reaction, reactionCount: total };
   }
 
   /** Reacts to a comment. */

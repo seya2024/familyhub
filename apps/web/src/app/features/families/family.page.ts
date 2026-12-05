@@ -94,13 +94,19 @@ import { UiService } from '../../core/ui.service';
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px 0;color:#65676B;font-size:13px">
-            <div class="row" style="gap:6px"><span>👍❤️</span><span>{{p._count?.reactions || 0}}</span></div>
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <span *ngIf="(p.reactionSummary?.like || 0) > 0">👍 {{p.reactionSummary.like}}</span>
+              <span *ngIf="(p.reactionSummary?.love || 0) > 0">❤️ {{p.reactionSummary.love}}</span>
+              <span *ngIf="(p.reactionSummary?.care || 0) > 0">🤗 {{p.reactionSummary.care}}</span>
+              <span *ngIf="reactionTotal(p) === 0" class="meta">No reactions yet</span>
+              <span *ngIf="reactionTotal(p) > 0" class="meta">Total {{reactionTotal(p)}}</span>
+            </div>
             <div style="cursor:pointer" (click)="toggleComments(p.id)">{{p._count?.comments || 0}} comments</div>
           </div>
           <div style="margin-top:10px;border-top:1px solid #CED0D4;border-bottom:1px solid #CED0D4;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px 0">
-            <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:10px 6px;border-radius:8px;font-weight:700;color:#65676B;font-size:13px" (click)="react(p.id,'like')">👍 Like</button>
-            <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:10px 6px;border-radius:8px;font-weight:700;color:#65676B;font-size:13px" (click)="react(p.id,'love')">❤️ Love</button>
-            <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:10px 6px;border-radius:8px;font-weight:700;color:#65676B;font-size:13px" (click)="react(p.id,'care')">🤗 Care</button>
+            <button class="btn btn-ghost" [style.color]="p.myReaction==='like' ? '#1F6FEB' : '#65676B'" style="width:100%;justify-content:center;padding:10px 6px;border-radius:8px;font-weight:700;font-size:13px" (click)="react(p.id,'like')">👍 Like <span *ngIf="p.reactionSummary?.like">({{p.reactionSummary.like}})</span></button>
+            <button class="btn btn-ghost" [style.color]="p.myReaction==='love' ? '#E11D48' : '#65676B'" style="width:100%;justify-content:center;padding:10px 6px;border-radius:8px;font-weight:700;font-size:13px" (click)="react(p.id,'love')">❤️ Love <span *ngIf="p.reactionSummary?.love">({{p.reactionSummary.love}})</span></button>
+            <button class="btn btn-ghost" [style.color]="p.myReaction==='care' ? '#D97706' : '#65676B'" style="width:100%;justify-content:center;padding:10px 6px;border-radius:8px;font-weight:700;font-size:13px" (click)="react(p.id,'care')">🤗 Care <span *ngIf="p.reactionSummary?.care">({{p.reactionSummary.care}})</span></button>
             <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:10px 6px;border-radius:8px;font-weight:700;color:#65676B;font-size:13px" (click)="toggleComments(p.id)">💬 Comment</button>
             <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:10px 6px;border-radius:8px;font-weight:700;color:#65676B;font-size:13px" (click)="sharePost(p)">↗ Share</button>
           </div>
@@ -129,7 +135,7 @@ import { UiService } from '../../core/ui.service';
                     </div>
                   </div>
                   <div class="row" style="gap:6px;flex:0 0 auto">
-                    <button class="btn btn-ghost" style="padding:4px 6px" (click)="likeComment(c.id)" title="Like comment">👍</button>
+                    <button class="btn btn-ghost" style="padding:4px 6px" (click)="likeComment(p.id, c.id)" title="Like comment">👍</button>
                     <button class="btn btn-ghost" style="padding:4px 6px" (click)="replyTo[p.id]=c.id" title="Reply">↩</button>
                     <button class="btn btn-ghost" style="padding:4px 6px" (click)="startEditComment(c)" title="Edit comment">✏️</button>
                     <button class="btn btn-ghost" style="padding:4px 6px;color:#DC2626" (click)="removeComment(p.id,c.id)" title="Delete comment">🗑️</button>
@@ -264,7 +270,7 @@ export class FamilyPage implements OnInit {
   cancelEditComment() { this.editingCommentId = null; this.editCommentBody = ''; }
   saveComment(postId: string, commentId: string) { const body = this.editCommentBody.trim(); if (!body) return; this.api.patch(`/api/v1/comments/${commentId}`, { body }).subscribe(() => { this.cancelEditComment(); this.loadComments(postId); }); }
   async removeComment(postId: string, commentId: string) { const ok = await this.ui.confirm('Delete comment', 'This comment will be removed.', 'Delete', 'Cancel', 'danger'); if (!ok) return; this.api.delete(`/api/v1/comments/${commentId}`).subscribe({ next: () => { this.ui.success('Comment deleted'); this.loadComments(postId); this.load(); }, error: (e) => this.ui.error('Delete failed', e?.error?.message || 'Unable to delete comment.') }); }
-  likeComment(commentId: string) { this.api.post(`/api/v1/comments/${commentId}/reactions`, { type: 'like' }).subscribe({ next: () => this.ui.success('Liked', 'Comment liked.'), error: (e) => this.ui.error('Failed', e?.error?.message || 'Could not like comment.') }); }
+  likeComment(postId: string, commentId: string) { this.api.post(`/api/v1/comments/${commentId}/reactions`, { type: 'like' }).subscribe({ next: () => { this.loadComments(postId); }, error: (e) => this.ui.error('Failed', e?.error?.message || 'Could not like comment.') }); }
   sendReply(postId: string, parentCommentId: string) { const body = (this.replyDraft[parentCommentId]||'').trim(); if(!body){ this.ui.warn('Reply required','Write a reply first.'); return; } this.api.post(`/api/v1/posts/${postId}/comments`, { body, parentCommentId }).subscribe({ next: () => { this.replyDraft[parentCommentId]=''; this.replyTo[postId]=null; this.ui.success('Reply posted'); this.loadComments(postId); this.load(); }, error: (e) => this.ui.error('Reply failed', e?.error?.message || 'Unable to reply.') }); }
   sharePost(p: any) {
     this.shareUrl = window.location.origin + '/families/' + this.familyId;
