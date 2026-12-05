@@ -24,6 +24,12 @@ export class InvitationsController {
     return this.invitations.list(familyId, user.userId);
   }
 
+  @Public()
+  @Get('invitations/:token/preview')
+  preview(@Param('token') token: string) {
+    return this.invitations.preview(token);
+  }
+
   @Post('invitations/:token/accept')
   accept(@Param('token') token: string, @CurrentUser() user: AuthUser) {
     return this.invitations.accept(token, user.userId);
