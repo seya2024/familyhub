@@ -34,7 +34,7 @@ declare const google: any;
         <form (ngSubmit)="submit()" class="stack">
           <div class="field"><label class="label">Full name</label><input class="input" [(ngModel)]="displayName" (ngModelChange)="displayName = ($event || '').toUpperCase()" name="displayName" required minlength="2" placeholder="Your name"></div>
           <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com"></div>
-          <div class="field"><label class="label">Phone number</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" placeholder="09..., 07..., or +251..."></div>
+          <div class="field"><label class="label">Phone number</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" required placeholder="09..., 07..., or +251..."></div>
           <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" required minlength="10" placeholder="At least 10 characters"><div class="help">Use a strong password with at least 10 characters.</div></div>
           <button class="btn btn-primary" style="width:100%;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px" [disabled]="loading"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Creating account...' : 'Create account'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
@@ -71,11 +71,12 @@ export class RegisterPage implements OnInit {
     const phone = this.phone.trim();
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     const phoneNorm = phone.replace(/[\s()-]/g,'');
-    const phoneOk = !phone || /^(\+251\d{9}|0[79]\d{8})$/.test(phoneNorm);
+    const phoneOk = /^(\+251\d{9}|0[79]\d{8})$/.test(phoneNorm);
     const nameOk = /^[\p{L} ]+$/u.test(name);
     if (name.length < 2) { this.error = 'Please enter your full name (at least 2 characters).'; this.ui.warn('Check your details', this.error); return; }
     if (!nameOk) { this.error = 'Name can contain letters and spaces only (no numbers or special characters).'; this.ui.warn('Check your details', this.error); return; }
     if (!emailOk) { this.error = 'Please enter a valid email address.'; this.ui.warn('Check your details', this.error); return; }
+    if (!phone) { this.error = 'Phone number is required.'; this.ui.warn('Check your details', this.error); return; }
     if (!phoneOk) { this.error = 'Phone must be 09..., 07..., or +251... format.'; this.ui.warn('Check your details', this.error); return; }
     if (this.password.length < 6) { this.error = 'Password must be at least 6 characters.'; this.ui.warn('Password too short', this.error); return; }
     this.loading = true;

@@ -40,7 +40,7 @@ export class AuthService {
   }
 
   /** Handles this operation. */
-  async register(dto: { email: string; password: string; displayName: string; phone?: string }, meta: SessionMeta) {
+  async register(dto: { email: string; password: string; displayName: string; phone: string }, meta: SessionMeta) {
     const email = dto.email.toLowerCase().trim();
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) throw new BadRequestException('Email already in use');
