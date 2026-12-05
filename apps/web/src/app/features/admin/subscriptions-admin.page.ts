@@ -92,6 +92,7 @@ export class SubscriptionsAdminPage implements OnInit {
   tab: 'plans' | 'overview' = 'plans';
   plans:any[]=[]; selected:any=null; saving=false; overview:any=null;
   form:any = this.empty();
+  cap(v:any){ return String(v||'').replace(/[_-]/g,' ').replace(/\b\w/g,(m:string)=>m.toUpperCase()); }
   constructor(private api:ApiService, private ui:UiService) {}
   ngOnInit(){ this.load(); }
   empty(){ return { code:'', name:'', description:'', monthlyPriceCents:0, annualPriceCents:0, currency:'ETB', trialDays:0, isActive:true, isPublic:true, sortOrder:0, limitsJson:{ max_family_members:10, storage_gb:1 }, features:[] }; }
