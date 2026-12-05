@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../core/api.service';
 import { UiService } from '../../core/ui.service';
-
-type Plan = { code:string; name:string; description:string; priceCents:number; currency:string; interval:string; isActive:boolean; limitsJson:{ members:number; storageGb:number } };
+import { AdminLookupsService } from './admin-lookups.service';
+import { SubscriptionPlan } from './admin.models';
 
 @Component({
   standalone: true,
@@ -44,43 +43,35 @@ type Plan = { code:string; name:string; description:string; priceCents:number; c
         <div><label class="label">Price (cents)</label><input class="input" type="number" min="0" [(ngModel)]="p.priceCents"></div>
         <div><label class="label">Currency</label><input class="input" [(ngModel)]="p.currency" placeholder="USD"></div>
         <div><label class="label">Billing interval</label>
-          <select class="input" [(ngModel)]="p.interval">
-            <option value="month">Monthly</option>
-            <option value="year">Yearly</option>
-          </select>
+          <select class="input" [(ngModel)]="p.interval"><option value="month">Monthly</option><option value="year">Yearly</option></select>
         </div>
         <div><label class="label">Status</label>
-          <select class="input" [(ngModel)]="p.isActive">
-            <option [ngValue]="true">Active</option>
-            <option [ngValue]="false">Inactive</option>
-          </select>
+          <select class="input" [(ngModel)]="p.isActive"><option [ngValue]="true">Active</option><option [ngValue]="false">Inactive</option></select>
         </div>
         <div><label class="label">Member limit</label><input class="input" type="number" min="1" [(ngModel)]="p.limitsJson.members"></div>
         <div><label class="label">Storage limit (GB)</label><input class="input" type="number" min="1" [(ngModel)]="p.limitsJson.storageGb"></div>
       </div>
       <div class="meta" style="margin-top:10px">Price preview: {{priceLabel(p)}}</div>
     </div>
-
     <div *ngIf="!plans.length" class="empty">No plans configured. Add a plan to get started.</div>
   </div>
 </div>
 `
 })
 export class SubscriptionsPage implements OnInit {
-  plans: Plan[] = [];
+  plans: SubscriptionPlan[] = [];
   saving = false;
-  constructor(private api: ApiService, private ui: UiService) {}
+  constructor(private lookups: AdminLookupsService, private ui: UiService) {}
 
   ngOnInit() { this.load(); }
-
   load() {
-    this.api.get<{items:any[]}>('/api/v1/lookups/subscription-plans').subscribe({
-      next: (r) => this.plans = (r?.items || []).map((p: any) => this.normalize(p)),
-      error: (e) => this.ui.error('Could not load plans', e?.error?.message || 'Please try again.')
+    this.lookups.getSubscriptionPlans().subscribe({
+      next: (r:any) => this.plans = (r?.items || []).map((p:any) => this.normalize(p)),
+      error: (e:any) => this.ui.error('Could not load plans', e?.error?.message || 'Please try again.')
     });
   }
 
-  normalize(p: any): Plan {
+  normalize(p: Partial<SubscriptionPlan> | any): SubscriptionPlan {
     return {
       code: String(p?.code || '').trim(),
       name: String(p?.name || '').trim(),
@@ -89,33 +80,24 @@ export class SubscriptionsPage implements OnInit {
       currency: String(p?.currency || 'USD').trim().toUpperCase(),
       interval: p?.interval === 'year' ? 'year' : 'month',
       isActive: p?.isActive !== false,
-      limitsJson: {
-        members: Math.max(1, Number(p?.limitsJson?.members || 10)),
-        storageGb: Math.max(1, Number(p?.limitsJson?.storageGb || 1)),
-      }
+      limitsJson: { members: Math.max(1, Number(p?.limitsJson?.members || 10)), storageGb: Math.max(1, Number(p?.limitsJson?.storageGb || 1)) }
     };
   }
 
-  addPlan() {
-    this.plans.push(this.normalize({ code:'new_plan', name:'New Plan', description:'', priceCents:0, currency:'USD', interval:'month', isActive:true, limitsJson:{members:10, storageGb:1} }));
-  }
+  addPlan() { this.plans.push(this.normalize({ code: 'new_plan', name: 'New Plan', description: '', priceCents: 0, currency: 'USD', interval: 'month', isActive: true, limitsJson: { members: 10, storageGb: 1 } })); }
   remove(i: number) { this.plans.splice(i, 1); }
-  move(i: number, dir: -1|1) { const j = i + dir; if (j < 0 || j >= this.plans.length) return; const t = this.plans[i]; this.plans[i] = this.plans[j]; this.plans[j] = t; }
-
-  priceLabel(p: Plan) {
-    const amount = (Number(p.priceCents || 0) / 100).toFixed(2);
-    return p.priceCents === 0 ? 'Free' : (p.currency || 'USD') + ' ' + amount + ' / ' + (p.interval || 'month');
-  }
+  move(i: number, dir: -1 | 1) { const j = i + dir; if (j < 0 || j >= this.plans.length) return; [this.plans[i], this.plans[j]] = [this.plans[j], this.plans[i]]; }
+  priceLabel(p: SubscriptionPlan) { const amount = (Number(p.priceCents || 0) / 100).toFixed(2); return p.priceCents === 0 ? 'Free' : (p.currency || 'USD') + ' ' + amount + ' / ' + (p.interval || 'month'); }
 
   save() {
-    const cleaned = this.plans.map(p => this.normalize(p)).filter(p => p.code && p.name);
+    const cleaned = this.plans.map((p:any) => this.normalize(p)).filter((p) => p.code && p.name);
     const codes = new Set<string>();
     for (const p of cleaned) { if (codes.has(p.code)) { this.ui.warn('Duplicate code', 'Each plan code must be unique: ' + p.code); return; } codes.add(p.code); }
     if (!cleaned.length) { this.ui.warn('No plans', 'Add at least one valid plan.'); return; }
     this.saving = true;
-    this.api.put('/api/v1/lookups/subscription-plans', { items: cleaned }).subscribe({
-      next: (r: any) => { this.saving = false; this.plans = (r?.items || cleaned).map((p:any)=>this.normalize(p)); this.ui.success('Subscription plans saved'); },
-      error: (e) => { this.saving = false; this.ui.error('Could not save plans', e?.error?.message || 'Please try again.'); }
+    this.lookups.saveSubscriptionPlans(cleaned).subscribe({
+      next: (r:any) => { this.saving = false; this.plans = (r?.items || cleaned).map((p:any) => this.normalize(p)); this.ui.success('Subscription plans saved'); },
+      error: (e:any) => { this.saving = false; this.ui.error('Could not save plans', e?.error?.message || 'Please try again.'); }
     });
   }
 }

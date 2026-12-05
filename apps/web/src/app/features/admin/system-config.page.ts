@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../core/api.service';
 import { UiService } from '../../core/ui.service';
+import { AdminLookupsService } from './admin-lookups.service';
 
 @Component({
   standalone: true,
@@ -45,25 +45,26 @@ import { UiService } from '../../core/ui.service';
 export class SystemConfigPage implements OnInit {
   relationships: string[] = [];
   saving = false;
-  constructor(private api: ApiService, private ui: UiService) {}
+  constructor(private lookups: AdminLookupsService, private ui: UiService) {}
+
   ngOnInit() { this.load(); }
   load() {
-    this.api.get<{items:string[]}>('/api/v1/lookups/relationships').subscribe({
-      next: (r) => this.relationships = (r?.items || []).map(x => String(x)),
-      error: (e) => this.ui.error('Could not load relationships', e?.error?.message || 'Please try again.')
+    this.lookups.getRelationships().subscribe({
+      next: (r:any) => this.relationships = (r?.items || []).map((x:any) => String(x)),
+      error: (e:any) => this.ui.error('Could not load relationships', e?.error?.message || 'Please try again.')
     });
   }
   add() { this.relationships.push(''); }
-  remove(i:number) { this.relationships.splice(i,1); }
-  move(i:number, dir:-1|1){ const j=i+dir; if(j<0||j>=this.relationships.length) return; const t=this.relationships[i]; this.relationships[i]=this.relationships[j]; this.relationships[j]=t; }
-  trackByIndex(i:number){ return i; }
+  remove(i: number) { this.relationships.splice(i, 1); }
+  move(i: number, dir: -1 | 1) { const j = i + dir; if (j < 0 || j >= this.relationships.length) return; [this.relationships[i], this.relationships[j]] = [this.relationships[j], this.relationships[i]]; }
+  trackByIndex(i: number) { return i; }
   save() {
-    const clean = Array.from(new Set(this.relationships.map(s => String(s||'').trim()).filter(Boolean)));
+    const clean = Array.from(new Set(this.relationships.map((s) => String(s || '').trim()).filter(Boolean)));
     if (!clean.length) { this.ui.warn('No relationships', 'Add at least one relationship.'); return; }
     this.saving = true;
-    this.api.put('/api/v1/lookups/relationships', { items: clean }).subscribe({
-      next: (r:any) => { this.saving=false; this.relationships = (r?.items || clean).map((x:any)=>String(x)); this.ui.success('System configuration saved'); },
-      error: (e) => { this.saving=false; this.ui.error('Could not save', e?.error?.message || 'Please try again.'); }
+    this.lookups.saveRelationships(clean).subscribe({
+      next: (r:any) => { this.saving = false; this.relationships = (r?.items || clean).map((x:any) => String(x)); this.ui.success('System configuration saved'); },
+      error: (e:any) => { this.saving = false; this.ui.error('Could not save', e?.error?.message || 'Please try again.'); }
     });
   }
 }
