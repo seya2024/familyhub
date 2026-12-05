@@ -61,10 +61,17 @@ export class RegisterPage implements OnInit {
   ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
   submit() {
     this.error = '';
-    if (this.displayName.trim().length < 2) { this.error = 'Please enter your full name.'; this.ui.warn('Check your details', this.error); return; }
+    const name = this.displayName.trim();
+    const email = this.email.trim();
+    const phone = this.phone.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const phoneOk = !phone || /^[+]?[-\d\s()]{7,20}$/.test(phone);
+    if (name.length < 2) { this.error = 'Please enter your full name (at least 2 characters).'; this.ui.warn('Check your details', this.error); return; }
+    if (!emailOk) { this.error = 'Please enter a valid email address.'; this.ui.warn('Check your details', this.error); return; }
+    if (!phoneOk) { this.error = 'Please enter a valid phone number.'; this.ui.warn('Check your details', this.error); return; }
     if (this.password.length < 10) { this.error = 'Password must be at least 10 characters.'; this.ui.warn('Password too short', this.error); return; }
     this.loading = true;
-    this.auth.register({ email: this.email, password: this.password, displayName: this.displayName, phone: this.phone }).subscribe({
+    this.auth.register({ email, password: this.password, displayName: name, phone }).subscribe({
       next: () => { this.loading = false; this.ui.success('Account created', 'Welcome to FamilyHub.'); this.router.navigateByUrl('/welcome'); },
       error: (e) => { this.loading = false; this.error = e?.error?.message || e?.error?.error?.message || 'Registration failed. Please try again.'; this.ui.error('Could not create account', this.error); }
     });
