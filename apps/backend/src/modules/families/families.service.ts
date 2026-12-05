@@ -51,6 +51,22 @@ export class FamiliesService {
     return this.prisma.family.update({ where: { id: familyId }, data: { status: 'active' } });
   }
 
+  /** Transfers family ownership to another active member (owner-only). */
+  async transferOwnership(familyId: string, userId: string, targetMembershipId: string) {
+    await this.memberships.requireRole(familyId, userId, ['owner']);
+    const target = await this.prisma.familyMembership.findFirst({ where: { id: targetMembershipId, familyId, status: 'active' } });
+    if (!target) throw new NotFoundException('Target member not found');
+    const owner = await this.prisma.familyMembership.findFirst({ where: { familyId, userId, status: 'active' } });
+    if (!owner) throw new NotFoundException('Owner membership not found');
+    if (target.id === owner.id) return { ok: true };
+    await this.prisma.$transaction([
+      this.prisma.familyMembership.update({ where: { id: owner.id }, data: { role: 'admin' } }),
+      this.prisma.familyMembership.update({ where: { id: target.id }, data: { role: 'owner' } }),
+    ]);
+    await this.notifications.create({ userId: target.userId, familyId, type: 'ownership_transferred', title: 'You are now the family owner' });
+    return { ok: true };
+  }
+
   async archive(familyId: string, userId: string) {
     await this.memberships.requireRole(familyId, userId, [MembershipRole.owner]);
     return this.prisma.family.update({ where: { id: familyId }, data: { status: 'archived' } });

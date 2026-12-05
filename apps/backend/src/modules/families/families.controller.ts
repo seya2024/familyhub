@@ -42,6 +42,11 @@ export class FamiliesController {
     return this.families.activate(familyId, user.userId);
   }
 
+  @Post(':familyId/transfer-ownership')
+  transferOwnership(@Param('familyId') familyId: string, @CurrentUser() user: AuthUser, @Body() body: { targetMembershipId: string }) {
+    return this.families.transferOwnership(familyId, user.userId, body.targetMembershipId);
+  }
+
   @Get(':familyId/search')
   search(@Param('familyId') familyId: string, @CurrentUser() user: AuthUser, @Query('q') q = '') {
     return this.families.searchFamily(familyId, user.userId, q);
