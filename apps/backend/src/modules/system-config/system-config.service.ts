@@ -20,6 +20,7 @@ const DEFAULTS: Def[] = [
   { key:'auth.max_login_attempts', category:'auth', dataType:'number', value:5 },
   { key:'auth.session_timeout_minutes', category:'auth', dataType:'number', value:60 },
   { key:'family.enable_creation', category:'family', dataType:'boolean', value:true },
+  { key:'family.max_family_spaces_per_user', category:'family', dataType:'number', value:1, description:'Maximum number of family spaces a user can create' },
   { key:'family.max_members', category:'family', dataType:'number', value:50 },
   { key:'family.invitation_expiry_days', category:'family', dataType:'number', value:7 },
   { key:'subscription.enabled', category:'subscription', dataType:'boolean', value:true, isPublic:true },
