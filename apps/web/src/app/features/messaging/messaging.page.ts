@@ -226,6 +226,7 @@ export class MessagingPage implements OnInit, OnDestroy {
       this.ui.error('Could not send photo', e?.error?.message || 'Please try again.');
     }
   }
+  mediaUrl(m:any){ if(!m) return ''; const u=m.downloadUrl||m.url; if(u) return u; const key=String(m.storageKey||'').replace(/^\/+/, ''); if(!key) return ''; return key.startsWith('http') ? key : ('/uploads/' + key); }
   onEnter(ev: KeyboardEvent) {
     if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); this.send(); }
   }
