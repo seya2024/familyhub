@@ -28,7 +28,13 @@ declare const google: any;
 
     <div class="auth-panel">
       <div class="auth-card" style="border:1px solid #E6EBF2;box-shadow:0 20px 50px rgba(15,23,42,.08);border-radius:24px;padding:34px 34px 28px;background:linear-gradient(180deg,#FFFFFF 0%,#FBFCFF 100%)">
-        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#F3F7FF;border:1px solid #E3ECFA;color:#1F6FEB;font-size:11px;font-weight:700;margin-bottom:16px">Secure sign-in</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+          <img src="/family-logo.svg" alt="FamilyHub logo" style="width:52px;height:52px;border-radius:16px;box-shadow:0 8px 18px rgba(47,128,237,.22)">
+          <div>
+            <div style="font-size:15px;font-weight:800;color:#183B73;letter-spacing:-.01em">FamilyHub</div>
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#F3F7FF;border:1px solid #E3ECFA;color:#1F6FEB;font-size:10px;font-weight:700;margin-top:4px">Secure family space</div>
+          </div>
+        </div>
         <h2 style="font-size:30px;letter-spacing:-.02em;margin:0 0 6px">Welcome back</h2>
         <p class="sub" style="margin-bottom:24px;color:#6B7280">Sign in to continue to your family space.</p>
 
