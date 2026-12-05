@@ -16,7 +16,7 @@ declare const google: any;
       <div>
         <div class="brand" style="margin-bottom:18px"><div class="brand-mark" style="width:42px;height:42px;border-radius:14px">FH</div><div><div class="brand-name" style="color:#fff">FamilyHub</div><div class="brand-sub" style="color:rgba(255,255,255,.8)">Private family spaces</div></div></div>
         <div class="eyebrow">Private & invitation-only</div>
-        <h1>A warm, secure home for your family's moments.</h1>
+        <h1 style="font-size:34px;line-height:1.2">A warm, secure home for your family's moments.</h1>
         <p>Share memories, plan events, stay connected, and keep everything in one private family space designed for every generation.</p>
       </div>
       <div class="hero-points">

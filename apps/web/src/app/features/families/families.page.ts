@@ -18,10 +18,10 @@ import { AuthService } from '../../core/auth.service';
   </div>
 
   <div class="grid grid-4" style="margin-bottom:24px">
-    <div class="card stat"><div><div class="meta">Family spaces</div><div class="stat-value">{{families.length}}</div></div><div class="stat-icon">⌂</div></div>
-    <div class="card stat"><div><div class="meta">Active memberships</div><div class="stat-value">{{families.length}}</div></div><div class="stat-icon">👥</div></div>
-    <div class="card stat"><div><div class="meta">Private by design</div><div class="stat-value" style="font-size:22px;margin-top:14px">Invitation only</div></div><div class="stat-icon">🔒</div></div>
-    <div class="card stat"><div><div class="meta">Built for connection</div><div class="stat-value" style="font-size:22px;margin-top:14px">Memories & events</div></div><div class="stat-icon">✨</div></div>
+    <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Family spaces</div><div class="stat-value">{{families.length}}</div></div><div class="stat-icon">⌂</div></div>
+    <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Active memberships</div><div class="stat-value">{{families.length}}</div></div><div class="stat-icon">👥</div></div>
+    <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Private by design</div><div class="stat-value" style="font-size:13px;margin-top:6px;line-height:1.3">Invitation only</div></div><div class="stat-icon">🔒</div></div>
+    <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta">Built for connection</div><div class="stat-value" style="font-size:13px;margin-top:6px;line-height:1.3">Memories & events</div></div><div class="stat-icon">✨</div></div>
   </div>
 
   <div class="grid grid-2">
@@ -39,15 +39,40 @@ import { AuthService } from '../../core/auth.service';
     <div class="card" [style.gridColumn]="showCreate ? 'auto' : '1 / -1'">
       <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h3 class="card-title">Your spaces</h3><p class="card-sub">Open a family space to see its feed, members, and memories.</p></div></div>
       <div *ngIf="!families.length" class="empty"><strong>No family spaces yet</strong><div style="margin-top:8px">Create your first family space to start sharing moments privately.</div></div>
-      <div class="grid" [class.grid-2]="!showCreate" style="gap:16px">
-        <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]">
-          <div class="row" style="justify-content:space-between;align-items:flex-start">
-            <div class="row"><div class="post-avatar" style="width:48px;height:48px;border-radius:16px">{{(m.family.name||'F').slice(0,1)}}</div><div><div style="font-weight:700;font-size:17px">{{m.family.name}}</div><div class="meta">{{m.family.description || 'Private family space'}}</div></div></div>
-            <span class="pill">{{m.role}}</span>
+      <div class="grid" style="gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))">
+        <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]" [style.z-index]="hoverFamily===m.family.id ? 50 : 1" style="position:relative;display:flex;overflow:visible;border:1px solid #DCE8F7;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(31,42,55,.06);text-decoration:none;color:inherit;background:#fff;min-height:110px">
+          <div style="width:120px;min-width:120px;background-image:url('/family.png');background-size:cover;background-position:center;background-color:#DCEBFF;border-radius:14px 0 0 14px"></div>
+          <div style="padding:12px 14px;flex:1;min-width:0">
+          <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
+            <div style="min-width:0"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.family.name}}</div><div class="meta" style="margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.family.description || 'Private family space'}}</div></div>
+            <span class="pill" style="flex:0 0 auto">{{m.role}}</span>
           </div>
-          <div class="row" style="margin-top:18px;justify-content:space-between">
-            <span class="meta">Status: {{m.status}}</span>
-            <span style="color:var(--primary);font-weight:700">Open space →</span>
+          <div class="row" style="margin-top:18px;justify-content:space-between;align-items:center">
+            <span class="meta" (mouseenter)="hoverFamily=m.family.id" (mouseleave)="hoverFamily=null" (click)="$event.preventDefault(); $event.stopPropagation(); hoverFamily = hoverFamily===m.family.id ? null : m.family.id" style="position:relative;cursor:pointer;text-decoration:underline dotted">
+              Members: {{memberCounts[m.family.id] ?? '...'}}
+              <div *ngIf="hoverFamily===m.family.id" style="position:absolute;left:0;top:22px;z-index:999;background:#fff;border:1px solid #DCE8F7;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,.12);padding:10px;min-width:280px">
+                <div style="font-size:12px;font-weight:700;color:#183B73;margin-bottom:8px">Members ({{membersByFamily[m.family.id]?.length || 0}})</div>
+                <div *ngIf="!(membersByFamily[m.family.id]?.length)" class="meta" style="font-size:11px">No members found.</div>
+                <table *ngIf="membersByFamily[m.family.id]?.length" style="width:100%;border-collapse:collapse;font-size:11px">
+                  <thead>
+                    <tr style="background:#F7FAFF;color:#5B6B80;text-align:left">
+                      <th style="padding:7px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Name</th>
+                      <th style="padding:7px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Role</th>
+                      <th style="padding:7px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let mb of membersByFamily[m.family.id]" style="border-bottom:1px solid #F1F5F9">
+                      <td style="padding:7px 8px;color:#1F2A37;font-weight:500">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
+                      <td style="padding:7px 8px;color:#4B5563">{{mb.role}}</td>
+                      <td style="padding:7px 8px"><span style="padding:3px 8px;border-radius:999px;background:#EEF4FF;color:#1F6FEB;font-size:10px;font-weight:600">{{mb.status}}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </span>
+            <span style="color:var(--primary);font-weight:700">Open space</span>
+          </div>
           </div>
         </a>
       </div>
@@ -56,8 +81,33 @@ import { AuthService } from '../../core/auth.service';
 })
 export class FamiliesPage implements OnInit {
   families: any[] = []; name=''; description=''; error=''; showCreate = false;
+  membersByFamily: Record<string, any[]> = {};
+  memberCounts: Record<string, number> = {};
+  familyPhotos: Record<string, string> = {};
+  hoverFamily: string | null = null;
   constructor(private api: ApiService, public auth: AuthService, private router: Router) {}
   ngOnInit() { if (!this.auth.isLoggedIn) { this.router.navigateByUrl('/login'); return; } this.load(); }
-  load() { this.api.get<any[]>('/api/v1/families').subscribe({ next: (r) => this.families = r as any[], error: () => this.router.navigateByUrl('/login') }); }
+  load() { this.api.get<any[]>('/api/v1/families').subscribe({ next: (r) => { this.families = r as any[]; this.loadMembers(); this.loadPhotos(); }, error: () => this.router.navigateByUrl('/login') }); }
+  loadMembers() {
+    for (const m of this.families) {
+      const id = m?.family?.id; if (!id) continue;
+      this.api.get<any[]>('/api/v1/families/' + id + '/members').subscribe({
+        next: (rows) => { this.membersByFamily[id] = rows || []; this.memberCounts[id] = (rows || []).length; },
+        error: () => { this.membersByFamily[id] = []; this.memberCounts[id] = 0; }
+      });
+    }
+  }
+  loadPhotos() {
+    for (const m of this.families) {
+      const id = m?.family?.id; if (!id) continue;
+      this.api.get<any[]>('/api/v1/families/' + id + '/media').subscribe({
+        next: (rows) => {
+          const img = (rows || []).find((x: any) => (x.mimeType || '').startsWith('image/') && (x.url || x.downloadUrl));
+          if (img) this.familyPhotos[id] = img.url || img.downloadUrl;
+        },
+        error: () => {}
+      });
+    }
+  }
   create() { this.error=''; if(!this.name.trim()) { this.error='Family name is required.'; return; } this.api.post<any>('/api/v1/families', { name: this.name, description: this.description }).subscribe({ next: () => { this.name=''; this.description=''; this.showCreate=false; this.load(); }, error: (e) => this.error = e?.error?.message || e?.error?.error?.message || 'Failed to create family space.' }); }
 }
