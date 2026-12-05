@@ -21,6 +21,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { LookupsModule } from './modules/lookups/lookups.module';
 import { PoliciesModule } from './modules/policies/policies.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
+import { SystemConfigModule } from './modules/system-config/system-config.module';
 import { PolicyEnforcementGuard } from './common/auth/policy-enforcement.guard';
 import { AuditModule } from './modules/audit/audit.module';
 import { HealthController } from './common/health.controller';
@@ -46,6 +47,7 @@ import { HealthController } from './common/health.controller';
     LookupsModule,
     PoliciesModule,
     SubscriptionsModule,
+    SystemConfigModule,
   ],
   controllers: [HealthController],
 })

@@ -537,18 +537,22 @@ model SystemLookup {
 
 
 model SubscriptionPlan {
-  id          String   @id @default(uuid()) @db.Uuid
-  code        String   @unique
-  name        String
-  description String?
-  priceCents  Int      @default(0) @map("price_cents")
-  currency    String   @default("USD")
-  interval    String   @default("month")
-  isActive    Boolean  @default(true) @map("is_active")
-  limitsJson  Json     @default("{}") @map("limits_json")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
-
+  id                     String                   @id @default(uuid()) @db.Uuid
+  code                   String                   @unique
+  name                   String
+  description            String?
+  priceCents             Int                      @default(0) @map("price_cents")
+  monthlyPriceCents      Int                      @default(0) @map("monthly_price_cents")
+  annualPriceCents       Int                      @default(0) @map("annual_price_cents")
+  currency               String                   @default("USD")
+  interval               String                   @default("month")
+  isActive               Boolean                  @default(true) @map("is_active")
+  isPublic               Boolean                  @default(true) @map("is_public")
+  sortOrder              Int                      @default(0) @map("sort_order")
+  trialDays              Int                      @default(0) @map("trial_days")
+  limitsJson             Json                     @default("{}") @map("limits_json")
+  createdAt              DateTime                 @default(now()) @map("created_at")
+  updatedAt              DateTime                 @updatedAt @map("updated_at")
   features               SubscriptionPlanFeature[]
   subscriptions          FamilySubscription[]
   oldPlanHistory         SubscriptionHistory[]    @relation("OldPlan")
@@ -707,4 +711,39 @@ model SubscriptionHistory {
 
   @@index([subscriptionId, createdAt(sort: Desc)])
   @@map("subscription_history")
+}
+
+
+model SystemConfiguration {
+  id              String   @id @default(uuid()) @db.Uuid
+  key             String   @unique
+  valueJson       Json     @default("{}") @map("value_json")
+  category        String
+  dataType        String   @default("string") @map("data_type")
+  description     String?
+  isPublic        Boolean  @default(false) @map("is_public")
+  isEditable      Boolean  @default(true) @map("is_editable")
+  requiresRestart Boolean  @default(false) @map("requires_restart")
+  validationJson  Json     @default("{}") @map("validation_json")
+  updatedBy       String?  @map("updated_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  history         ConfigurationHistory[]
+
+  @@index([category])
+  @@map("system_configurations")
+}
+
+model ConfigurationHistory {
+  id              String              @id @default(uuid()) @db.Uuid
+  configurationId String              @map("configuration_id") @db.Uuid
+  previousValue   Json?               @map("previous_value")
+  newValue        Json?               @map("new_value")
+  changedBy       String?             @map("changed_by") @db.Uuid
+  changeReason    String?             @map("change_reason")
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  configuration   SystemConfiguration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+
+  @@index([configurationId, createdAt(sort: Desc)])
+  @@map("configuration_history")
 }
