@@ -206,7 +206,7 @@ tbody tr:hover td{background:#FAFCFF}
 .post:hover{background:linear-gradient(180deg,transparent,rgba(248,250,255,.5),transparent)}
 .toast{backdrop-filter:blur(8px)}
 .modal{border:1px solid rgba(226,232,240,.9)}
-.auth-hero{background:linear-gradient(160deg,#195CC7 0%,#2F80ED 45%,#66ADFF 100%)!important}
+.auth-hero{background:linear-gradient(160deg,#195CC7 0%,#2F80ED 45%,#66ADFF 100%)}
 .auth-card{backdrop-filter:blur(10px)}
 .pill,.badge{border:1px solid rgba(0,0,0,.03)}
 .search{box-shadow:0 4px 14px rgba(31,42,55,.04)}
