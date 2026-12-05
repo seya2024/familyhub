@@ -75,7 +75,12 @@ import { AuthService } from '../../core/auth.service';
             </span>
             <div class="row" style="gap:10px;align-items:center">
               <span style="color:var(--primary);font-weight:700">Open space</span>
-              <button *ngIf="m.role==='owner'" class="btn btn-ghost btn-sm" style="color:#DC2626;padding:4px 8px" (click)="archiveFamily($event, m.family)">Remove</button>
+              <div *ngIf="m.role==='owner'" style="position:relative" (click)="$event.preventDefault(); $event.stopPropagation()">
+                <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-weight:700" (click)="$event.preventDefault(); $event.stopPropagation(); menuFamilyId = menuFamilyId===m.family.id ? null : m.family.id">...</button>
+                <div *ngIf="menuFamilyId===m.family.id" style="position:absolute;right:0;top:32px;z-index:50;background:#fff;border:1px solid #E5EAF2;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.12);min-width:140px;padding:6px">
+                  <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;color:#DC2626" (click)="archiveFamily($event, m.family); menuFamilyId=null">Remove</button>
+                </div>
+              </div>
             </div>
           </div>
           </div>
@@ -90,6 +95,7 @@ export class FamiliesPage implements OnInit {
   memberCounts: Record<string, number> = {};
   familyPhotos: Record<string, string> = {};
   hoverFamily: string | null = null;
+  menuFamilyId: string | null = null;
   constructor(private api: ApiService, public auth: AuthService, private router: Router) {}
   ngOnInit() { if (!this.auth.isLoggedIn) { this.router.navigateByUrl('/login'); return; } this.load(); }
   load() { this.api.get<any[]>('/api/v1/families').subscribe({ next: (r) => { this.families = r as any[]; this.loadMembers(); this.loadPhotos(); }, error: () => this.router.navigateByUrl('/login') }); }
