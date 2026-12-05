@@ -155,7 +155,7 @@ import { UiService } from '../../core/ui.service';
       </div>
     </div>
   </div>
-  <div *ngIf="!family" class="card"><div class="empty">Loading family space...</div></div>
+  <div *ngIf="!family" class="card"><div class="empty">{{loadError || 'Loading family space...'}}</div></div>
 
   <div *ngIf="previewImage" (click)="closePreview()" style="position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:1200;display:flex;align-items:center;justify-content:center;padding:24px">
     <div (click)="$event.stopPropagation()" style="max-width:min(1100px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:10px">
