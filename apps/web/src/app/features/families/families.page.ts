@@ -41,14 +41,13 @@ import { AuthService } from '../../core/auth.service';
       <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h3 class="card-title">Your family space(s)</h3><p class="card-sub">Open a family space to see its feed, members, and memories.</p></div></div>
       <div *ngIf="!families.length" class="empty"><strong>No family spaces yet</strong><div style="margin-top:8px">Create your first family space to start sharing moments privately.</div></div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
-        <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]" [style.z-index]="hoverFamily===m.family.id ? 50 : 1" style="position:relative;display:flex;overflow:visible;border:1px solid #DCE8F7;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(31,42,55,.06);text-decoration:none;color:inherit;background:#fff;min-height:110px;width:100%;box-sizing:border-box">
+        <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]" [style.z-index]="hoverFamily===m.family.id ? 50 : 1" [style.opacity]="m.family.status==='archived' ? '0.78' : '1'" style="position:relative;display:flex;overflow:visible;border:1px solid #DCE8F7;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(31,42,55,.06);text-decoration:none;color:inherit;background:#fff;min-height:110px;width:100%;box-sizing:border-box">
           <div *ngIf="m.role==='owner'" style="position:absolute;top:8px;right:8px;z-index:60" (click)="$event.preventDefault(); $event.stopPropagation()">
             <button class="btn btn-ghost btn-sm" title="Actions" style="padding:2px 8px;font-weight:700;line-height:1;font-size:16px;min-width:0" (click)="$event.preventDefault(); $event.stopPropagation(); menuFamilyId = menuFamilyId===m.family.id ? null : m.family.id">...</button>
-            <div *ngIf="menuFamilyId===m.family.id" style="position:absolute;right:0;top:100%;margin-top:6px;z-index:70;background:#fff;border:1px solid #E5EAF2;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.12);min-width:170px;padding:4px">
+            <div *ngIf="menuFamilyId===m.family.id" style="position:absolute;right:0;top:100%;margin-top:6px;z-index:70;background:#fff;border:1px solid #E5EAF2;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.12);min-width:150px;padding:4px">
               <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;font-size:12px;padding:6px 8px" (click)="startEditFamily($event, m.family); menuFamilyId=null">Edit</button>
-              <label class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;margin:0;cursor:pointer;font-size:12px;padding:6px 8px">Change Thumbnail<input type="file" accept="image/*" (change)="onThumbFile($event, m.family)" style="display:none"></label>
-              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;font-size:12px;padding:6px 8px" (click)="setFamilyStatus($event, m.family, 'active'); menuFamilyId=null">Activate</button>
-              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;color:#DC2626;font-size:12px;padding:6px 8px" (click)="archiveFamily($event, m.family); menuFamilyId=null">Delete</button>
+              <button *ngIf="m.family.status==='archived'" class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;font-size:12px;padding:6px 8px" (click)="setFamilyStatus($event, m.family, 'active'); menuFamilyId=null">Activate</button>
+              <button *ngIf="m.family.status!=='archived'" class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;color:#DC2626;font-size:12px;padding:6px 8px" (click)="archiveFamily($event, m.family); menuFamilyId=null">Delete</button>
             </div>
           </div>
           <div [style.width]="showCreate ? '96px' : '120px'" [style.minWidth]="showCreate ? '96px' : '120px'" [style.backgroundImage]="'url(' + ((m.family.settingsJson?.thumbnailUrl) || '/family.png') + ')'" style="background-size:cover;background-position:center;background-color:#DCEBFF;border-radius:14px 0 0 14px"></div>
@@ -67,7 +66,7 @@ import { AuthService } from '../../core/auth.service';
                 </div>
               </ng-template>
             </div>
-            <span class="pill" style="flex:0 0 auto">{{m.role}}</span>
+            <div class="row" style="gap:6px;align-items:center;flex:0 0 auto"><span class="pill">{{m.role}}</span><span *ngIf="m.family.status==='archived'" class="pill" style="background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">Inactive</span></div>
           </div>
           <div class="row" style="margin-top:18px;justify-content:space-between;align-items:center">
             <span class="meta" (mouseenter)="hoverFamily=m.family.id" (mouseleave)="hoverFamily=null" (click)="$event.preventDefault(); $event.stopPropagation(); hoverFamily = hoverFamily===m.family.id ? null : m.family.id" style="position:relative;cursor:pointer;text-decoration:underline dotted">
@@ -96,7 +95,7 @@ import { AuthService } from '../../core/auth.service';
               </div>
             </span>
                         <div class="row" style="gap:10px;align-items:center">
-              <span style="color:var(--primary);font-weight:700">Open space</span>
+              <span style="color:var(--primary);font-weight:700">Go space</span>
             </div>
           </div>
         </a>
