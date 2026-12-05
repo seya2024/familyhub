@@ -216,7 +216,7 @@ export class MessagingPage implements OnInit, OnDestroy {
         r.onerror = () => reject(new Error('read failed'));
         r.readAsDataURL(file);
       });
-      const asset: any = await this.api.post(`/api/v1/families/${this.familyId}/media/upload`, { fileName: file.name, mimeType: file.type, sizeBytes: file.size, dataBase64 }).toPromise();
+      const asset: any = await this.api.post(`/api/v1/families/${this.familyId}/media/upload`, { originalName: file.name, mimeType: file.type, dataBase64 }).toPromise();
       await this.api.post(`/api/v1/conversations/${this.selectedId}/messages`, { body: this.draft || '', mediaAssetId: asset?.id }).toPromise();
       this.draft = '';
       this.showEmoji = false;
