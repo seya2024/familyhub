@@ -16,6 +16,10 @@ export class RegisterDto {
   @IsString()
   @MinLength(2)
   displayName!: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
 }
 
 /** export class definition. */

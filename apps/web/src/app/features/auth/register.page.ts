@@ -12,7 +12,7 @@ declare const google: any;
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
   <div class="auth-wrap">
-    <section class="auth-hero">
+    <section class="auth-hero" style="background-image:linear-gradient(180deg, rgba(24,59,115,.72), rgba(24,59,115,.78)), url('/family.png');background-size:cover;background-position:center;">
       <div>
         <div class="brand" style="margin-bottom:40px"><div class="brand-mark" style="background:rgba(255,255,255,.18);box-shadow:none">FH</div><div><div class="brand-name" style="color:#fff">FamilyHub</div><div class="brand-sub" style="color:rgba(255,255,255,.75)">Private family community</div></div></div>
         <div class="pill" style="background:rgba(255,255,255,.14);color:#fff">Platform Administration</div>
@@ -34,6 +34,7 @@ declare const google: any;
         <form (ngSubmit)="submit()" class="stack">
           <div class="field"><label class="label">Full name</label><input class="input" [(ngModel)]="displayName" name="displayName" required minlength="2" placeholder="Your name"></div>
           <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com"></div>
+          <div class="field"><label class="label">Phone number</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" placeholder="e.g. +251 91 234 5678"></div>
           <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" required minlength="10" placeholder="At least 10 characters"><div class="help">Use a strong password with at least 10 characters.</div></div>
           <button class="btn btn-primary" style="width:100%;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px" [disabled]="loading"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Creating account...' : 'Create account'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
@@ -54,7 +55,7 @@ declare const google: any;
   </div>`
 })
 export class RegisterPage implements OnInit {
-  email=''; password=''; displayName=''; loading=false; error='';
+  email=''; password=''; displayName=''; phone=''; loading=false; error='';
   googleEnabled=false; googleChecked=false; googleClientId='';
   constructor(private auth: AuthService, private router: Router, private ui: UiService) {}
   ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
@@ -63,7 +64,7 @@ export class RegisterPage implements OnInit {
     if (this.displayName.trim().length < 2) { this.error = 'Please enter your full name.'; this.ui.warn('Check your details', this.error); return; }
     if (this.password.length < 10) { this.error = 'Password must be at least 10 characters.'; this.ui.warn('Password too short', this.error); return; }
     this.loading = true;
-    this.auth.register({ email: this.email, password: this.password, displayName: this.displayName }).subscribe({
+    this.auth.register({ email: this.email, password: this.password, displayName: this.displayName, phone: this.phone }).subscribe({
       next: () => { this.loading = false; this.ui.success('Account created', 'Welcome to FamilyHub.'); this.router.navigateByUrl('/welcome'); },
       error: (e) => { this.loading = false; this.error = e?.error?.message || e?.error?.error?.message || 'Registration failed. Please try again.'; this.ui.error('Could not create account', this.error); }
     });
