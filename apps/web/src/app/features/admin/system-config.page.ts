@@ -86,7 +86,7 @@ export class SystemConfigPage implements OnInit {
   load() {
     this.api.get<any[]>('/api/v1/system-config').subscribe({
       next: (r) => {
-        this.configs = (r || []).map((c:any) => ({ ...c, valueJson: c.valueJson }));
+        this.configs = (r || []).map((c:any) => ({ ...c, valueJson: c.valueJson, _draft: c.valueJson }));
         this.categories = Array.from(new Set(this.configs.map((c:any) => c.category)));
         const preferred = ['general','registration','auth','family','subscription','content','storage','notifications','privacy','security','child_protection','localization'];
         this.categories.sort((a,b)=>{ const ia=preferred.indexOf(a); const ib=preferred.indexOf(b); return (ia===-1?999:ia)-(ib===-1?999:ib) || a.localeCompare(b); });
