@@ -32,7 +32,7 @@ declare const google: any;
         <p class="sub">Join FamilyHub and start managing your private family platform.</p>
 
         <form (ngSubmit)="submit()" class="stack">
-          <div class="field"><label class="label">Full name</label><input class="input" [(ngModel)]="displayName" name="displayName" required minlength="2" placeholder="Your name"></div>
+          <div class="field"><label class="label">Full name</label><input class="input" [(ngModel)]="displayName" (ngModelChange)="displayName = ($event || '').toUpperCase()" name="displayName" required minlength="2" placeholder="Your name"></div>
           <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com"></div>
           <div class="field"><label class="label">Phone number</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" placeholder="e.g. +251 91 234 5678"></div>
           <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" required minlength="10" placeholder="At least 10 characters"><div class="help">Use a strong password with at least 10 characters.</div></div>
