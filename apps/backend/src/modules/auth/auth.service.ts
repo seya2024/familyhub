@@ -40,12 +40,15 @@ export class AuthService {
   }
 
   /** Handles this operation. */
-  async register(dto: { email: string; password: string; displayName: string; phone: string }, meta: SessionMeta) {
+  async register(dto: { email: string; password: string; displayName: string; phone: string; dateOfBirth: string }, meta: SessionMeta) {
     const email = dto.email.toLowerCase().trim();
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) throw new BadRequestException('Email already in use');
     const passwordHash = await argon2.hash(dto.password);
     const phone = this.normalizePhone(dto.phone);
+    const dob = new Date(dto.dateOfBirth);
+    if (!dto.dateOfBirth || Number.isNaN(dob.getTime())) throw new BadRequestException('Please enter a valid date of birth');
+    if (dob > new Date()) throw new BadRequestException('Date of birth cannot be in the future');
     if (phone) {
       const existingPhone = await this.prisma.user.findFirst({ where: { phone: { in: this.phoneLookupCandidates(phone) } } });
       if (existingPhone) throw new BadRequestException('Phone number already in use');
@@ -55,7 +58,7 @@ export class AuthService {
         email,
         phone,
         passwordHash,
-        profile: { create: { displayName: dto.displayName.trim() } },
+        profile: { create: { displayName: dto.displayName.trim(), dateOfBirth: dob } },
       },
       include: { profile: true },
     });

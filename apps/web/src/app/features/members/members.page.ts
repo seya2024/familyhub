@@ -12,18 +12,22 @@ import { FamilyShellComponent } from '../families/family-shell.component';
   imports: [CommonModule, FormsModule, FamilyShellComponent],
   template: `
   <family-shell [family]="family" [familyId]="familyId"></family-shell>
+  <div class="card" *ngIf="pageLoading" style="margin-bottom:16px;display:flex;align-items:center;gap:12px">
+    <span style="width:10px;height:10px;border-radius:999px;background:#1F6FEB;display:inline-block"></span>
+    <div><div style="font-weight:700;color:#1F2A37">Loading family space..</div><div class="meta">Please wait while we fetch members and invitations.</div></div>
+  </div>
 
   <div class="grid grid-4" style="margin-bottom:20px">
     <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Total members</div><div class="kpi-icon" style="background:#EEF4FF;color:#1F6FEB">??</div></div><div class="kpi-value">{{members.length}}</div><div class="meta">People in this family space</div></div>
     <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Pending approvals</div><div class="kpi-icon" style="background:#FFF7ED;color:#D97706">?</div></div><div class="kpi-value">{{pendingMembers.length}}</div><div class="meta">Waiting for admin review</div></div>
-    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Invitations sent</div><div class="kpi-icon" style="background:#ECFDF8;color:#0FA3A3">??</div></div><div class="kpi-value">{{invitations.length}}</div><div class="meta">Email/phone invitations</div></div>
+    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Invitations sent</div><div class="kpi-icon" style="background:#ECFDF8;color:#0FA3A3">??</div></div><div class="kpi-value">{{invitations.length}}</div><div class="meta">SMS/Email invitations</div></div>
     <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Admins</div><div class="kpi-icon" style="background:#F5F3FF;color:#7C3AED">??</div></div><div class="kpi-value">{{adminCount}}</div><div class="meta">Owners/admins managing space</div></div>
   </div>
 
   <div class="grid grid-2" style="margin-bottom:20px;overflow:visible;position:relative;z-index:999">
     <div class="card" style="overflow:visible;position:relative;z-index:1000">
       <div class="panel-head">
-        <div><h3>Invite a member</h3><div class="meta">Send a secure, private invitation by email or phone.</div></div>
+        <div><h3>Invite a member</h3><div class="meta">Send a secure, private invitation by SMS or Email.</div></div>
         <span class="badge blue">Invitation-only</span>
       </div>
       <div class="stack">
@@ -43,14 +47,14 @@ import { FamilyShellComponent } from '../families/family-shell.component';
 
         <div class="grid grid-2" style="gap:14px">
           <div class="field">
-            <label class="label">Invite by</label>
+            <label class="label">Invitation by</label>
             <select class="input" [(ngModel)]="inviteChannel">
               <option value="email">Email</option>
-              <option value="phone">Phone number</option>
+              <option value="phone">SMS (Phone number)</option>
             </select>
           </div>
           <div class="field">
-            <label class="label">{{inviteChannel === 'phone' ? 'Phone number' : 'Email address'}}</label>
+            <label class="label">{{inviteChannel === 'phone' ? 'Phone number (SMS)' : 'Email address'}}</label>
             <input class="input" *ngIf="inviteChannel==='email'" [(ngModel)]="email" placeholder="name@example.com" type="email">
             <input class="input" *ngIf="inviteChannel==='phone'" [(ngModel)]="phone" placeholder="09..., 07..., or +251..." type="tel">
           </div>
@@ -143,7 +147,7 @@ import { FamilyShellComponent } from '../families/family-shell.component';
           <tr *ngFor="let i of invitations">
             <td>
               <div style="font-weight:600">{{i.targetEmail || i.targetPhone || i.email || i.phone || 'Invite'}}</div>
-              <div class="meta">{{i.targetEmail ? 'Email' : (i.targetPhone ? 'Phone' : '')}}</div>
+              <div class="meta">{{i.targetEmail ? 'Email' : (i.targetPhone ? 'SMS' : '')}}</div>
             </td>
             <td class="meta">{{i.relationship || '-'}}</td>
             <td><span class="badge" [class.green]="i.status==='accepted'" [class.amber]="i.status==='pending'" [class.red]="i.status==='expired'||i.status==='revoked'"><span class="dot"></span>{{i.status}}</span></td>
@@ -170,6 +174,7 @@ export class MembersPage implements OnInit {
   relationship = '';
   showRel = false;
   relationships: string[] = []; // loaded from lookup API
+  pageLoading = true; // shows "Loading family space.." while opening
   private presenceTimer: any;
   constructor(private route: ActivatedRoute, private api: ApiService, private ui: UiService) {}
   ngOnInit() { this.familyId = this.route.snapshot.paramMap.get('familyId') || ''; this.load(); this.loadLookups(); this.presenceTimer = setInterval(() => this.loadMembers(), 30000); }
@@ -177,11 +182,12 @@ export class MembersPage implements OnInit {
   get pendingMembers() { return this.members.filter((m) => m.status === 'pending_approval'); }
   get adminCount() { return this.members.filter((m) => m.role === 'owner' || m.role === 'admin').length; }
   load() {
-    this.api.get(`/api/v1/families/${this.familyId}`).subscribe((r) => (this.family = r));
+    this.pageLoading = true;
+    this.api.get(`/api/v1/families/${this.familyId}`).subscribe({ next: (r) => (this.family = r), error: () => (this.pageLoading = false) });
     this.loadMembers();
     this.api.get<any[]>(`/api/v1/families/${this.familyId}/invitations`).subscribe({ next: (r) => (this.invitations = r as any[]), error: () => (this.invitations = []) });
   }
-  loadMembers() { this.api.get<any[]>(`/api/v1/families/${this.familyId}/members`).subscribe((r) => (this.members = r as any[])); }
+  loadMembers() { this.api.get<any[]>(`/api/v1/families/${this.familyId}/members`).subscribe({ next: (r) => { this.pageLoading = false; this.members = r as any[]; }, error: () => { this.pageLoading = false; this.members = []; } }); }
   loadLookups() {
     this.api.get<any>('/api/v1/lookups/relationships').subscribe({ next: (r) => (this.relationships = r?.items || []), error: () => (this.relationships = []) });
   }
