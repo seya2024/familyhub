@@ -62,7 +62,7 @@ declare const google: any;
   </div>`
 })
 export class RegisterPage implements OnInit {
-  email=''; password=''; displayName=''; phone=''; dateOfBirth=''; loading=false; error=''; showPassword=false;
+  email=''; password=''; displayName=''; phone=''; dateOfBirth=''; loading=false; error=''; showPassword=false; showConfirmPassword=false; confirmPassword='';
   // DOB limits: human age allowed 1-100 years (centralized validator for reuse/scalability).
   private readonly dobLimits = dobLimitsYears(1, 100);
   maxDob = this.dobLimits.maxDob;
@@ -92,6 +92,7 @@ export class RegisterPage implements OnInit {
     if (dob > maxDobDate) { this.error = 'Age must be at least 1 year.'; this.ui.warn('Check your details', this.error); return; }
     if (dob < minDobDate) { this.error = 'Age cannot be more than 100 years.'; this.ui.warn('Check your details', this.error); return; }
     if (this.password.length < 6) { this.error = 'Password must be at least 6 characters.'; this.ui.warn('Password too short', this.error); return; }
+    if (this.confirmPassword !== this.password) { this.error = 'Passwords do not match.'; this.ui.warn('Check your details', this.error); return; }
     this.loading = true;
     this.auth.register({ email, password: this.password, displayName: name, phone, dateOfBirth: this.dateOfBirth }).subscribe({
       next: () => { this.loading = false; this.ui.success('Account created', 'Welcome to FamilyHub.'); this.router.navigateByUrl('/welcome'); },
