@@ -20,13 +20,22 @@ import { FamilyShellComponent } from '../families/family-shell.component';
     <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Admins</div><div class="kpi-icon" style="background:#F5F3FF;color:#7C3AED">??</div></div><div class="kpi-value">{{adminCount}}</div><div class="meta">Owners/admins managing space</div></div>
   </div>
 
-  <div class="grid grid-2" style="margin-bottom:20px;overflow:visible;position:relative;z-index:100">
-    <div class="card" style="overflow:visible;position:relative;z-index:200">
+  <div class="grid grid-2" style="margin-bottom:20px;overflow:visible;position:relative;z-index:999">
+    <div class="card" style="overflow:visible;position:relative;z-index:1000">
       <div class="panel-head">
         <div><h3>Invite a member</h3><div class="meta">Send a secure, private invitation by email or phone.</div></div>
         <span class="badge blue">Invitation-only</span>
       </div>
       <div class="stack">
+        <div class="field" style="position:relative;z-index:30">
+          <label class="label">Relationship type</label>
+          <select class="input" [(ngModel)]="relationship">
+            <option value="">Select relationship (optional)</option>
+            <option *ngFor="let r of relationships" [value]="r">{{r}}</option>
+          </select>
+          <div class="meta" style="margin-top:6px" *ngIf="!relationships.length">Relationship list is loading from settings...</div>
+        </div>
+
         <div class="grid grid-2" style="gap:14px">
           <div class="field">
             <label class="label">Invite by</label>
@@ -42,17 +51,7 @@ import { FamilyShellComponent } from '../families/family-shell.component';
           </div>
         </div>
 
-        <div class="grid grid-2" style="gap:14px">
-          <div class="field">
-            <label class="label">Relationship type</label>
-            <select class="input" [(ngModel)]="relationship">
-              <option value="">Select relationship (optional)</option>
-              <option *ngFor="let r of relationships" [value]="r">{{r}}</option>
-            </select>
-            <div class="meta" style="margin-top:6px" *ngIf="!relationships.length">Relationship list is loading from settings...</div>
-          </div>
-          <div class="field"><label class="label">Invitation note (optional)</label><input class="input" [(ngModel)]="note" placeholder="Welcome to our family space"></div>
-        </div>
+        <div class="field"><label class="label">Invitation note (optional)</label><input class="input" [(ngModel)]="note" placeholder="Welcome to our family space"></div>
 
         <div class="row" style="justify-content:space-between;align-items:center">
           <span class="meta">An expiring token will be generated for secure joining.</span>
@@ -96,7 +95,7 @@ import { FamilyShellComponent } from '../families/family-shell.component';
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:16px;position:relative;z-index:1">
+  <div class="card" style="margin-bottom:16px;position:relative;z-index:0">
     <div class="panel-head">
       <div><h3>Family members</h3><div class="meta">Manage roles, access, and membership status for this family space.</div></div>
       <div class="row"><span class="pill">{{members.length}} total</span></div>
