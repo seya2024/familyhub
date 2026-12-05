@@ -88,17 +88,28 @@ import { LanguageService } from './core/language.service';
       </main>
     </div>
 
-    <!-- Global reusable toasts -->
-    <div class="fh-toast-wrap" style="position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:360px">
-      <div *ngFor="let t of ui.toasts()" class="card" [style.borderLeft]="t.type==='success' ? '4px solid #16A34A' : t.type==='error' ? '4px solid #DC2626' : t.type==='warning' ? '4px solid #D97706' : '4px solid #2563EB'" style="padding:12px 14px;box-shadow:0 10px 28px rgba(15,23,42,.14);background:#fff">
-        <div style="font-weight:700;font-size:13px;margin-bottom:2px">{{t.title}}</div>
-        <div *ngIf="t.message" class="meta" style="font-size:12px;line-height:1.5">{{t.message}}</div>
+    <!-- Global reusable advanced toast/messages (success, warning, error, info) -->
+    <div class="fh-toast-wrap" style="position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 24px))">
+      <div *ngFor="let t of ui.toasts()" class="card" style="padding:0;overflow:hidden;box-shadow:0 14px 34px rgba(15,23,42,.16);border:1px solid #E5EAF2;background:#fff">
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 14px">
+          <div [style.background]="t.type==='success' ? '#ECFDF5' : t.type==='error' ? '#FEF2F2' : t.type==='warning' ? '#FFFBEB' : '#EFF6FF'"
+               [style.color]="t.type==='success' ? '#16A34A' : t.type==='error' ? '#DC2626' : t.type==='warning' ? '#D97706' : '#2563EB'"
+               style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto">
+            {{t.type==='success' ? '✓' : t.type==='error' ? '!' : t.type==='warning' ? '!' : 'i'}}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800;font-size:13px;color:#0F172A;margin-bottom:2px">{{t.title}}</div>
+            <div *ngIf="t.message" style="font-size:12px;line-height:1.55;color:#475569">{{t.message}}</div>
+          </div>
+          <button (click)="ui.dismiss(t.id)" aria-label="Close" style="border:none;background:transparent;color:#64748B;cursor:pointer;font-size:16px;line-height:1;padding:2px">×</button>
+        </div>
+        <div [style.background]="t.type==='success' ? '#16A34A' : t.type==='error' ? '#DC2626' : t.type==='warning' ? '#D97706' : '#2563EB'" style="height:3px;width:100%;opacity:.85"></div>
       </div>
     </div>
 
     <!-- Global reusable advanced confirmation modal (used by all actions) -->
-    <div *ngIf="ui.confirmState() as c" (click)="ui.closeConfirm(false)" style="position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px">
-      <div class="card" (click)="$event.stopPropagation()" style="width:min(480px,100%);padding:0;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.28);border:1px solid #DCE8F7">
+    <div *ngIf="ui.confirmState() as c" class="fh-modal-backdrop" (click)="ui.closeConfirm(false)" style="position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div class="card fh-modal-card" (click)="$event.stopPropagation()" style="width:min(480px,100%);padding:0;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.28);border:1px solid #DCE8F7">
         <div [style.background]="c.tone==='danger' ? 'linear-gradient(135deg,#FFF1F2,#FFFFFF)' : 'linear-gradient(135deg,#EFF6FF,#FFFFFF)'" style="padding:18px 20px;border-bottom:1px solid #EAF0F7;display:flex;gap:14px;align-items:flex-start">
           <div [style.background]="c.tone==='danger' ? '#FEE2E2' : '#DBEAFE'" [style.color]="c.tone==='danger' ? '#DC2626' : '#1D4ED8'" style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;font-weight:800">{{c.tone==='danger' ? '!' : '?'}}</div>
           <div>
