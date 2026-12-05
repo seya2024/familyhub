@@ -32,6 +32,7 @@ export const routes: Routes = [
   { path: 'families/:familyId/memories', component: MemoriesPage, canActivate: [authGuard, policyAcceptGuard] },
   { path: 'families/:familyId/events', component: EventsPage, canActivate: [authGuard, policyAcceptGuard] },
   { path: 'families/:familyId/messages', component: MessagingPage, canActivate: [authGuard, policyAcceptGuard] },
+  { path: 'families/:familyId/subscription', loadComponent: () => import('./features/subscriptions/family-subscription.page').then(m => m.FamilySubscriptionPage), canActivate: [authGuard, policyAcceptGuard] },
   { path: 'welcome', loadComponent: () => import('./features/auth/loading.page').then(m => m.LoadingPage), canActivate: [authGuard, policyAcceptGuard] },
   { path: 'chat', loadComponent: () => import('./features/messaging/chat.page').then(m => m.ChatPage), canActivate: [authGuard, policyAcceptGuard] },
   { path: 'notifications', component: NotificationsPage, canActivate: [authGuard, policyAcceptGuard] },
