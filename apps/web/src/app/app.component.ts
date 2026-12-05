@@ -87,6 +87,34 @@ import { LanguageService } from './core/language.service';
         </div>
       </main>
     </div>
+
+    <!-- Global reusable toasts -->
+    <div class="fh-toast-wrap" style="position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:360px">
+      <div *ngFor="let t of ui.toasts()" class="card" [style.borderLeft]="t.type==='success' ? '4px solid #16A34A' : t.type==='error' ? '4px solid #DC2626' : t.type==='warning' ? '4px solid #D97706' : '4px solid #2563EB'" style="padding:12px 14px;box-shadow:0 10px 28px rgba(15,23,42,.14);background:#fff">
+        <div style="font-weight:700;font-size:13px;margin-bottom:2px">{{t.title}}</div>
+        <div *ngIf="t.message" class="meta" style="font-size:12px;line-height:1.5">{{t.message}}</div>
+      </div>
+    </div>
+
+    <!-- Global reusable advanced confirmation modal (used by all actions) -->
+    <div *ngIf="ui.confirmState() as c" (click)="ui.closeConfirm(false)" style="position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div class="card" (click)="$event.stopPropagation()" style="width:min(480px,100%);padding:0;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.28);border:1px solid #DCE8F7">
+        <div [style.background]="c.tone==='danger' ? 'linear-gradient(135deg,#FFF1F2,#FFFFFF)' : 'linear-gradient(135deg,#EFF6FF,#FFFFFF)'" style="padding:18px 20px;border-bottom:1px solid #EAF0F7;display:flex;gap:14px;align-items:flex-start">
+          <div [style.background]="c.tone==='danger' ? '#FEE2E2' : '#DBEAFE'" [style.color]="c.tone==='danger' ? '#DC2626' : '#1D4ED8'" style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;font-weight:800">{{c.tone==='danger' ? '!' : '?'}}</div>
+          <div>
+            <div style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:4px">{{c.title}}</div>
+            <div style="font-size:13px;line-height:1.7;color:#475569">{{c.message}}</div>
+          </div>
+        </div>
+        <div style="padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#FCFDFE">
+          <div class="meta" style="font-size:11px;color:#64748B">Please confirm before continuing.</div>
+          <div class="row" style="gap:10px">
+            <button class="btn btn-secondary" (click)="ui.closeConfirm(false)">{{c.cancelText || 'Cancel'}}</button>
+            <button class="btn" [ngClass]="c.tone==='danger' ? 'btn-danger' : 'btn-primary'" (click)="ui.closeConfirm(true)">{{c.confirmText || 'Confirm'}}</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </ng-template>
   `
 })
