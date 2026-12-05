@@ -56,16 +56,16 @@ import { AuthService } from '../../core/auth.service';
                 <table *ngIf="membersByFamily[m.family.id]?.length" style="width:100%;border-collapse:collapse;font-size:10px">
                   <thead>
                     <tr style="background:#F7FAFF;color:#5B6B80;text-align:left">
-                      <th style="padding:5px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Name</th>
-                      <th style="padding:5px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Role</th>
-                      <th style="padding:5px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Status</th>
+                      <th style="padding:3px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Name</th>
+                      <th style="padding:3px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Role</th>
+                      <th style="padding:3px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr *ngFor="let mb of membersByFamily[m.family.id]" style="border-bottom:1px solid #F1F5F9">
-                      <td style="padding:5px 8px;color:#1F2A37;font-weight:500;white-space:nowrap">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
-                      <td style="padding:5px 8px;color:#4B5563;white-space:nowrap">{{mb.role}}</td>
-                      <td style="padding:5px 8px"><span style="padding:2px 7px;border-radius:999px;background:#EEF4FF;color:#1F6FEB;font-size:9px;font-weight:600;white-space:nowrap">{{mb.status}}</span></td>
+                      <td style="padding:3px 8px;color:#1F2A37;font-weight:500;white-space:nowrap">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
+                      <td style="padding:3px 8px;color:#4B5563;white-space:nowrap">{{mb.role}}</td>
+                      <td style="padding:3px 8px"><span style="padding:1px 6px;border-radius:999px;background:#EEF4FF;color:#1F6FEB;font-size:9px;font-weight:600;white-space:nowrap">{{mb.status}}</span></td>
                     </tr>
                   </tbody>
                 </table>
