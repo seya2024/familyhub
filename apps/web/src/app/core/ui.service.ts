@@ -11,8 +11,17 @@ export class UiService {
   confirmState = signal<ConfirmState | null>(null);
   private seq = 1;
 
-  /** Shows a toast notification. */
+  private lastToastKey = '';
+  private lastToastAt = 0;
+
+  /** Shows a toast notification (deduped to avoid duplicate global/manual messages). */
   show(type: ToastType, title: string, message?: string, ms = 3500) {
+    const key = [type, title, message || ''].join('|');
+    const now = Date.now();
+    if (key === this.lastToastKey && now - this.lastToastAt < 1500) return;
+    this.lastToastKey = key;
+    this.lastToastAt = now;
+
     const id = this.seq++;
     this.toasts.update((t) => [...t, { id, type, title, message }]);
     setTimeout(() => this.dismiss(id), ms);
