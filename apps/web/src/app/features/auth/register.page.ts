@@ -66,7 +66,9 @@ export class RegisterPage implements OnInit {
     const phone = this.phone.trim();
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     const phoneOk = !phone || /^[+]?[-\d\s()]{7,20}$/.test(phone);
+    const nameOk = /^[\p{L} ]+$/u.test(name);
     if (name.length < 2) { this.error = 'Please enter your full name (at least 2 characters).'; this.ui.warn('Check your details', this.error); return; }
+    if (!nameOk) { this.error = 'Name can contain letters and spaces only (no numbers or special characters).'; this.ui.warn('Check your details', this.error); return; }
     if (!emailOk) { this.error = 'Please enter a valid email address.'; this.ui.warn('Check your details', this.error); return; }
     if (!phoneOk) { this.error = 'Please enter a valid phone number.'; this.ui.warn('Check your details', this.error); return; }
     if (this.password.length < 10) { this.error = 'Password must be at least 10 characters.'; this.ui.warn('Password too short', this.error); return; }
