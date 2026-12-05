@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 
 @Component({
@@ -41,10 +42,31 @@ import { AuthService } from '../../core/auth.service';
       <div *ngIf="!families.length" class="empty"><strong>No family spaces yet</strong><div style="margin-top:8px">Create your first family space to start sharing moments privately.</div></div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
         <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]" [style.z-index]="hoverFamily===m.family.id ? 50 : 1" style="position:relative;display:flex;overflow:visible;border:1px solid #DCE8F7;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(31,42,55,.06);text-decoration:none;color:inherit;background:#fff;min-height:110px;width:100%;box-sizing:border-box">
-          <div [style.width]="showCreate ? '96px' : '120px'" [style.minWidth]="showCreate ? '96px' : '120px'" style="background-image:url('/family.png');background-size:cover;background-position:center;background-color:#DCEBFF;border-radius:14px 0 0 14px"></div>
+          <div *ngIf="m.role==='owner'" style="position:absolute;top:8px;right:8px;z-index:60" (click)="$event.preventDefault(); $event.stopPropagation()">
+            <button class="btn btn-ghost btn-sm" title="Actions" style="padding:2px 8px;font-weight:700;line-height:1;font-size:16px;min-width:0" (click)="$event.preventDefault(); $event.stopPropagation(); menuFamilyId = menuFamilyId===m.family.id ? null : m.family.id">...</button>
+            <div *ngIf="menuFamilyId===m.family.id" style="position:absolute;right:0;top:100%;margin-top:6px;z-index:70;background:#fff;border:1px solid #E5EAF2;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.12);min-width:170px;padding:4px">
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;font-size:12px;padding:6px 8px" (click)="startEditFamily($event, m.family); menuFamilyId=null">Edit</button>
+              <label class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;margin:0;cursor:pointer;font-size:12px;padding:6px 8px">Change Thumbnail<input type="file" accept="image/*" (change)="onThumbFile($event, m.family)" style="display:none"></label>
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;font-size:12px;padding:6px 8px" (click)="setFamilyStatus($event, m.family, 'active'); menuFamilyId=null">Activate</button>
+              <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;color:#DC2626;font-size:12px;padding:6px 8px" (click)="archiveFamily($event, m.family); menuFamilyId=null">Delete</button>
+            </div>
+          </div>
+          <div [style.width]="showCreate ? '96px' : '120px'" [style.minWidth]="showCreate ? '96px' : '120px'" [style.backgroundImage]="'url(' + ((m.family.settingsJson?.thumbnailUrl) || '/family.png') + ')'" style="background-size:cover;background-position:center;background-color:#DCEBFF;border-radius:14px 0 0 14px"></div>
           <div style="padding:12px 14px;flex:1;min-width:0">
-          <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
-            <div style="min-width:0"><div style="font-weight:700;font-size:14px;line-height:1.3;word-break:break-word">{{m.family.name}}</div><div class="meta" style="margin-top:4px;line-height:1.4;word-break:break-word">{{m.family.description || 'Private family space'}}</div></div>
+          <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;padding-right:28px">
+            <div style="min-width:0;flex:1">
+              <ng-container *ngIf="editingFamilyId!==m.family.id; else editFam">
+                <div style="font-weight:700;font-size:13px;line-height:1.3;word-break:break-word">{{m.family.name}}</div>
+                <div class="meta" style="margin-top:4px;line-height:1.4;word-break:break-word;font-size:12px">{{m.family.description || 'Private family space'}}</div>
+              </ng-container>
+              <ng-template #editFam>
+                <div class="stack" style="gap:8px" (click)="$event.preventDefault(); $event.stopPropagation()">
+                  <input class="input" [(ngModel)]="editName" placeholder="Family name">
+                  <textarea class="input" rows="2" [(ngModel)]="editDescription" placeholder="Description"></textarea>
+                  <div class="row" style="gap:8px"><button class="btn btn-primary btn-sm" (click)="saveFamily($event, m.family.id)" [disabled]="savingFamily">{{savingFamily ? 'Saving...' : 'Save'}}</button><button class="btn btn-secondary btn-sm" (click)="cancelEditFamily($event)">Cancel</button></div>
+                </div>
+              </ng-template>
+            </div>
             <span class="pill" style="flex:0 0 auto">{{m.role}}</span>
           </div>
           <div class="row" style="margin-top:18px;justify-content:space-between;align-items:center">
@@ -73,16 +95,9 @@ import { AuthService } from '../../core/auth.service';
                 </table>
               </div>
             </span>
-            <div class="row" style="gap:10px;align-items:center">
+                        <div class="row" style="gap:10px;align-items:center">
               <span style="color:var(--primary);font-weight:700">Open space</span>
-              <div *ngIf="m.role==='owner'" style="position:relative" (click)="$event.preventDefault(); $event.stopPropagation()">
-                <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-weight:700" (click)="$event.preventDefault(); $event.stopPropagation(); menuFamilyId = menuFamilyId===m.family.id ? null : m.family.id">...</button>
-                <div *ngIf="menuFamilyId===m.family.id" style="position:absolute;right:0;top:32px;z-index:50;background:#fff;border:1px solid #E5EAF2;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.12);min-width:140px;padding:6px">
-                  <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:flex-start;color:#DC2626" (click)="archiveFamily($event, m.family); menuFamilyId=null">Remove</button>
-                </div>
-              </div>
             </div>
-          </div>
           </div>
         </a>
       </div>
@@ -96,6 +111,8 @@ export class FamiliesPage implements OnInit {
   familyPhotos: Record<string, string> = {};
   hoverFamily: string | null = null;
   menuFamilyId: string | null = null;
+  editingFamilyId: string | null = null;
+  editName=''; editDescription=''; savingFamily=false;
   constructor(private api: ApiService, public auth: AuthService, private router: Router) {}
   ngOnInit() { if (!this.auth.isLoggedIn) { this.router.navigateByUrl('/login'); return; } this.load(); }
   load() { this.api.get<any[]>('/api/v1/families').subscribe({ next: (r) => { this.families = r as any[]; this.loadMembers(); this.loadPhotos(); }, error: () => this.router.navigateByUrl('/login') }); }
@@ -129,6 +146,59 @@ export class FamiliesPage implements OnInit {
     this.api.post(`/api/v1/families/${family.id}/archive`, {}).subscribe({
       next: () => { this.load(); },
       error: (e) => { this.error = e?.error?.message || 'Could not remove family space.'; }
+    });
+  }
+
+  startEditFamily(ev: Event, family: any) {
+    ev.preventDefault(); ev.stopPropagation();
+    this.editingFamilyId = family.id;
+    this.editName = family.name || '';
+    this.editDescription = family.description || '';
+  }
+  cancelEditFamily(ev?: Event) {
+    ev?.preventDefault(); ev?.stopPropagation();
+    this.editingFamilyId = null; this.editName = ''; this.editDescription = '';
+  }
+  saveFamily(ev: Event, familyId: string) {
+    ev.preventDefault(); ev.stopPropagation();
+    if (!this.editName.trim()) { this.error = 'Family name is required.'; return; }
+    this.savingFamily = true;
+    this.api.patch('/api/v1/families/' + familyId, { name: this.editName, description: this.editDescription }).subscribe({
+      next: () => { this.savingFamily = false; this.editingFamilyId = null; this.load(); },
+      error: (e) => { this.savingFamily = false; this.error = e?.error?.message || 'Could not update family space.'; }
+    });
+  }
+  async onThumbFile(ev: Event, family: any) {
+    ev.preventDefault(); ev.stopPropagation();
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const dataBase64 = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || ''));
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(file);
+      });
+      const media: any = await firstValueFrom(this.api.post('/api/v1/families/' + family.id + '/media/upload', { originalName: file.name, mimeType: file.type || 'image/jpeg', dataBase64 }));
+      const key = String(media?.storageKey || '').replace(/^\\+/, '');
+      const url = media?.downloadUrl || media?.url || (key ? '/uploads/' + key : '');
+      if (!url) throw new Error('Upload did not return a file URL');
+      await firstValueFrom(this.api.patch('/api/v1/families/' + family.id, { thumbnailUrl: url }));
+      this.load();
+    } catch (e: any) {
+      this.error = e?.error?.message || e?.message || 'Could not update thumbnail.';
+    } finally {
+      input.value = '';
+      this.menuFamilyId = null;
+    }
+  }
+  setFamilyStatus(ev: Event, family: any, status: 'active' | 'archived') {
+    ev.preventDefault(); ev.stopPropagation();
+    const path = status === 'active' ? 'activate' : 'archive';
+    this.api.post('/api/v1/families/' + family.id + '/' + path, {}).subscribe({
+      next: () => this.load(),
+      error: (e) => this.error = e?.error?.message || 'Could not update family status.'
     });
   }
 }

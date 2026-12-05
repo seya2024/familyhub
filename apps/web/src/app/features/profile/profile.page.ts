@@ -74,7 +74,7 @@ import { UiService } from '../../core/ui.service';
   </div>`
 })
 export class ProfilePage implements OnInit {
-  me: any; displayName = ''; bio = ''; saved = false;
+  me: any; displayName = ''; bio = ''; phone=''; dateOfBirth=''; saved = false;
   avatarFile: File | null = null; uploading = false; avatarUrl: string | null = null;
   currentPassword=''; newPassword=''; confirmNewPassword=''; changingPassword=false;
   showCurrentPassword=false; showNewPassword=false; showConfirmNewPassword=false;
@@ -82,7 +82,7 @@ export class ProfilePage implements OnInit {
   ngOnInit() { this.load(); }
   load() {
     this.api.get<any>('/api/v1/users/me').subscribe({ next: (r) => {
-      this.me = r; this.displayName = r?.profile?.displayName || ''; this.bio = r?.profile?.bio || '';
+      this.me = r; this.displayName = r?.profile?.displayName || ''; this.bio = r?.profile?.bio || ''; this.phone = r?.phone || ''; const dob = r?.profile?.dateOfBirth; this.dateOfBirth = dob ? String(dob).slice(0,10) : '';
       const url = r?.profile?.avatarUrl; this.avatarUrl = url ? this.resolveUrl(url) : null;
     }, error: () => {} });
   }
@@ -101,7 +101,14 @@ export class ProfilePage implements OnInit {
       });
     } catch { this.uploading = false; this.ui.error('Upload failed', 'Could not read the selected file.'); }
   }
-  save() { this.api.patch('/api/v1/users/me', { displayName: this.displayName, bio: this.bio }).subscribe({ next: () => { this.saved = true; this.auth.me().subscribe(); this.ui.success('Profile saved'); setTimeout(() => (this.saved = false), 1500); }, error: (e) => this.ui.error('Save failed', e?.error?.message || '') }); }
+  get maxDob() { const d=new Date(); d.setFullYear(d.getFullYear()-1); return d.toISOString().slice(0,10); }
+  get minDob() { const d=new Date(); d.setFullYear(d.getFullYear()-100); return d.toISOString().slice(0,10); }
+  save() {
+    this.api.patch('/api/v1/users/me', { displayName: this.displayName, bio: this.bio, phone: this.phone, dateOfBirth: this.dateOfBirth || undefined }).subscribe({
+      next: () => { this.saved = true; this.auth.me().subscribe(); this.ui.success('Profile saved'); setTimeout(() => (this.saved = false), 1500); this.load(); },
+      error: (e) => this.ui.error('Save failed', e?.error?.message || 'Could not save profile.')
+    });
+  }
 
   /** Changes the signed-in user's password. */
   changePassword() {
