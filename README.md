@@ -4,6 +4,8 @@ FamilyHub is a private, invitation-only digital family community platform.
 
 <img width="1777" height="871" alt="image" src="https://github.com/user-attachments/assets/b46db6bc-c4ec-4076-a67c-127d5f319e2b" />
 <img width="1902" height="896" alt="image" src="https://github.com/user-attachments/assets/34ce5e65-dfef-4574-8838-e1760412d86f" />
+<img width="1850" height="837" alt="image" src="https://github.com/user-attachments/assets/98994df5-bb41-46e3-ac18-900771dc0457" />
+<img width="1912" height="901" alt="image" src="https://github.com/user-attachments/assets/bf5a5c1c-90ff-4b5f-b8e2-a58f82cc2743" />
 
 
 **Current scope:** NestJS backend API + Angular web admin console. **Mobile app is intentionally deferred** (families will use mobile later; this repo currently ships backend + web).
