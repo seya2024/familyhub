@@ -48,6 +48,22 @@ import { UiService } from '../../core/ui.service';
     </div>
 
     <div class="card">
+      <div class="panel-head"><div><h3>Change password</h3><div class="meta">Update your password to keep your account secure.</div></div></div>
+      <div class="stack">
+        <div class="field"><label class="label">Current password</label>
+          <div style="position:relative"><input class="input" [(ngModel)]="currentPassword" [type]="showCurrentPassword ? 'text' : 'password'" placeholder="Enter current password" style="padding-right:44px"><button type="button" (click)="showCurrentPassword=!showCurrentPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showCurrentPassword ? 'Hide' : 'Show'}}</button></div>
+        </div>
+        <div class="field"><label class="label">New password</label>
+          <div style="position:relative"><input class="input" [(ngModel)]="newPassword" [type]="showNewPassword ? 'text' : 'password'" placeholder="Minimum 6 characters" style="padding-right:44px"><button type="button" (click)="showNewPassword=!showNewPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showNewPassword ? 'Hide' : 'Show'}}</button></div>
+        </div>
+        <div class="field"><label class="label">Confirm new password</label>
+          <div style="position:relative"><input class="input" [(ngModel)]="confirmNewPassword" [type]="showConfirmNewPassword ? 'text' : 'password'" placeholder="Re-enter new password" style="padding-right:44px"><button type="button" (click)="showConfirmNewPassword=!showConfirmNewPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showConfirmNewPassword ? 'Hide' : 'Show'}}</button></div>
+        </div>
+        <div class="row"><button class="btn btn-primary" (click)="changePassword()" [disabled]="changingPassword">{{changingPassword ? 'Updating...' : 'Update password'}}</button></div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="panel-head"><div><h3>Session & security</h3><div class="meta">Account access and platform role.</div></div></div>
       <div class="list">
         <div class="list-item"><div><div style="font-weight:600">Role</div><div class="meta">Platform access level</div></div><span class="pill">{{me?.role || 'user'}}</span></div>
@@ -60,6 +76,8 @@ import { UiService } from '../../core/ui.service';
 export class ProfilePage implements OnInit {
   me: any; displayName = ''; bio = ''; saved = false;
   avatarFile: File | null = null; uploading = false; avatarUrl: string | null = null;
+  currentPassword=''; newPassword=''; confirmNewPassword=''; changingPassword=false;
+  showCurrentPassword=false; showNewPassword=false; showConfirmNewPassword=false;
   constructor(private api: ApiService, private auth: AuthService, private ui: UiService) {}
   ngOnInit() { this.load(); }
   load() {
@@ -84,4 +102,16 @@ export class ProfilePage implements OnInit {
     } catch { this.uploading = false; this.ui.error('Upload failed', 'Could not read the selected file.'); }
   }
   save() { this.api.patch('/api/v1/users/me', { displayName: this.displayName, bio: this.bio }).subscribe({ next: () => { this.saved = true; this.auth.me().subscribe(); this.ui.success('Profile saved'); setTimeout(() => (this.saved = false), 1500); }, error: (e) => this.ui.error('Save failed', e?.error?.message || '') }); }
+
+  /** Changes the signed-in user's password. */
+  changePassword() {
+    if (!this.currentPassword || !this.newPassword) { this.ui.warn('Missing details', 'Please fill in all password fields.'); return; }
+    if (this.newPassword.length < 6) { this.ui.warn('Password too short', 'New password must be at least 6 characters.'); return; }
+    if (this.newPassword !== this.confirmNewPassword) { this.ui.warn('Mismatch', 'New password and confirm password do not match.'); return; }
+    this.changingPassword = true;
+    this.api.post('/api/v1/auth/change-password', { currentPassword: this.currentPassword, newPassword: this.newPassword }).subscribe({
+      next: () => { this.changingPassword = false; this.currentPassword=''; this.newPassword=''; this.confirmNewPassword=''; this.ui.success('Password updated', 'Your password was changed successfully.'); },
+      error: (e) => { this.changingPassword = false; this.ui.error('Password change failed', e?.error?.message || 'Could not change password.'); }
+    });
+  }
 }

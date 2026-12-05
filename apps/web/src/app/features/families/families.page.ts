@@ -24,8 +24,8 @@ import { AuthService } from '../../core/auth.service';
     <div class="card stat" style="border:1px solid #93C5FD;box-shadow:0 0 0 1px rgba(147,197,253,.25)"><div><div class="meta" style="font-size:10px">Built for connection</div><div class="stat-value" style="font-size:10px;margin-top:6px;line-height:1.2">Memories & events</div></div><div class="stat-icon">✨</div></div>
   </div>
 
-  <div class="grid" [style.gridTemplateColumns]="showCreate ? 'minmax(0,420px) minmax(0,1fr)' : '1fr'" style="gap:20px;align-items:start">
-    <div class="card" *ngIf="showCreate">
+  <div class="grid" style="grid-template-columns:1fr;gap:20px;align-items:start">
+    <div class="card" *ngIf="showCreate" style="max-width:760px">
       <h3 class="card-title">Create a family space</h3>
       <p class="card-sub" style="margin-bottom:18px">A family space is a private home for members, posts, memories, and events.</p>
       <div class="stack">
@@ -36,10 +36,10 @@ import { AuthService } from '../../core/auth.service';
       </div>
     </div>
 
-    <div class="card" [style.gridColumn]="showCreate ? 'auto' : '1 / -1'" style="min-width:0;overflow:visible">
+    <div class="card" style="min-width:0;overflow:visible">
       <div class="row" style="justify-content:space-between;margin-bottom:16px"><div><h3 class="card-title">Your family space(s)</h3><p class="card-sub">Open a family space to see its feed, members, and memories.</p></div></div>
       <div *ngIf="!families.length" class="empty"><strong>No family spaces yet</strong><div style="margin-top:8px">Create your first family space to start sharing moments privately.</div></div>
-      <div class="grid" [style.gridTemplateColumns]="showCreate ? '1fr' : 'repeat(auto-fit,minmax(380px,1fr))'" style="gap:16px">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
         <a class="family-card" *ngFor="let m of families" [routerLink]="['/families', m.family.id]" [style.z-index]="hoverFamily===m.family.id ? 50 : 1" style="position:relative;display:flex;overflow:visible;border:1px solid #DCE8F7;border-radius:14px;padding:0;box-shadow:0 4px 14px rgba(31,42,55,.06);text-decoration:none;color:inherit;background:#fff;min-height:110px;width:100%;box-sizing:border-box">
           <div [style.width]="showCreate ? '96px' : '120px'" [style.minWidth]="showCreate ? '96px' : '120px'" style="background-image:url('/family.png');background-size:cover;background-position:center;background-color:#DCEBFF;border-radius:14px 0 0 14px"></div>
           <div style="padding:12px 14px;flex:1;min-width:0">
