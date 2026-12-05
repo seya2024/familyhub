@@ -50,22 +50,22 @@ import { AuthService } from '../../core/auth.service';
           <div class="row" style="margin-top:18px;justify-content:space-between;align-items:center">
             <span class="meta" (mouseenter)="hoverFamily=m.family.id" (mouseleave)="hoverFamily=null" (click)="$event.preventDefault(); $event.stopPropagation(); hoverFamily = hoverFamily===m.family.id ? null : m.family.id" style="position:relative;cursor:pointer;text-decoration:underline dotted">
               Members: {{memberCounts[m.family.id] ?? '...'}}
-              <div *ngIf="hoverFamily===m.family.id" style="position:absolute;left:0;top:22px;z-index:999;background:#fff;border:1px solid #DCE8F7;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,.12);padding:10px;min-width:280px">
-                <div style="font-size:12px;font-weight:700;color:#183B73;margin-bottom:8px">Members ({{membersByFamily[m.family.id]?.length || 0}})</div>
+              <div *ngIf="hoverFamily===m.family.id" style="position:absolute;left:0;top:22px;z-index:999;background:#fff;border:1px solid #DCE8F7;border-radius:12px;box-shadow:0 10px 28px rgba(15,23,42,.12);padding:10px;min-width:360px;width:max-content;max-width:420px">
+                <div style="font-size:11px;font-weight:700;color:#183B73;margin-bottom:6px">Members ({{membersByFamily[m.family.id]?.length || 0}})</div>
                 <div *ngIf="!(membersByFamily[m.family.id]?.length)" class="meta" style="font-size:11px">No members found.</div>
-                <table *ngIf="membersByFamily[m.family.id]?.length" style="width:100%;border-collapse:collapse;font-size:11px">
+                <table *ngIf="membersByFamily[m.family.id]?.length" style="width:100%;border-collapse:collapse;font-size:10px">
                   <thead>
                     <tr style="background:#F7FAFF;color:#5B6B80;text-align:left">
-                      <th style="padding:7px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Name</th>
-                      <th style="padding:7px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Role</th>
-                      <th style="padding:7px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Status</th>
+                      <th style="padding:5px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Name</th>
+                      <th style="padding:5px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Role</th>
+                      <th style="padding:5px 8px;font-weight:600;border-bottom:1px solid #E6EDF7">Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr *ngFor="let mb of membersByFamily[m.family.id]" style="border-bottom:1px solid #F1F5F9">
-                      <td style="padding:7px 8px;color:#1F2A37;font-weight:500">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
-                      <td style="padding:7px 8px;color:#4B5563">{{mb.role}}</td>
-                      <td style="padding:7px 8px"><span style="padding:3px 8px;border-radius:999px;background:#EEF4FF;color:#1F6FEB;font-size:10px;font-weight:600">{{mb.status}}</span></td>
+                      <td style="padding:5px 8px;color:#1F2A37;font-weight:500;white-space:nowrap">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
+                      <td style="padding:5px 8px;color:#4B5563;white-space:nowrap">{{mb.role}}</td>
+                      <td style="padding:5px 8px"><span style="padding:2px 7px;border-radius:999px;background:#EEF4FF;color:#1F6FEB;font-size:9px;font-weight:600;white-space:nowrap">{{mb.status}}</span></td>
                     </tr>
                   </tbody>
                 </table>
