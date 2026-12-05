@@ -1,31 +1,224 @@
-/**
- * FamilyHub - apps/web/src/app/features/messaging/messaging.page.ts
- * Purpose: family conversations/messages with lightweight polling for near-real-time updates.
- */
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common'; import { FormsModule } from '@angular/forms'; import { ActivatedRoute } from '@angular/router';
-import { ApiService } from '../../core/api.service'; import { FamilyShellComponent } from '../families/family-shell.component';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { ApiService } from '../../core/api.service';
+import { FamilyShellComponent } from '../families/family-shell.component';
 import { UiService } from '../../core/ui.service';
-@Component({ standalone:true, imports:[CommonModule,FormsModule,FamilyShellComponent], template:`
+
+@Component({
+  standalone: true,
+  imports: [CommonModule, FormsModule, FamilyShellComponent],
+  template: `
 <family-shell [family]="family" [familyId]="familyId"></family-shell>
-<div class="grid grid-2"><div class="card"><div class="panel-head"><div><h3>Conversations</h3><div class="meta">Family messages.</div></div></div><div class="stack">
-<div *ngFor="let c of conversations" class="list-item" style="cursor:pointer" (click)="open(c.id)"><div><strong>{{c.title || c.type}}</strong><div class="meta">{{c.messages?.[0]?.body || 'No messages yet'}}</div></div><span class="pill" *ngIf="selectedId===c.id">Open</span></div>
-<div *ngIf="!conversations.length" class="empty">No conversations yet.</div>
-</div></div>
-<div class="card"><div class="panel-head"><div><h3>Messages</h3><div class="meta">Updates refresh automatically.</div></div></div><div *ngIf="!selectedId" class="empty">Select a conversation.</div>
-<div class="stack" *ngIf="selectedId">
-  <div style="max-height:360px;overflow:auto;display:grid;gap:8px">
-    <div *ngFor="let m of messages" class="card" style="padding:10px;box-shadow:none"><div class="meta" style="font-size:12px">{{m.sender?.user?.profile?.displayName || 'Member'}} · {{m.createdAt | date:'short'}}</div><div>{{m.body}}</div></div>
+<div class="grid grid-2" style="align-items:start">
+  <div class="card" style="min-height:520px">
+    <div class="panel-head">
+      <div>
+        <h3 style="margin:0 0 4px">Chats</h3>
+        <div class="meta">Private and group conversations for this family space.</div>
+      </div>
+      <button class="btn btn-primary" (click)="showNew=true">+ New chat</button>
+    </div>
+
+    <div *ngIf="showNew" class="card" style="margin:0 0 12px;background:#F8FAFC;box-shadow:none">
+      <div style="font-weight:700;margin-bottom:8px">Start a conversation</div>
+      <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <button class="btn" [class.btn-primary]="mode==='direct'" [class.btn-secondary]="mode!=='direct'" (click)="mode='direct'">Private chat</button>
+        <button class="btn" [class.btn-primary]="mode==='group'" [class.btn-secondary]="mode!=='group'" (click)="mode='group'">Group chat</button>
+      </div>
+      <div *ngIf="mode==='group'" style="margin-bottom:10px">
+        <label class="label">Group name</label>
+        <input class="input" [(ngModel)]="groupTitle" placeholder="e.g. Siblings, Parents, Event planning">
+      </div>
+      <label class="label">{{mode==='direct' ? 'Select a member' : 'Select members'}}</label>
+      <div style="max-height:180px;overflow:auto;display:grid;gap:6px;margin-bottom:10px">
+        <label *ngFor="let m of members" class="list-item" style="cursor:pointer;padding:10px 12px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <input [type]="mode==='direct' ? 'radio' : 'checkbox'" [name]="'pick-'+mode" [checked]="isPicked(m.id)" (change)="togglePick(m.id)">
+            <div class="avatar" style="width:32px;height:32px;font-size:12px">{{initials(m)}}</div>
+            <div>
+              <div style="font-weight:600;font-size:14px">{{nameOf(m)}}</div>
+              <div class="meta" style="font-size:12px">{{m.role || 'member'}}</div>
+            </div>
+          </div>
+        </label>
+        <div *ngIf="!members.length" class="meta">No other members found.</div>
+      </div>
+      <div class="row" style="gap:8px;justify-content:flex-end">
+        <button class="btn btn-secondary" (click)="cancelNew()">Cancel</button>
+        <button class="btn btn-primary" (click)="createChat()" [disabled]="creating">{{creating ? 'Creating...' : (mode==='direct' ? 'Start private chat' : 'Create group')}}</button>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div *ngFor="let c of conversations" class="list-item" style="cursor:pointer;align-items:flex-start" [style.borderColor]="selectedId===c.id ? '#93C5FD' : ''" [style.background]="selectedId===c.id ? '#F8FBFF' : '#fff'" (click)="open(c.id)">
+        <div style="display:flex;gap:12px;align-items:flex-start;flex:1">
+          <div class="avatar" style="width:40px;height:40px;font-size:13px;background:linear-gradient(135deg,#1D4ED8,#7C3AED);color:#fff">{{chatIcon(c)}}</div>
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+              <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{chatTitle(c)}}</div>
+              <span class="pill" style="font-size:11px">{{c.type==='family_group' ? 'Group' : 'Private'}}</span>
+            </div>
+            <div class="meta" style="margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.messages?.[0]?.body || 'No messages yet'}}</div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!conversations.length" class="empty">No conversations yet. Start a private or group chat.</div>
+    </div>
   </div>
-  <div class="row"><input class="input" [(ngModel)]="draft" placeholder="Write a message" style="flex:1" (keydown.enter)="send()"><button class="btn btn-primary" (click)="send()" [disabled]="sending">{{sending?'Sending...':'Send'}}</button></div>
-</div></div></div>`})
+
+  <div class="card" style="min-height:520px;display:flex;flex-direction:column">
+    <ng-container *ngIf="selectedConversation; else noChat">
+      <div class="panel-head" style="margin-bottom:12px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="avatar" style="width:42px;height:42px;background:linear-gradient(135deg,#1D4ED8,#7C3AED);color:#fff">{{chatIcon(selectedConversation)}}</div>
+          <div>
+            <h3 style="margin:0 0 4px">{{chatTitle(selectedConversation)}}</h3>
+            <div class="meta">{{selectedConversation.type==='family_group' ? 'Group chat' : 'Private chat'}} · {{memberCount(selectedConversation)}} participant(s)</div>
+          </div>
+        </div>
+        <span class="pill">{{loadingMessages ? 'Refreshing...' : 'Live updates'}}</span>
+      </div>
+
+      <div style="flex:1;min-height:320px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px" id="chatScroll">
+        <div *ngFor="let m of messages" style="display:flex" [style.justifyContent]="isMine(m) ? 'flex-end' : 'flex-start'">
+          <div [style.maxWidth]="'78%'" [style.background]="isMine(m) ? 'linear-gradient(135deg,#2563EB,#1D4ED8)' : '#F8FAFC'" [style.color]="isMine(m) ? '#fff' : '#0f172a'" [style.border]="isMine(m) ? 'none' : '1px solid #E2E8F0'" style="padding:10px 12px;border-radius:16px;box-shadow:0 4px 12px rgba(15,23,42,.04)">
+            <div style="font-size:11px;font-weight:700;margin-bottom:4px" [style.color]="isMine(m) ? 'rgba(255,255,255,.85)' : '#64748B'">{{m.sender?.user?.profile?.displayName || 'Member'}}<span *ngIf="isMine(m)"> (You)</span></div>
+            <div style="white-space:pre-wrap;word-break:break-word;line-height:1.5">{{m.body}}</div>
+            <div style="font-size:11px;margin-top:6px;text-align:right" [style.color]="isMine(m) ? 'rgba(255,255,255,.75)' : '#94A3B8'">{{m.createdAt | date:'short'}}</div>
+          </div>
+        </div>
+        <div *ngIf="!messages.length" class="empty" style="margin:auto">No messages yet. Say hello to start the conversation.</div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:flex-end">
+        <textarea class="input" [(ngModel)]="draft" placeholder="Write a message..." rows="2" style="flex:1;resize:vertical;min-height:46px"></textarea>
+        <button class="btn btn-primary" (click)="send()" [disabled]="sending || !draft.trim()">{{sending ? 'Sending...' : 'Send'}}</button>
+      </div>
+    </ng-container>
+    <ng-template #noChat>
+      <div class="empty" style="margin:auto;max-width:360px">
+        <div style="font-size:34px;margin-bottom:10px">💬</div>
+        <div style="font-weight:700;color:#0f172a;margin-bottom:6px">Select a conversation</div>
+        <div class="meta">Choose a private or group chat, or create a new one to start messaging.</div>
+      </div>
+    </ng-template>
+  </div>
+</div>
+`
+})
 export class MessagingPage implements OnInit, OnDestroy {
-  familyId=''; family:any; conversations:any[]=[]; messages:any[]=[]; selectedId=''; draft=''; sending=false; poll:any;
-  constructor(private route:ActivatedRoute, private api:ApiService, private ui:UiService){}
-  ngOnInit(){this.familyId=this.route.snapshot.paramMap.get('familyId')||''; this.load(); this.poll=setInterval(()=>{ if(this.selectedId) this.refreshMessages(); }, 4000); }
-  ngOnDestroy(){ if(this.poll) clearInterval(this.poll); }
-  load(){this.api.get(`/api/v1/families/${this.familyId}`).subscribe(r=>this.family=r); this.api.get<any[]>(`/api/v1/families/${this.familyId}/conversations`).subscribe(r=>this.conversations=r as any[]);} 
-  open(id:string){ this.selectedId=id; this.refreshMessages(); }
-  refreshMessages(){ if(!this.selectedId) return; this.api.get<any[]>(`/api/v1/conversations/${this.selectedId}/messages`).subscribe(r=>this.messages=r as any[]); }
-  send(){ if(!this.draft.trim()||!this.selectedId||this.sending) return; this.sending=true; const body=this.draft; this.api.post(`/api/v1/conversations/${this.selectedId}/messages`,{body}).subscribe({next:()=>{ this.draft=''; this.sending=false; this.refreshMessages(); this.load(); }, error:(e:any)=>{ this.sending=false; this.ui.error('Message failed', e?.error?.message||'Could not send.'); }}); }
+  familyId = '';
+  family: any;
+  me: any;
+  members: any[] = [];
+  conversations: any[] = [];
+  messages: any[] = [];
+  selectedId = '';
+  draft = '';
+  sending = false;
+  loadingMessages = false;
+  poll: any;
+
+  showNew = false;
+  mode: 'direct' | 'group' = 'direct';
+  groupTitle = '';
+  picked = new Set<string>();
+  creating = false;
+
+  constructor(private route: ActivatedRoute, private api: ApiService, private ui: UiService) {}
+
+  ngOnInit() {
+    this.familyId = this.route.snapshot.paramMap.get('familyId') || '';
+    this.api.get<any>('/api/v1/users/me').subscribe({ next: r => { this.me = r; this.loadMembers(); }, error: () => this.loadMembers() });
+    this.load();
+    this.poll = setInterval(() => { if (this.selectedId) this.refreshMessages(true); this.refreshConversations(); }, 5000);
+  }
+  ngOnDestroy() { if (this.poll) clearInterval(this.poll); }
+
+  get selectedConversation() { return this.conversations.find(c => c.id === this.selectedId) || null; }
+
+  load() {
+    this.api.get(`/api/v1/families/${this.familyId}`).subscribe({ next: r => this.family = r, error: () => {} });
+    this.refreshConversations();
+  }
+  refreshConversations() {
+    this.api.get<any[]>(`/api/v1/families/${this.familyId}/conversations`).subscribe({ next: r => this.conversations = r || [], error: () => {} });
+  }
+  loadMembers() {
+    this.api.get<any[]>(`/api/v1/families/${this.familyId}/members`).subscribe({ next: (r: any[]) => {
+      const meId = this.me?.id;
+      this.members = (r || []).filter(m => m.status === 'active' && m.userId !== meId);
+    }, error: () => this.members = [] });
+  }
+
+  open(id: string) { this.selectedId = id; this.refreshMessages(); }
+  refreshMessages(silent = false) {
+    if (!this.selectedId) return;
+    if (!silent) this.loadingMessages = true;
+    this.api.get<any[]>(`/api/v1/conversations/${this.selectedId}/messages`).subscribe({
+      next: r => { this.messages = r || []; this.loadingMessages = false; },
+      error: () => { this.loadingMessages = false; }
+    });
+  }
+
+  send() {
+    const body = (this.draft || '').trim();
+    if (!body || !this.selectedId || this.sending) return;
+    this.sending = true;
+    this.api.post(`/api/v1/conversations/${this.selectedId}/messages`, { body }).subscribe({
+      next: () => { this.draft = ''; this.sending = false; this.refreshMessages(true); this.refreshConversations(); },
+      error: (e: any) => { this.sending = false; this.ui.error('Message failed', e?.error?.message || 'Could not send message.'); }
+    });
+  }
+
+  nameOf(m: any) { return m?.user?.profile?.displayName || m?.user?.email || 'Member'; }
+  initials(m: any) { const n = this.nameOf(m).trim(); return n.split(/\s+/).slice(0,2).map((p:string)=>p[0]).join('').toUpperCase() || 'M'; }
+  isPicked(id: string) { return this.picked.has(id); }
+  togglePick(id: string) {
+    if (this.mode === 'direct') { this.picked.clear(); this.picked.add(id); return; }
+    if (this.picked.has(id)) this.picked.delete(id); else this.picked.add(id);
+  }
+  cancelNew() { this.showNew = false; this.mode = 'direct'; this.groupTitle = ''; this.picked.clear(); }
+
+  createChat() {
+    const ids = Array.from(this.picked);
+    if (!ids.length) { this.ui.warn('Select a member', this.mode === 'direct' ? 'Choose someone to start a private chat.' : 'Choose at least one member for the group.'); return; }
+    if (this.mode === 'direct' && ids.length !== 1) { this.ui.warn('Select one member', 'Private chat is between you and one member.'); return; }
+    if (this.mode === 'group' && !this.groupTitle.trim()) { this.ui.warn('Group name required', 'Please enter a group name.'); return; }
+
+    if (this.mode === 'direct') {
+      const existing = this.conversations.find(c => c.type !== 'family_group' && (c.members || []).length === 2 && (c.members || []).some((x: any) => x.membershipId === ids[0]));
+      if (existing) { this.open(existing.id); this.cancelNew(); return; }
+    }
+
+    this.creating = true;
+    const payload: any = { memberIds: ids, type: this.mode === 'group' ? 'family_group' : 'direct', title: this.mode === 'group' ? this.groupTitle.trim() : undefined };
+    this.api.post<any>(`/api/v1/families/${this.familyId}/conversations`, payload).subscribe({
+      next: (c: any) => {
+        this.creating = false;
+        this.cancelNew();
+        this.refreshConversations();
+        setTimeout(() => { if (c?.id) this.open(c.id); this.refreshConversations(); }, 300);
+        this.ui.success(this.mode === 'group' ? 'Group chat created' : 'Private chat ready');
+      },
+      error: (e: any) => { this.creating = false; this.ui.error('Could not create chat', e?.error?.message || 'Please try again.'); }
+    });
+  }
+
+  chatTitle(c: any) {
+    if (c?.title) return c.title;
+    const others = (c?.members || []).filter((m: any) => m?.member?.userId !== this.me?.id);
+    if (c?.type === 'family_group') return 'Family group';
+    if (others.length === 1) return others[0]?.member?.user?.profile?.displayName || 'Private chat';
+    if (others.length > 1) return others.map((m: any) => m?.member?.user?.profile?.displayName || 'Member').slice(0, 2).join(', ');
+    return c?.type === 'family_group' ? 'Group chat' : 'Private chat';
+  }
+  chatIcon(c: any) {
+    if (c?.type === 'family_group') return '👥';
+    const t = this.chatTitle(c); return (t || 'P').split(/\s+/).slice(0,2).map((p:string)=>p[0]).join('').toUpperCase();
+  }
+  memberCount(c: any) { return (c?.members || []).length || 0; }
+  isMine(m: any) { const senderUserId = m?.sender?.userId || m?.sender?.user?.id; return !!this.me?.id && senderUserId === this.me.id; }
 }
