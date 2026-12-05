@@ -80,7 +80,7 @@ import { UiService } from '../../core/ui.service';
       </div>
       <div class="card" style="margin:0"><div class="panel-head"><div><h3 style="margin:0 0 4px">Supported providers (pending integration)</h3><div class="meta">Ethiopia-ready provider codes.</div></div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <span class="pill" *ngFor="let p of (overview?.supportedProviders || ['telebirr','bank_transfer','mpesa','dashen_super_app','manual'])">{{p}}</span>
+          <span class="pill" *ngFor="let p of (overview?.supportedProviders || ['telebirr','bank_transfer','mpesa','dashen_super_app','manual'])">{{cap(p)}}</span>
         </div>
       </div>
     </div>
