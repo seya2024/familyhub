@@ -98,6 +98,7 @@ import { AuthService } from '../../core/auth.service';
               <span style="color:var(--primary);font-weight:700">Go space</span>
             </div>
           </div>
+          </div>
         </a>
       </div>
     </div>
