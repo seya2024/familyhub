@@ -39,7 +39,7 @@ declare const google: any;
         <p class="sub" style="margin-bottom:24px;color:#6B7280">Sign in to continue to your family space.</p>
 
         <form (ngSubmit)="submit()" class="stack">
-          <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" placeholder="you@example.com" required></div>
+          <div class="field"><label class="label">Email or phone number</label><input class="input" [(ngModel)]="email" name="email" type="text" placeholder="you@example.com or +251..." required></div>
           <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" type="password" placeholder="Enter your password" required></div>
           <button class="btn btn-primary" type="submit" [disabled]="loading" style="width:100%;padding:14px 16px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;box-shadow:0 10px 24px rgba(31,111,235,.22);font-weight:700"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Signing in...' : 'Sign in'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
@@ -48,7 +48,12 @@ declare const google: any;
         <div style="display:flex;align-items:center;gap:12px;margin:14px 0"><div style="flex:1;height:1px;background:var(--border)"></div><div class="meta">or</div><div style="flex:1;height:1px;background:var(--border)"></div></div>
 
         <button type="button" class="btn btn-secondary" style="width:100%;padding:13px 16px;justify-content:center;gap:10px;margin-bottom:10px;border-radius:12px;background:#fff;border:1px solid #D7DFEA;box-shadow:0 2px 8px rgba(15,23,42,.04)" (click)="googleSignIn()">
-          <span style="width:18px;height:18px;display:inline-grid;place-items:center;font-weight:800;color:#4285F4">G</span>
+          <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true" style="display:block;flex:0 0 22px">
+            <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+            <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+            <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+            <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+          </svg>
           <span>{{googleEnabled ? 'Continue with Google' : 'Continue with Google (setup required)'}}</span>
         </button>
         <div id="googleBtnHost" style="display:flex;justify-content:center;margin-bottom:10px"></div>
@@ -67,7 +72,7 @@ export class LoginPage implements OnInit {
 
   submit() {
     this.error = ''; this.loading = true;
-    this.auth.login({ email: this.email, password: this.password }).subscribe({
+    this.auth.login({ email: this.email.trim(), password: this.password }).subscribe({
       next: () => { this.loading = false; this.ui.success('Welcome back', 'Signed in successfully.'); this.router.navigateByUrl('/welcome'); },
       error: (e) => { this.loading = false; this.error = e?.error?.message || e?.error?.error?.message || 'Login failed. Please check your credentials.'; this.ui.error('Sign in failed', this.error); }
     });
