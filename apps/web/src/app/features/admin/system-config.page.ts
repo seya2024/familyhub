@@ -13,43 +13,51 @@ import { UiService } from '../../core/ui.service';
     <div class="panel-head">
       <div>
         <h2 style="margin:0 0 6px">System Configuration</h2>
-        <div class="meta">Centralized platform settings (standalone module). Values are stored in DB and editable by admins.</div>
+        <div class="meta">Manage platform settings by category. Changes are saved per tab.</div>
       </div>
-      <div class="row" style="gap:8px">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
         <button class="btn btn-secondary" (click)="load()">Refresh</button>
-        <button class="btn btn-primary" (click)="saveCategory()" [disabled]="saving">{{saving ? 'Saving...' : 'Save tab changes'}}</button>
+        <button class="btn btn-primary" (click)="saveCategory()" [disabled]="saving">{{saving ? 'Saving...' : 'Save changes'}}</button>
       </div>
     </div>
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      <button class="btn" *ngFor="let c of categories" [class.btn-primary]="tab===c" [class.btn-secondary]="tab!==c" (click)="tab=c">{{label(c)}}</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px">
+      <button *ngFor="let c of categories" (click)="tab=c"
+        class="btn" [class.btn-primary]="tab===c" [class.btn-secondary]="tab!==c"
+        style="border-radius:999px;padding:8px 14px">{{label(c)}}</button>
     </div>
   </div>
 
   <div class="card" style="margin:0">
-    <div class="panel-head">
+    <div class="panel-head" style="margin-bottom:14px">
       <div>
         <h3 style="margin:0 0 4px">{{label(tab)}}</h3>
-        <div class="meta">Configure {{label(tab).toLowerCase()}} settings.</div>
+        <div class="meta">Configure {{label(tab).toLowerCase()}} settings for FamilyHub.</div>
       </div>
       <span class="pill">{{itemsFor(tab).length}} settings</span>
     </div>
 
-    <div class="stack">
-      <div *ngFor="let cfg of itemsFor(tab)" class="list-item" style="align-items:flex-start;gap:12px">
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:700">{{cfg.key}}</div>
-          <div class="meta" style="margin-top:4px">{{cfg.description || 'No description'}} <span *ngIf="cfg.requiresRestart">· Restart required</span> <span *ngIf="cfg.isPublic">· Public</span></div>
+    <div class="stack" style="gap:12px">
+      <div *ngFor="let cfg of itemsFor(tab)" style="display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(260px,1fr);gap:14px;align-items:start;padding:14px;border:1px solid #e5e7eb;border-radius:14px;background:#fcfdff">
+        <div>
+          <div style="font-weight:700;color:#0f172a">{{prettyKey(cfg.key)}}</div>
+          <div class="meta" style="margin-top:4px">{{cfg.description || 'No description provided.'}}</div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
+            <span class="pill" style="font-size:11px">{{cfg.dataType}}</span>
+            <span class="pill" style="font-size:11px" *ngIf="cfg.isPublic">Public</span>
+            <span class="pill" style="font-size:11px;background:#fff7ed;color:#9a3412" *ngIf="cfg.requiresRestart">Restart required</span>
+          </div>
         </div>
-        <div style="width:min(420px,100%)">
+        <div>
           <ng-container [ngSwitch]="cfg.dataType">
             <select *ngSwitchCase="'boolean'" class="input" [(ngModel)]="cfg.valueJson">
-              <option [ngValue]="true">Enabled / True</option>
-              <option [ngValue]="false">Disabled / False</option>
+              <option [ngValue]="true">Enabled</option>
+              <option [ngValue]="false">Disabled</option>
             </select>
             <input *ngSwitchCase="'number'" class="input" type="number" [(ngModel)]="cfg.valueJson">
-            <textarea *ngSwitchCase="'json'" class="input" rows="3" [ngModel]="jsonText(cfg)" (ngModelChange)="setJson(cfg,$event)"></textarea>
-            <input *ngSwitchDefault class="input" [(ngModel)]="cfg.valueJson">
+            <textarea *ngSwitchCase="'json'" class="input" rows="4" [ngModel]="jsonText(cfg)" (ngModelChange)="setJson(cfg,$event)"></textarea>
+            <input *ngSwitchDefault class="input" [(ngModel)]="cfg.valueJson" [placeholder]="cfg.key">
           </ng-container>
+          <div class="meta" style="margin-top:6px">Key: {{cfg.key}}</div>
         </div>
       </div>
       <div *ngIf="!itemsFor(tab).length" class="empty">No settings in this category.</div>
@@ -72,6 +80,8 @@ export class SystemConfigPage implements OnInit {
       next: (r) => {
         this.configs = (r || []).map((c:any) => ({ ...c, valueJson: c.valueJson }));
         this.categories = Array.from(new Set(this.configs.map((c:any) => c.category)));
+        const preferred = ['general','registration','auth','family','subscription','content','storage','notifications','privacy','security','child_protection','localization'];
+        this.categories.sort((a,b)=>{ const ia=preferred.indexOf(a); const ib=preferred.indexOf(b); return (ia===-1?999:ia)-(ib===-1?999:ib) || a.localeCompare(b); });
         if (!this.categories.includes(this.tab) && this.categories.length) this.tab = this.categories[0];
       },
       error: (e:any) => this.ui.error('Could not load system config', e?.error?.message || 'Try again.')
@@ -80,6 +90,7 @@ export class SystemConfigPage implements OnInit {
 
   itemsFor(cat: string) { return this.configs.filter(c => c.category === cat); }
   label(cat: string) { return (cat || '').replace(/_/g,' ').replace(/w/g, m => m.toUpperCase()); }
+  prettyKey(key: string) { const p = String(key||'').split('.').slice(1).join(' ') || key; return this.label(p.replace(/_/g,' ')); }
   jsonText(cfg:any){ try { return JSON.stringify(cfg.valueJson ?? null, null, 2); } catch { return String(cfg.valueJson ?? ''); } }
   setJson(cfg:any, text:string){ try { cfg.valueJson = JSON.parse(text); } catch { cfg.valueJson = text; } }
 
