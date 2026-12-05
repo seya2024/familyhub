@@ -48,15 +48,23 @@ import { UiService } from '../../core/ui.service';
           </div>
         </div>
         <div>
-          <ng-container [ngSwitch]="cfg.dataType">
-            <select *ngSwitchCase="'boolean'" class="input" [(ngModel)]="cfg.valueJson">
-              <option [ngValue]="true">Enabled</option>
-              <option [ngValue]="false">Disabled</option>
-            </select>
-            <input *ngSwitchCase="'number'" class="input" type="number" [(ngModel)]="cfg.valueJson">
-            <textarea *ngSwitchCase="'json'" class="input" rows="4" [ngModel]="jsonText(cfg)" (ngModelChange)="setJson(cfg,$event)"></textarea>
-            <input *ngSwitchDefault class="input" [(ngModel)]="cfg.valueJson" [placeholder]="cfg.key">
-          </ng-container>
+          <ng-container *ngIf="cfg.key==='localization.calendar_system' || cfg.key==='localization.secondary_calendar_system'; else normalField">
+              <div class="row" style="gap:12px;flex-wrap:wrap">
+                <label class="row" style="gap:6px;font-size:12px"><input type="radio" [name]="cfg.key" value="ethiopian" [(ngModel)]="cfg._draft"> EC (Ethiopian)</label>
+                <label class="row" style="gap:6px;font-size:12px"><input type="radio" [name]="cfg.key" value="gregorian" [(ngModel)]="cfg._draft"> GC (Gregorian)</label>
+              </div>
+            </ng-container>
+            <ng-template #normalField>
+            <ng-container [ngSwitch]="cfg.dataType">
+              <select *ngSwitchCase="'boolean'" class="input" [(ngModel)]="cfg._draft" style="padding:8px 10px;font-size:12px">
+                <option [ngValue]="true">True</option>
+                <option [ngValue]="false">False</option>
+              </select>
+              <input *ngSwitchCase="'number'" class="input" type="number" [(ngModel)]="cfg._draft" style="padding:8px 10px;font-size:12px">
+              <textarea *ngSwitchCase="'json'" class="input" rows="2" style="padding:8px 10px;font-size:12px" [ngModel]="jsonText(cfg)" (ngModelChange)="setJson(cfg,$event)"></textarea>
+              <input *ngSwitchDefault class="input" [(ngModel)]="cfg._draft" style="padding:8px 10px;font-size:12px">
+            </ng-container>
+            </ng-template>
           <div class="meta" style="margin-top:6px">Key: {{cfg.key}}</div>
         </div>
       </div>
