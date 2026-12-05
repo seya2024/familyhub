@@ -25,7 +25,7 @@ import { AuthService } from '../../core/auth.service';
   </div>
 
   <div class="grid" style="grid-template-columns:1fr;gap:20px;align-items:start">
-    <div class="card" *ngIf="showCreate" style="max-width:760px">
+    <div class="card" *ngIf="showCreate">
       <h3 class="card-title">Create a family space</h3>
       <p class="card-sub" style="margin-bottom:18px">A family space is a private home for members, posts, memories, and events.</p>
       <div class="stack">
