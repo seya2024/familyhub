@@ -76,10 +76,14 @@ import { LanguageService } from './core/language.service';
                   <div class="meta" style="font-size:10px">{{user?.isPlatformAdmin ? 'Platform admin' : 'Member'}}</div>
                 </div>
               </button>
-              <div *ngIf="profileOpen" class="profile-menu card" style="position:absolute;right:0;top:48px;z-index:50;padding:10px">
-                <div style="padding:8px 8px 10px;border-bottom:1px solid var(--border);margin-bottom:8px">
-                  <div style="font-weight:700;font-size:13px">{{user?.displayName || 'Admin'}}</div>
-                  <div class="meta" style="font-size:11px">{{user?.email}}</div>
+              <div *ngIf="profileOpen" class="profile-menu card" style="position:absolute;right:0;top:48px;z-index:50;padding:12px;min-width:240px">
+                <div style="padding:6px 6px 10px;border-bottom:1px solid var(--border);margin-bottom:8px;display:flex;align-items:center;gap:10px">
+                  <div class="avatar" style="width:38px;height:38px;overflow:hidden;flex:0 0 38px"><img *ngIf="user?.avatarUrl || user?.profile?.avatarUrl" [src]="user?.avatarUrl || user?.profile?.avatarUrl" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><span *ngIf="!(user?.avatarUrl || user?.profile?.avatarUrl)">{{(user?.displayName||user?.profile?.displayName||user?.email||'A').slice(0,1)}}</span></div>
+                  <div style="min-width:0">
+                    <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{user?.displayName || user?.profile?.displayName || 'User'}}</div>
+                    <div class="meta" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{user?.email}}</div>
+                    <div style="font-size:10px;color:#1F6FEB;font-weight:600;margin-top:2px">{{user?.isPlatformAdmin ? 'Platform admin' : 'Member'}}</div>
+                  </div>
                 </div>
                 <a routerLink="/profile" class="nav-link" (click)="profileOpen=false" style="padding:8px 10px">👤 {{lang.t('myProfile')}}</a>
                 <button class="nav-link" (click)="logout()" style="width:100%;background:none;border:none;cursor:pointer;text-align:left;padding:8px 10px">↪ {{lang.t('signOut')}}</button>
