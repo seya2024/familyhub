@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { createHash, randomBytes, randomUUID } from 'crypto';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { assertHumanDob, normalizeEmail, normalizeEthiopianPhone, phoneLookupCandidates } from './utils/auth.validators';
 
 type SessionMeta = { ip?: string; userAgent?: string; deviceName?: string };
 
@@ -46,9 +47,7 @@ export class AuthService {
     if (existing) throw new BadRequestException('Email already in use');
     const passwordHash = await argon2.hash(dto.password);
     const phone = this.normalizePhone(dto.phone);
-    const dob = new Date(dto.dateOfBirth);
-    if (!dto.dateOfBirth || Number.isNaN(dob.getTime())) throw new BadRequestException('Please enter a valid date of birth');
-    if (dob > new Date()) throw new BadRequestException('Date of birth cannot be in the future');
+    const dob = assertHumanDob(dto.dateOfBirth, 1, 100);
     if (phone) {
       const existingPhone = await this.prisma.user.findFirst({ where: { phone: { in: this.phoneLookupCandidates(phone) } } });
       if (existingPhone) throw new BadRequestException('Phone number already in use');
