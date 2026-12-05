@@ -42,8 +42,11 @@ export class AuthService {
 
   /** Handles this operation. */
   async login(dto: { email: string; password: string }, meta: SessionMeta) {
-    const email = dto.email.toLowerCase().trim();
-    const user = await this.prisma.user.findUnique({ where: { email }, include: { profile: true } });
+    const identifier = (dto.email || '').trim();
+    const isEmail = identifier.includes('@');
+    const user = isEmail
+      ? await this.prisma.user.findUnique({ where: { email: identifier.toLowerCase() }, include: { profile: true } })
+      : await this.prisma.user.findUnique({ where: { phone: identifier }, include: { profile: true } });
     if (!user || user.deletedAt || user.status !== 'active') throw new UnauthorizedException('Invalid credentials');
     const ok = await argon2.verify(user.passwordHash, dto.password).catch(() => false);
     if (!ok) throw new UnauthorizedException('Invalid credentials');
