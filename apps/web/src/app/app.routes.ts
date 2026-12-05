@@ -36,5 +36,6 @@ export const routes: Routes = [
   { path: 'notifications', component: NotificationsPage, canActivate: [authGuard] },
   { path: 'profile', component: ProfilePage, canActivate: [authGuard] },
   { path: 'admin', component: AdminPage, canActivate: [authGuard] },
+  { path: 'admin/users', loadComponent: () => import('./features/admin/user-accounts.page').then(m => m.UserAccountsPage), canActivate: [authGuard] },
   { path: '**', redirectTo: 'families' },
 ];

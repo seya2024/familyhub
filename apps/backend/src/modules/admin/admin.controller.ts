@@ -14,4 +14,5 @@ export class AdminController {
   @Get('users') users(@CurrentUser() user: AuthUser) { return this.admin.users(user); }
   @Get('families') families(@CurrentUser() user: AuthUser) { return this.admin.families(user); }
   @Get('audit-logs') audit(@CurrentUser() user: AuthUser) { return this.admin.audit(user); }
+  @Get('user-accounts') userAccounts(@CurrentUser() user: AuthUser) { return this.admin.userAccounts(user); }
 }

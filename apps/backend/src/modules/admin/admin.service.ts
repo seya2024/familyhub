@@ -18,4 +18,35 @@ export class AdminService {
   async families(user: { isPlatformAdmin?: boolean }) { this.assertAdmin(user); return this.prisma.family.findMany({ orderBy: { createdAt: 'desc' }, take: 100 }); }
   /** Handles this operation. */
   async audit(user: { isPlatformAdmin?: boolean }) { this.assertAdmin(user); return this.prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 200 }); }
+
+  /** Returns users grouped by family space for platform admin. */
+  async userAccounts(user: { isPlatformAdmin?: boolean }) {
+    this.assertAdmin(user);
+    const families = await this.prisma.family.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      include: {
+        memberships: {
+          include: { user: { include: { profile: true } } },
+          orderBy: [{ role: 'asc' }, { joinedAt: 'asc' }],
+        },
+      },
+    });
+    return families.map((f: any) => ({
+      id: f.id,
+      name: f.name,
+      description: f.description,
+      status: f.status,
+      createdAt: f.createdAt,
+      admins: f.memberships.filter((m: any) => m.role === 'owner' || m.role === 'admin').map((m: any) => m.user?.profile?.displayName || m.user?.email),
+      members: f.memberships.map((m: any) => ({
+        id: m.id,
+        role: m.role,
+        status: m.status,
+        joinedAt: m.joinedAt,
+        name: m.user?.profile?.displayName || 'Unnamed user',
+        email: m.user?.email,
+      })),
+    }));
+  }
 }
