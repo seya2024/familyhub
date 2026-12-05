@@ -2,55 +2,115 @@
 
 FamilyHub is a private, invitation-only digital family community platform.
 
-**Scope (current build):** NestJS backend API + Angular web frontend. **Mobile app is deferred** (not built).
+**Current scope:** NestJS backend API + Angular web admin console. **Mobile app is intentionally deferred** (families will use mobile later; this repo currently ships backend + web).
 
-## What's included
-- Phase 1 architecture/docs in `docs/`
-- Backend API (`apps/backend`, NestJS + Prisma + PostgreSQL + Redis)
-- Web app (`apps/web`, Angular standalone)
-- Docker dev infra (`infrastructure/docker/docker-compose.yml`)
+## Highlights
 
-## Implemented backend modules (v1 foundation)
-- Auth: register/login/refresh/logout/me (JWT access + rotating refresh cookie/session)
-- Users: profile get/update
-- Families: create/list/get/update/archive (owner/admin protected)
-- Memberships: list members, my families, change role, remove member
-- Invitations: create/list/accept/approve/reject (hashed token, expiry)
-- Feed: family feed, create/get/delete post, comments, reactions
-- Media: upload-url/complete/get/list (dev signed URL flow)
-- Albums: list/create/get/add media
-- Memories: list/create/get
-- Events: list/create/get/RSVP
-- Messaging: create/list conversations, list/send messages
-- Notifications: list/unread/read/read-all
-- Admin: dashboard/users/families/audit (platform admin only)
-- Audit service (foundation)
+- **Private family spaces** (no public discovery) with roles/memberships and invitations
+- **Auth:** email/password + JWT access token, rotating refresh session cookie, Google sign-in/sign-up (Google ID token)
+- **Gmail-style sign-in loading:** button spinner → clean `/welcome` loading screen (real session/workspace initialization) → dashboard
+- **Family features:** feed/posts, comments/replies/likes, reactions, media uploads, albums, memories, events/RSVP, messaging, notifications
+- **Admin console (web):** dashboard, families, members, profile, notifications, chat
+- **UX:** EN / Oromo / Amharic language selector (default: English), responsive layout, profile avatars, online/offline presence indicator
+- **API docs:** Swagger at `/api/docs`
 
-## Quick start (local)
+## Tech Stack
+
+- **Backend:** NestJS (TypeScript), Prisma, PostgreSQL
+- **Web:** Angular (standalone), TypeScript
+- **Realtime:** Socket.IO gateway (authenticated chat/presence foundation)
+- **Infra (dev):** Docker Compose (Postgres/Redis/MinIO)
+
+## Project Structure
+
+```text
+apps/
+  backend/   # NestJS API (/api/v1)
+  web/       # Angular web admin console
+docs/        # architecture/security/ops docs
+infrastructure/docker/  # local dev compose
+```
+
+## Quick Start (Local)
+
+### Prerequisites
+- Node.js 20+ (Node 24 used in development)
+- Docker Desktop (for Postgres/Redis/MinIO)
+
 ### 1) Start infrastructure
 ```bash
-docker compose -f infrastructure/docker/docker-compose.yml up -d
+docker compose -f infrastructure/docker/docker-compose.yml up -d postgres redis minio
 ```
 
-### 2) Backend
+### 2) Configure backend env
+Create `apps/backend/.env` (or copy from `.env.example`) and set at least:
+
+```env
+DATABASE_URL="postgresql://familyhub:familyhub@localhost:5432/familyhub?schema=public"
+JWT_ACCESS_SECRET="change-me"
+JWT_REFRESH_SECRET="change-me"
+WEB_ORIGIN="http://localhost:4200"
+
+# Optional: enables Google sign-in/sign-up
+GOOGLE_CLIENT_ID="your-google-web-client-id.apps.googleusercontent.com"
+```
+
+> `GOOGLE_CLIENT_ID` is a public OAuth client ID (not a secret). If it is not set, the app still works with email/password and shows a “not configured” message for Google.
+
+### 3) Run backend
 ```bash
 cd apps/backend
-cp ../../.env.example .env   # or create apps/backend/.env
 npm install
 npx prisma generate
-npx prisma migrate dev --name init
-npm run start:dev
+npx prisma migrate dev
+npm run build
+node dist/main.js
 ```
-API: `http://localhost:3000/api/v1` (Swagger: `http://localhost:3000/api/docs`)
 
-### 3) Web
+API: `http://localhost:3000/api/v1`  
+Swagger: `http://localhost:3000/api/docs`
+
+### 4) Run web
 ```bash
 cd apps/web
 npm install
 npm start
 ```
-Web: `http://localhost:4200` (proxy `/api` -> `http://localhost:3000`)
 
-## Notes
-- This is a real foundation, not a mockup, but some Phase 6-10 production hardening items remain (S3 presigner/worker processing, full email/SMS delivery, full RLS policies, full E2E/security/load test suites, CI workflows, production deployment manifests).
-- Mobile app is intentionally skipped per request.
+Web: `http://localhost:4200`
+
+## Google Sign-In Setup (Optional)
+
+1. Create a Google OAuth **Web application** client in Google Cloud Console.
+2. Add authorized JavaScript origin: `http://localhost:4200`
+3. Set `GOOGLE_CLIENT_ID` in `apps/backend/.env`
+4. Restart backend
+
+## Main API Areas
+
+- `/api/v1/auth` - register, login, refresh, logout, me, Google auth
+- `/api/v1/users` - profile, heartbeat, avatar
+- `/api/v1/families` - family spaces, members, invitations, feed/content
+- `/api/v1/media` - media upload/list
+- `/api/v1/albums`, `/memories`, `/events`, `/messaging`, `/notifications`
+- `/api/v1/admin` - platform admin endpoints
+
+## Notes / Roadmap
+
+This repository contains a working foundation and active feature development. Production hardening still in progress includes:
+
+- S3/MinIO presigned binary upload flow + media processing worker
+- Redis/BullMQ background jobs and real email/SMS/push delivery
+- Full realtime messaging UX (Socket.IO client) and presence hardening
+- Auth/security hardening (password reset, email verification, ownership transfer, audit/RLS hardening)
+- Full test suite, CI/CD, observability, and production deployment manifests
+
+## Security
+
+- Never commit secrets (`.env` is ignored)
+- Do not trust frontend authorization; backend enforces auth/role/membership checks
+- Report vulnerabilities privately to the maintainers
+
+## License
+
+Proprietary / internal (update this section if you plan to open-source).
