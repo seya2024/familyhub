@@ -89,8 +89,8 @@ export class SystemConfigPage implements OnInit {
   }
 
   itemsFor(cat: string) { return this.configs.filter(c => c.category === cat); }
-  label(cat: string) { return (cat || '').replace(/_/g,' ').replace(/w/g, m => m.toUpperCase()); }
-  prettyKey(key: string) { const p = String(key||'').split('.').slice(1).join(' ') || key; return this.label(p.replace(/_/g,' ')); }
+  label(cat: string) { return String(cat || '').replace(/[_-]/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()).trim(); }
+  prettyKey(key: string) { const p = String(key || '').split('.').slice(1).join(' ') || String(key || ''); return this.label(p); }
   jsonText(cfg:any){ try { return JSON.stringify(cfg.valueJson ?? null, null, 2); } catch { return String(cfg.valueJson ?? ''); } }
   setJson(cfg:any, text:string){ try { cfg.valueJson = JSON.parse(text); } catch { cfg.valueJson = text; } }
 
