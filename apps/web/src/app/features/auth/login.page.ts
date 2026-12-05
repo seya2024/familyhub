@@ -54,7 +54,7 @@ declare const google: any;
         <div id="googleBtnHost" style="display:flex;justify-content:center;margin-bottom:10px"></div>
         <div class="meta" *ngIf="googleChecked && !googleEnabled" style="margin:-4px 0 12px 0;text-align:center">Google sign-in is not configured. Set <code>GOOGLE_CLIENT_ID</code> in backend env.</div>
 
-        <div class="auth-footer" style="margin-top:20px;padding-top:16px;border-top:1px solid #EDF1F6;color:#6B7280">Need an account? <a routerLink="/register" style="font-weight:700">Create one</a></div>
+        <div class="auth-footer" style="margin-top:20px;padding-top:16px;border-top:1px solid #EDF1F6;color:#6B7280">Need an account? <a routerLink="/register" style="font-weight:700">Sign Up</a></div>
       </div>
     </div>
   </div>`
