@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ApiService } from '../../core/api.service';
 import { DateInputComponent } from '../../shared/calendar/date-input.component';
@@ -73,7 +73,8 @@ export class RegisterPage implements OnInit {
   maxDob = this.dobLimits.maxDob;
   minDob = this.dobLimits.minDob;
   googleEnabled=false; googleChecked=false; googleClientId='';
-  constructor(private auth: AuthService, private router: Router, private ui: UiService, public lang: LanguageService, private api: ApiService) {}
+  returnUrl='/welcome';
+  constructor(private auth: AuthService, private router: Router, private ui: UiService, public lang: LanguageService, private api: ApiService, private route: ActivatedRoute) { this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/welcome';}
   ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
   submit() {
     this.error = '';
@@ -102,7 +103,7 @@ export class RegisterPage implements OnInit {
     if (!this.acceptedTerms) { this.error = 'You must accept the Terms of Service and applicable policies to create an account.'; this.ui.warn('Terms required', this.error); return; }
     this.loading = true;
     this.auth.register({ email, password: this.password, displayName: name, phone, dateOfBirth: this.dateOfBirth }).subscribe({
-      next: () => { this.loading = false; this.ui.success('Account created', 'Welcome to FamilyHub.'); this.router.navigateByUrl('/welcome'); },
+      next: () => { this.loading = false; this.ui.success('Account created', 'Welcome to FamilyHub.'); this.router.navigateByUrl(this.returnUrl); },
       error: (e) => { this.loading = false; this.error = e?.error?.message || e?.error?.error?.message || 'Registration failed. Please try again.'; this.ui.error('Could not create account', this.error); }
     });
   }
@@ -114,7 +115,7 @@ export class RegisterPage implements OnInit {
     const cred = resp?.credential; if (!cred) { this.ui.error('Google sign-up failed', 'No credential returned.'); return; }
     this.loading = true;
     this.auth.google(cred).subscribe({
-      next: () => { this.loading = false; this.ui.success('Welcome', 'Signed in with Google.'); this.router.navigateByUrl('/welcome'); },
+      next: () => { this.loading = false; this.ui.success('Welcome', 'Signed in with Google.'); this.router.navigateByUrl(this.returnUrl); },
       error: (e: any) => { this.loading = false; this.ui.error('Google sign-up failed', e?.error?.message || e?.error?.error?.message || 'Could not sign in with Google.'); }
     });
   }

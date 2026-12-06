@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { UiService } from '../../core/ui.service';
 import { LanguageService } from '../../core/language.service';
@@ -68,7 +68,7 @@ declare const google: any;
         <div id="googleBtnHost" style="display:flex;justify-content:center;margin-bottom:10px"></div>
         <div class="meta" *ngIf="googleChecked && !googleEnabled" style="margin:-4px 0 12px 0;text-align:center">Google sign-in is not configured. Set <code>GOOGLE_CLIENT_ID</code> in backend env.</div>
 
-        <div class="auth-footer" style="margin-top:20px;padding-top:16px;border-top:1px solid #EDF1F6;color:#6B7280">Need an account? <a routerLink="/register" style="font-weight:700">Sign Up</a></div>
+        <div class="auth-footer" style="margin-top:20px;padding-top:16px;border-top:1px solid #EDF1F6;color:#6B7280">Need an account? <a [routerLink]="['/register']" [queryParams]="returnUrl !== '/welcome' ? {returnUrl:returnUrl} : null" style="font-weight:700">Sign Up</a></div>
       </div>
     </div>
   </div>`
@@ -76,7 +76,8 @@ declare const google: any;
 export class LoginPage implements OnInit {
   email = ''; password = ''; loading = false; error = ''; showPassword = false;
   googleEnabled = false; googleChecked = false; googleClientId = '';
-  constructor(private auth: AuthService, private router: Router, private ui: UiService, public lang: LanguageService) {}
+  returnUrl = '/welcome';
+  constructor(private auth: AuthService, private router: Router, private route: ActivatedRoute, private ui: UiService, public lang: LanguageService) { this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/welcome'; }
   ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
 
   submit() {
@@ -89,7 +90,7 @@ export class LoginPage implements OnInit {
     if (!emailOk && !phoneOk) { this.error = 'Enter a valid email address or phone number (09..., 07..., or +251...).'; this.ui.warn('Check your details', this.error); return; }
     this.loading = true;
     this.auth.login({ email: id, password: this.password }).subscribe({
-      next: () => { this.loading = false; this.ui.success('Welcome back', 'Signed in successfully.'); this.router.navigateByUrl('/welcome'); },
+      next: () => { this.loading = false; this.ui.success('Welcome back', 'Signed in successfully.'); this.router.navigateByUrl(this.returnUrl); },
       error: (e) => { this.loading = false; this.error = e?.error?.message || e?.error?.error?.message || 'Login failed. Please check your credentials.'; this.ui.error('Sign in failed', this.error); }
     });
   }
