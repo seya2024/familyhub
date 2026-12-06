@@ -53,6 +53,7 @@ import { DateInputComponent } from '../../shared/calendar/date-input.component';
         <button class="btn" [class.btn-primary]="tab==='account'" [class.btn-secondary]="tab!=='account'" (click)="tab='account'" style="border-radius:10px;padding:8px 14px;font-size:13px">👤 Account Information</button>
         <button class="btn" [class.btn-primary]="tab==='password'" [class.btn-secondary]="tab!=='password'" (click)="tab='password'" style="border-radius:10px;padding:8px 14px;font-size:13px">🔒 Change Password</button>
         <button class="btn" [class.btn-primary]="tab==='security'" [class.btn-secondary]="tab!=='security'" (click)="tab='security'" style="border-radius:10px;padding:8px 14px;font-size:13px">🛡️ Session & Security</button>
+        <button class="btn" [class.btn-primary]="tab==='family'" [class.btn-secondary]="tab!=='family'" (click)="tab='family'; loadFamilies()" style="border-radius:10px;padding:8px 14px;font-size:13px">👨‍👩‍👧 Family</button>
       </div>
 
       <div *ngIf="tab==='account'">
@@ -101,9 +102,13 @@ export class ProfilePage implements OnInit {
   avatarFile: File | null = null; uploading = false; avatarUrl: string | null = null;
   currentPassword=''; newPassword=''; confirmNewPassword=''; changingPassword=false;
   showCurrentPassword=false; showNewPassword=false; showConfirmNewPassword=false;
-  tab: 'account'|'password'|'security' = 'account';
+  tab: 'account'|'password'|'security'|'family' = 'account';
+  families: any[] = [];
   constructor(private api: ApiService, private auth: AuthService, private ui: UiService) {}
   ngOnInit() { this.load(); }
+  loadFamilies() {
+    this.api.get<any[]>('/api/v1/families').subscribe({ next: (r) => this.families = r || [], error: () => this.families = [] });
+  }
   load() {
     this.api.get<any>('/api/v1/users/me').subscribe({ next: (r) => {
       this.me = r; this.displayName = r?.profile?.displayName || ''; this.bio = r?.profile?.bio || ''; this.phone = r?.phone || ''; this.address = r?.profile?.address || ''; const dob = r?.profile?.dateOfBirth; this.dateOfBirth = dob ? String(dob).slice(0,10) : '';
