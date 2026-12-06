@@ -13,7 +13,7 @@ declare const google: any;
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DateInputComponent],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
   <div class="auth-wrap">
     <section class="auth-hero" style="background-image:linear-gradient(180deg, rgba(24,59,115,.72), rgba(24,59,115,.78)), url('/family.png');background-size:cover;background-position:center;">
@@ -66,7 +66,7 @@ declare const google: any;
   </div>`
 })
 export class RegisterPage implements OnInit {
-  email=''; password=''; displayName=''; phone=''; dateOfBirth=''; loading=false; error=''; showPassword=false; showConfirmPassword=false; confirmPassword=''; acceptedTerms=false;
+  email=''; password=''; displayName=''; phone=''; loading=false; error=''; showPassword=false; showConfirmPassword=false; confirmPassword=''; acceptedTerms=false;
   minPasswordLength=10;
   // DOB limits: human age allowed 1-100 years (centralized validator for reuse/scalability).
   private readonly dobLimits = dobLimitsYears(1, 100);
@@ -102,7 +102,7 @@ export class RegisterPage implements OnInit {
     if (this.confirmPassword !== this.password) { this.error = 'Passwords do not match.'; this.ui.warn('Check your details', this.error); return; }
     if (!this.acceptedTerms) { this.error = 'You must accept the Terms of Service and applicable policies to create an account.'; this.ui.warn('Terms required', this.error); return; }
     this.loading = true;
-    this.auth.register({ email, password: this.password, displayName: name, phone, dateOfBirth: this.dateOfBirth }).subscribe({
+    this.auth.register({ email, password: this.password, displayName: name, phone }).subscribe({
       next: () => { this.loading = false; this.ui.success('Account created', 'Welcome to FamilyHub.'); this.router.navigateByUrl(this.returnUrl); },
       error: (e) => { this.loading = false; this.error = e?.error?.message || e?.error?.error?.message || 'Registration failed. Please try again.'; this.ui.error('Could not create account', this.error); }
     });
