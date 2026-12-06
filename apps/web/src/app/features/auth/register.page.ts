@@ -40,7 +40,8 @@ declare const google: any;
           <div class="field"><label class="label">{{lang.t('phone')}}</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" required placeholder="09..., 07..., or +251..."></div>
           <div class="field"><label class="label">{{lang.t('password')}}</label><input class="input" [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" required [minlength]="minPasswordLength" [placeholder]="'At least ' + minPasswordLength + ' characters'"></div>
           <div class="field"><label class="label">{{lang.t('confirmPassword2')}}</label><input class="input" [(ngModel)]="confirmPassword" name="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" required [placeholder]="'Confirm password'"></div>
-          <button class="btn btn-primary" type="button" (click)="submit()" style="width:100%;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px" [disabled]="loading || !acceptedTerms"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Creating account...' : 'Create account'}}</button>
+          <label style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border:1px solid #D7DFEA;border-radius:10px;background:#F8FAFC;cursor:pointer"><input type="checkbox" [(ngModel)]="notRobot" name="notRobot" style="width:16px;height:16px"> <span style="font-size:13px;color:#1F2A37;font-weight:600">I am not a robot</span></label>
+          <button class="btn btn-primary" type="button" (click)="submit()" style="width:100%;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px" [disabled]="loading || !acceptedTerms || !notRobot"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Creating account...' : 'Create account'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
         </form>
 
@@ -65,6 +66,7 @@ declare const google: any;
 })
 export class RegisterPage implements OnInit {
   email=''; password=''; displayName=''; phone=''; loading=false; error=''; showPassword=false; showConfirmPassword=false; confirmPassword=''; acceptedTerms=false;
+  notRobot=false;
   minPasswordLength=10;
   googleEnabled=false; googleChecked=false; googleClientId='';
   returnUrl='/welcome';
@@ -86,6 +88,7 @@ export class RegisterPage implements OnInit {
     if (!phoneOk) { this.error = 'Phone must be 09..., 07..., or +251... format.'; this.ui.warn('Check your details', this.error); return; }
     if (this.password.length < 6) { this.error = 'Password must be at least 6 characters.'; this.ui.warn('Password too short', this.error); return; }
     if (this.confirmPassword !== this.password) { this.error = 'Passwords do not match.'; this.ui.warn('Check your details', this.error); return; }
+    if (!this.notRobot) { this.error = 'Please confirm you are not a robot.'; this.ui.warn('Verification required', this.error); return; }
     if (!this.acceptedTerms) { this.error = 'You must accept the Terms of Service and applicable policies to create an account.'; this.ui.warn('Terms required', this.error); return; }
     this.loading = true;
     this.auth.register({ email, password: this.password, displayName: name, phone }).subscribe({
