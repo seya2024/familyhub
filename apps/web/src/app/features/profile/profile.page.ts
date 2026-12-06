@@ -5,11 +5,12 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { UiService } from '../../core/ui.service';
 import { DateInputComponent } from '../../shared/calendar/date-input.component';
+import { DateTextComponent } from '../../shared/calendar/date-text.component';
 
 /** Profile settings page (member/admin). Includes avatar upload. */
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, DateInputComponent],
+  imports: [CommonModule, FormsModule, DateInputComponent, DateTextComponent],
   template: `
   <div class="page-header">
     <div><h2 style="margin:0;font-size:22px">My Profile</h2><p class="meta" style="margin:6px 0 0">Manage your account details and security.</p></div>
@@ -104,6 +105,7 @@ export class ProfilePage implements OnInit {
   showCurrentPassword=false; showNewPassword=false; showConfirmNewPassword=false;
   tab: 'account'|'password'|'security'|'family' = 'account';
   families: any[] = [];
+  familyMembers: any[] = [];
   constructor(private api: ApiService, private auth: AuthService, private ui: UiService) {}
   ngOnInit() { this.load(); }
   loadFamilies() {
