@@ -16,7 +16,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
       <h2>Your family spaces</h2>
       <p>Create a new private space or continue where your family left off.</p>
     </div>
-    <button class="btn btn-primary" (click)="showCreate = !showCreate">{{showCreate ? '✕ Close' : '＋ Create family space'}}</button>
+    <button class="btn btn-primary" (click)="showCreate = !showCreate">{{showCreate ? '✕ Close' : '＋ Build Your Family Community'}}</button>
   </div>
 
   <div class="grid grid-4" style="margin-bottom:24px">
@@ -34,7 +34,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
         <div class="field"><label class="label">Family name</label><input class="input" [(ngModel)]="name" placeholder="e.g. The Mohammed Family"></div>
         <div class="field"><label class="label">Description</label><textarea class="input" rows="4" [(ngModel)]="description" placeholder="What makes this family space special?"></textarea></div>
         <div class="error" *ngIf="error">{{error}}</div>
-        <div class="row"><button class="btn btn-primary" (click)="create()">➕ Create family space</button><button class="btn btn-secondary" (click)="showCreate=false">✕ Cancel</button></div>
+        <div class="row"><button class="btn btn-primary" (click)="create()">➕ Build Your Family Community</button><button class="btn btn-secondary" (click)="showCreate=false">✕ Cancel</button></div>
       </div>
     </div>
 
