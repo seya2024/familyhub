@@ -36,7 +36,7 @@ declare const google: any;
             <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#F3F7FF;border:1px solid #E3ECFA;color:#1F6FEB;font-size:10px;font-weight:700;margin-top:6px">Secure family space</div>
           </div>
         </div>
-        <h2 style="font-size:26px;letter-spacing:-.02em;margin:0 0 6px;text-align:center">Bring Your Family Together</h2>
+        <h2 style="font-size:22px;letter-spacing:-.02em;margin:0 0 6px;text-align:center">Bring Your Family Together</h2>
         <p class="sub" style="margin-bottom:24px;color:#6B7280;text-align:center">{{lang.t('signIn')}} to continue to your family space.</p>
 
         <form (ngSubmit)="submit()" class="stack">
