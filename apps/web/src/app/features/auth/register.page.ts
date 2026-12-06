@@ -6,7 +6,7 @@ import { AuthService } from '../../core/auth.service';
 import { ApiService } from '../../core/api.service';
 import { UiService } from '../../core/ui.service';
 import { LanguageService } from '../../core/language.service';
-import { dobLimitsYears, isValidEmail, isValidEthiopianPhone, isValidPersonName, validateDob } from '../../core/validation.utils';
+import { isValidEmail, isValidEthiopianPhone, isValidPersonName } from '../../core/validation.utils';
 
 declare const google: any;
 
@@ -38,7 +38,6 @@ declare const google: any;
           <div class="field"><label class="label">{{lang.t('fullName')}}</label><input class="input" [(ngModel)]="displayName" (ngModelChange)="displayName = ($event || '').toUpperCase()" name="displayName" required minlength="2" placeholder="Your name"></div>
           <div class="field"><label class="label">{{lang.t('email')}}</label><input class="input" [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com"></div>
           <div class="field"><label class="label">{{lang.t('phone')}}</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" required placeholder="09..., 07..., or +251..."></div>
-          <div class="field"><label class="label">{{lang.t('dob')}}</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)" [max]="maxDob" [min]="minDob"></app-date-input></div>
           <div class="field"><label class="label">{{lang.t('password')}}</label><input class="input" [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" required [minlength]="minPasswordLength" [placeholder]="'At least ' + minPasswordLength + ' characters'"></div>
           <div class="field"><label class="label">{{lang.t('confirmPassword2')}}</label><input class="input" [(ngModel)]="confirmPassword" name="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" required [placeholder]="'Confirm password'"></div>
           <button class="btn btn-primary" type="button" (click)="submit()" style="width:100%;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px" [disabled]="loading || !acceptedTerms"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Creating account...' : 'Create account'}}</button>
@@ -85,13 +84,6 @@ export class RegisterPage implements OnInit {
     if (!emailOk) { this.error = 'Please enter a valid email address.'; this.ui.warn('Check your details', this.error); return; }
     if (!phone) { this.error = 'Phone number is required.'; this.ui.warn('Check your details', this.error); return; }
     if (!phoneOk) { this.error = 'Phone must be 09..., 07..., or +251... format.'; this.ui.warn('Check your details', this.error); return; }
-    if (!this.dateOfBirth || !dob || Number.isNaN(dob.getTime())) { this.error = 'Please enter your date of birth.'; this.ui.warn('Check your details', this.error); return; }
-    const today = new Date(); today.setHours(0,0,0,0);
-    const minDobDate = new Date(today); minDobDate.setFullYear(minDobDate.getFullYear() - 100);
-    const maxDobDate = new Date(today); maxDobDate.setFullYear(maxDobDate.getFullYear() - 1);
-    if (dob > today) { this.error = 'Date of birth cannot be in the future.'; this.ui.warn('Check your details', this.error); return; }
-    if (dob > maxDobDate) { this.error = 'Age must be at least 1 year.'; this.ui.warn('Check your details', this.error); return; }
-    if (dob < minDobDate) { this.error = 'Age cannot be more than 100 years.'; this.ui.warn('Check your details', this.error); return; }
     if (this.password.length < 6) { this.error = 'Password must be at least 6 characters.'; this.ui.warn('Password too short', this.error); return; }
     if (this.confirmPassword !== this.password) { this.error = 'Passwords do not match.'; this.ui.warn('Check your details', this.error); return; }
     if (!this.acceptedTerms) { this.error = 'You must accept the Terms of Service and applicable policies to create an account.'; this.ui.warn('Terms required', this.error); return; }
