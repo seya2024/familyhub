@@ -72,7 +72,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
           <div class="row" style="margin-top:18px;justify-content:space-between;align-items:center">
             <span class="meta" (mouseenter)="hoverFamily=m.family.id" (mouseleave)="hoverFamily=null" (click)="$event.preventDefault(); $event.stopPropagation(); hoverFamily = hoverFamily===m.family.id ? null : m.family.id" style="position:relative;cursor:pointer;text-decoration:underline dotted">
               Members: {{memberCounts[m.family.id] ?? '...'}}
-              <div *ngIf="hoverFamily===m.family.id" style="position:absolute;left:50%;transform:translateX(-50%);top:24px;z-index:9999;background:#fff;border:1px solid #DCE8F7;border-radius:10px;box-shadow:0 14px 34px rgba(15,23,42,.18);padding:6px 8px;width:max-content;max-width:min(860px, calc(100vw - 120px));overflow:auto">
+              <div *ngIf="hoverFamily===m.family.id" style="position:absolute;right:0;left:auto;top:24px;z-index:9999;background:#fff;border:1px solid #DCE8F7;border-radius:10px;box-shadow:0 14px 34px rgba(15,23,42,.18);padding:6px 8px;width:max-content;max-width:min(820px, calc(100vw - 48px));overflow:auto">
                 <div style="font-size:9px;font-weight:700;color:#183B73;margin-bottom:4px">Members ({{membersByFamily[m.family.id]?.length || 0}})</div>
                 <div *ngIf="!(membersByFamily[m.family.id]?.length)" class="meta" style="font-size:10px">No members found.</div>
                 <table *ngIf="membersByFamily[m.family.id]?.length" style="width:100%;border-collapse:collapse;font-size:9px;line-height:1.2">
