@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth.service';
 import { ApiService } from '../../core/api.service';
 import { DateInputComponent } from '../../shared/calendar/date-input.component';
 import { UiService } from '../../core/ui.service';
+import { LanguageService } from '../../core/language.service';
 import { dobLimitsYears, isValidEmail, isValidEthiopianPhone, isValidPersonName, validateDob } from '../../core/validation.utils';
 
 declare const google: any;
@@ -35,12 +36,12 @@ declare const google: any;
         <p class="sub">Join FamilyHub and start managing your private family platform.</p>
 
         <form (ngSubmit)="submit()" class="stack">
-          <div class="field"><label class="label">Full name</label><input class="input" [(ngModel)]="displayName" (ngModelChange)="displayName = ($event || '').toUpperCase()" name="displayName" required minlength="2" placeholder="Your name"></div>
-          <div class="field"><label class="label">Email address</label><input class="input" [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com"></div>
-          <div class="field"><label class="label">Phone number</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" required placeholder="09..., 07..., or +251..."></div>
-          <div class="field"><label class="label">Date of birth</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)" [max]="maxDob" [min]="minDob"></app-date-input></div>
-          <div class="field"><label class="label">Password</label><input class="input" [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" required [minlength]="minPasswordLength" [placeholder]="'At least ' + minPasswordLength + ' characters'"></div>
-          <div class="field"><label class="label">Confirm password</label><input class="input" [(ngModel)]="confirmPassword" name="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" required [placeholder]="'Confirm password'"></div>
+          <div class="field"><label class="label">{{lang.t('fullName')}}</label><input class="input" [(ngModel)]="displayName" (ngModelChange)="displayName = ($event || '').toUpperCase()" name="displayName" required minlength="2" placeholder="Your name"></div>
+          <div class="field"><label class="label">{{lang.t('email')}}</label><input class="input" [(ngModel)]="email" name="email" type="email" required placeholder="you@example.com"></div>
+          <div class="field"><label class="label">{{lang.t('phone')}}</label><input class="input" [(ngModel)]="phone" name="phone" type="tel" required placeholder="09..., 07..., or +251..."></div>
+          <div class="field"><label class="label">{{lang.t('dob')}}</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)" [max]="maxDob" [min]="minDob"></app-date-input></div>
+          <div class="field"><label class="label">{{lang.t('password')}}</label><input class="input" [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" required [minlength]="minPasswordLength" [placeholder]="'At least ' + minPasswordLength + ' characters'"></div>
+          <div class="field"><label class="label">{{lang.t('confirmPassword2')}}</label><input class="input" [(ngModel)]="confirmPassword" name="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" required [placeholder]="'Confirm password'"></div>
           <button class="btn btn-primary" type="button" (click)="submit()" style="width:100%;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:10px" [disabled]="loading || !acceptedTerms"><span *ngIf="loading" style="width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:999px;display:inline-block;animation:fh-spin .8s linear infinite"></span>{{loading ? 'Creating account...' : 'Create account'}}</button>
           <div class="error" *ngIf="error">{{error}}</div>
         </form>
@@ -72,7 +73,7 @@ export class RegisterPage implements OnInit {
   maxDob = this.dobLimits.maxDob;
   minDob = this.dobLimits.minDob;
   googleEnabled=false; googleChecked=false; googleClientId='';
-  constructor(private auth: AuthService, private router: Router, private ui: UiService) {}
+  constructor(private auth: AuthService, private router: Router, private ui: UiService, public lang: LanguageService, private api: ApiService) {}
   ngOnInit() { this.auth.googleConfig().subscribe({ next: (r:any) => { this.googleEnabled = !!r?.enabled; this.googleClientId = r?.clientId || ''; this.googleChecked = true; if (this.googleEnabled) this.maybeRenderGoogle(); }, error: () => { this.googleChecked = true; } }); }
   submit() {
     this.error = '';
