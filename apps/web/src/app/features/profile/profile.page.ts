@@ -21,7 +21,7 @@ import { DateInputComponent } from '../../shared/calendar/date-input.component';
 
   <div class="profile-layout" style="display:grid;grid-template-columns:minmax(260px,30%) minmax(0,70%);gap:18px;align-items:start">
     <!-- Left: profile card -->
-    <div class="card" style="margin:0;padding:20px">
+    <div class="card" style="margin:0;padding:20px;border-top:4px solid #2F80ED;box-shadow:0 0 0 1px rgba(47,128,237,.08), var(--shadow-sm)">
       <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
         <div style="position:relative;width:110px;height:110px">
           <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar" style="width:110px;height:110px;border-radius:28px;object-fit:cover;border:1px solid var(--border);background:#F3F6FA">
