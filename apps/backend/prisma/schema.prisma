@@ -97,6 +97,7 @@ model UserProfile {
   displayName        String  @map("display_name")
   dateOfBirth        DateTime? @map("date_of_birth")
   address            String?   @map("address")
+  gender             String?   @map("gender")
   avatarMediaId      String? @map("avatar_media_id") @db.Uuid
   avatarUrl          String? @map("avatar_url")
   bio                String?

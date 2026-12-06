@@ -64,6 +64,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
           <div class="field"><label class="label">Display Name</label><input class="input" [(ngModel)]="displayName" placeholder="Your name"></div>
           <div class="field"><label class="label">Phone Number</label><input class="input" [(ngModel)]="phone" placeholder="+251..." type="tel"></div>
           <div class="field"><label class="label">Date Of Birth</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)"></app-date-input></div>
+          <div class="field"><label class="label">Gender</label><select class="input" [(ngModel)]="gender"><option value="">Select gender (optional)</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option><option value="prefer_not_to_say">Prefer not to say</option></select></div>
           <div class="field"><label class="label">Address</label><input class="input" [(ngModel)]="address" placeholder="Your address"></div>
           <div class="field"><label class="label">Bio</label><textarea class="input" rows="4" [(ngModel)]="bio" placeholder="A short note about you"></textarea></div>
           <div class="row"><button class="btn btn-primary" (click)="save()">💾 Save Changes</button><span class="badge green" *ngIf="saved"><span class="dot"></span>Saved</span></div>
@@ -95,11 +96,48 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
           <div class="list-item"><div><div style="font-weight:600">Authentication</div><div class="meta">Protected by JWT + refresh session</div></div><span class="badge blue">Secure</span></div>
         </div>
       </div>
+
+      <div *ngIf="tab==='family'">
+        <div class="panel-head" style="margin-bottom:14px"><div><h3 style="margin:0 0 4px;font-size:16px">My Family Spaces</h3><div class="meta">Family spaces you belong to.</div></div><span class="pill">{{families.length}} total</span></div>
+        <div class="table-wrap" *ngIf="families.length; else noFamilies">
+          <table>
+            <thead><tr><th>Family Name</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let f of families">
+                <td><div style="font-weight:600">{{f.family?.name || f.name || 'Family'}}</div><div class="meta">{{f.family?.description || f.description || ''}}</div></td>
+                <td><span class="badge" [class.green]="(f.family?.status||f.status||'active')==='active'" [class.amber]="(f.family?.status||f.status||'active')!=='active'"><span class="dot"></span>{{f.family?.status || f.status || 'active'}}</span></td>
+                <td class="meta">{{(f.family?.createdAt || f.createdAt) | date:'mediumDate'}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noFamilies><div class="empty">No family spaces found.</div></ng-template>
+
+        <div class="panel-head" style="margin:18px 0 14px"><div><h3 style="margin:0 0 4px;font-size:16px">Family Members</h3><div class="meta">Members from your family spaces.</div></div><span class="pill">{{familyMembers.length}} total</span></div>
+        <div class="table-wrap" *ngIf="familyMembers.length; else noMembers">
+          <table>
+            <thead><tr><th>SN</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Date Of Birth</th><th>Gender</th><th>Outset Date (Joined Date)</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let m of familyMembers; let i = index">
+                <td class="meta">{{i+1}}</td>
+                <td><div style="font-weight:600">{{m?.user?.profile?.displayName || m?.user?.email || 'Member'}}</div><div class="meta">{{m.familyName}}</div></td>
+                <td class="meta">{{m?.user?.email || '-'}}</td>
+                <td class="meta">{{m?.user?.phone || '-'}}</td>
+                <td class="meta">{{m?.user?.profile?.address || '-'}}</td>
+                <td class="meta"><app-date-text [value]="m?.user?.profile?.dateOfBirth"></app-date-text></td>
+                <td class="meta">{{m?.user?.profile?.gender || '-'}}</td>
+                <td class="meta"><app-date-text [value]="m?.joinedAt || m?.createdAt"></app-date-text></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noMembers><div class="empty">No family members found.</div></ng-template>
+      </div>
     </div>
   </div>`
 })
 export class ProfilePage implements OnInit {
-  me: any; displayName = ''; bio = ''; phone=''; dateOfBirth=''; address=''; saved = false;
+  me: any; displayName = ''; bio = ''; phone=''; dateOfBirth=''; address=''; gender=''; saved = false;
   avatarFile: File | null = null; uploading = false; avatarUrl: string | null = null;
   currentPassword=''; newPassword=''; confirmNewPassword=''; changingPassword=false;
   showCurrentPassword=false; showNewPassword=false; showConfirmNewPassword=false;
@@ -109,13 +147,38 @@ export class ProfilePage implements OnInit {
   constructor(private api: ApiService, private auth: AuthService, private ui: UiService) {}
   ngOnInit() { this.load(); }
   loadFamilies() {
-    this.api.get<any[]>('/api/v1/families').subscribe({ next: (r) => this.families = r || [], error: () => this.families = [] });
+    this.api.get<any[]>('/api/v1/families').subscribe({ next: (r) => {
+      this.families = r || [];
+      const rows: any[] = [];
+      let pending = this.families.length;
+      if (!pending) { this.familyMembers = []; return; }
+      for (const f of this.families) {
+        const familyId = f?.family?.id || f?.id;
+        const familyName = f?.family?.name || f?.name || 'Family';
+        if (!familyId) { pending--; if (!pending) this.familyMembers = rows; continue; }
+        this.api.get<any[]>(`/api/v1/families/${familyId}/members`).subscribe({
+          next: (members) => { for (const m of (members || [])) rows.push({ ...m, familyName }); pending--; if (!pending) this.familyMembers = rows; },
+          error: () => { pending--; if (!pending) this.familyMembers = rows; }
+        });
+      }
+    }, error: () => { this.families = []; this.familyMembers = []; } });
   }
   load() {
     this.api.get<any>('/api/v1/users/me').subscribe({ next: (r) => {
-      this.me = r; this.displayName = r?.profile?.displayName || ''; this.bio = r?.profile?.bio || ''; this.phone = r?.phone || ''; this.address = r?.profile?.address || ''; const dob = r?.profile?.dateOfBirth; this.dateOfBirth = dob ? String(dob).slice(0,10) : '';
+      this.me = r; this.displayName = r?.profile?.displayName || ''; this.bio = r?.profile?.bio || ''; this.phone = r?.phone || ''; this.address = r?.profile?.address || ''; this.gender = r?.profile?.gender || ''; const dob = r?.profile?.dateOfBirth; this.dateOfBirth = dob ? String(dob).slice(0,10) : '';
       const url = r?.profile?.avatarUrl; this.avatarUrl = url ? this.resolveUrl(url) : null;
     }, error: () => {} });
+  }
+  ageLabel(): string {
+    const dob = this.dateOfBirth || this.me?.profile?.dateOfBirth;
+    if (!dob) return 'Age not set';
+    const d = new Date(dob);
+    if (isNaN(d.getTime())) return 'Age not set';
+    const now = new Date();
+    let age = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+    return age >= 0 ? age + ' years old' : 'Age not set';
   }
   get initials() { const n = this.displayName || this.me?.email || 'U'; return n.split(' ').filter(Boolean).map((p:string)=>p[0]).slice(0,2).join('').toUpperCase(); }
   get profileComplete(){ return !!(this.displayName && this.displayName.trim() && this.avatarUrl); }
@@ -135,7 +198,7 @@ export class ProfilePage implements OnInit {
   get maxDob() { const d=new Date(); d.setFullYear(d.getFullYear()-1); return d.toISOString().slice(0,10); }
   get minDob() { const d=new Date(); d.setFullYear(d.getFullYear()-100); return d.toISOString().slice(0,10); }
   save() {
-    this.api.patch('/api/v1/users/me', { displayName: this.displayName, bio: this.bio, phone: this.phone, address: this.address, dateOfBirth: this.dateOfBirth || undefined }).subscribe({
+    this.api.patch('/api/v1/users/me', { displayName: this.displayName, bio: this.bio, phone: this.phone, address: this.address, gender: this.gender || undefined, dateOfBirth: this.dateOfBirth || undefined }).subscribe({
       next: () => { this.saved = true; this.auth.me().subscribe(); this.ui.success('Profile saved'); setTimeout(() => (this.saved = false), 1500); this.load(); },
       error: (e) => this.ui.error('Save failed', e?.error?.message || 'Could not save profile.')
     });
