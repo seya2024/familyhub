@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -72,32 +72,32 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
           <div class="row" style="margin-top:18px;justify-content:space-between;align-items:center">
             <span class="meta" (mouseenter)="hoverFamily=m.family.id" (mouseleave)="hoverFamily=null" (click)="$event.preventDefault(); $event.stopPropagation(); hoverFamily = hoverFamily===m.family.id ? null : m.family.id" style="position:relative;cursor:pointer;text-decoration:underline dotted">
               Members: {{memberCounts[m.family.id] ?? '...'}}
-              <div *ngIf="hoverFamily===m.family.id" style="position:absolute;left:50%;transform:translateX(-50%);top:24px;z-index:9999;background:#fff;border:1px solid #DCE8F7;border-radius:12px;box-shadow:0 14px 34px rgba(15,23,42,.18);padding:10px;width:max-content;max-width:min(920px, calc(100vw - 120px));overflow:auto">
-                <div style="font-size:10px;font-weight:700;color:#183B73;margin-bottom:6px">Members ({{membersByFamily[m.family.id]?.length || 0}})</div>
-                <div *ngIf="!(membersByFamily[m.family.id]?.length)" class="meta" style="font-size:11px">No members found.</div>
-                <table *ngIf="membersByFamily[m.family.id]?.length" style="width:100%;border-collapse:collapse;font-size:10px">
+              <div *ngIf="hoverFamily===m.family.id" style="position:absolute;left:50%;transform:translateX(-50%);top:24px;z-index:9999;background:#fff;border:1px solid #DCE8F7;border-radius:10px;box-shadow:0 14px 34px rgba(15,23,42,.18);padding:6px 8px;width:max-content;max-width:min(860px, calc(100vw - 120px));overflow:auto">
+                <div style="font-size:9px;font-weight:700;color:#183B73;margin-bottom:4px">Members ({{membersByFamily[m.family.id]?.length || 0}})</div>
+                <div *ngIf="!(membersByFamily[m.family.id]?.length)" class="meta" style="font-size:10px">No members found.</div>
+                <table *ngIf="membersByFamily[m.family.id]?.length" style="width:100%;border-collapse:collapse;font-size:9px;line-height:1.2">
                   <thead>
                     <tr style="background:#1E3A5F;color:#FFFFFF;text-align:left">
-                      <th style="padding:4px 6px;font-weight:600;border-bottom:1px solid #2B4C77;width:32px">SN</th>
-                      <th style="padding:4px 8px;font-weight:600;border-bottom:1px solid #2B4C77">Name</th>
-                      <th style="padding:4px 8px;font-weight:600;border-bottom:1px solid #2B4C77">Email</th>
-                      <th style="padding:4px 8px;font-weight:600;border-bottom:1px solid #2B4C77">Phone</th>
-                      <th style="padding:4px 8px;font-weight:600;border-bottom:1px solid #2B4C77">Address</th>
-                      <th style="padding:4px 8px;font-weight:600;border-bottom:1px solid #2B4C77">Date Of Birth</th>
-                      <th style="padding:4px 8px;font-weight:600;border-bottom:1px solid #2B4C77">Gender</th>
-                      <th style="padding:4px 8px;font-weight:600;border-bottom:1px solid #2B4C77">Outset Date (Joined Date)</th>
+                      <th style="padding:2px 5px;font-weight:600;border-bottom:1px solid #2B4C77;width:24px">SN</th>
+                      <th style="padding:2px 6px;font-weight:600;border-bottom:1px solid #2B4C77">Name</th>
+                      <th style="padding:2px 6px;font-weight:600;border-bottom:1px solid #2B4C77">Email</th>
+                      <th style="padding:2px 6px;font-weight:600;border-bottom:1px solid #2B4C77">Phone</th>
+                      <th style="padding:2px 6px;font-weight:600;border-bottom:1px solid #2B4C77">Address</th>
+                      <th style="padding:2px 6px;font-weight:600;border-bottom:1px solid #2B4C77">Date Of Birth</th>
+                      <th style="padding:2px 6px;font-weight:600;border-bottom:1px solid #2B4C77">Gender</th>
+                      <th style="padding:2px 6px;font-weight:600;border-bottom:1px solid #2B4C77">Joined Date</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr *ngFor="let mb of membersByFamily[m.family.id]; let i = index" style="border-bottom:1px solid #F1F5F9">
-                      <td style="padding:4px 6px;color:#6B7280;white-space:nowrap">{{i + 1}}</td>
-                      <td style="padding:4px 8px;color:#1F2A37;font-weight:500;white-space:nowrap">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
-                      <td style="padding:4px 8px;color:#4B5563;white-space:nowrap">{{mb.user?.email || '-'}}</td>
-                      <td style="padding:4px 8px;color:#4B5563;white-space:nowrap">{{mb.user?.phone || '-'}}</td>
-                      <td style="padding:4px 8px;color:#4B5563;white-space:nowrap">{{mb.user?.profile?.address || '-'}}</td>
-                      <td style="padding:4px 8px;color:#4B5563;white-space:nowrap"><app-date-text [value]="mb.user?.profile?.dateOfBirth"></app-date-text></td>
-                      <td style="padding:4px 8px;color:#4B5563;white-space:nowrap">{{(mb.user?.profile?.gender==='male'?'Male':mb.user?.profile?.gender==='female'?'Female':mb.user?.profile?.gender) || '-'}}</td>
-                      <td style="padding:4px 8px;color:#4B5563;white-space:nowrap"><app-date-text [value]="mb.joinedAt || mb.createdAt"></app-date-text></td>
+                      <td style="padding:2px 5px;color:#6B7280;white-space:nowrap">{{i + 1}}</td>
+                      <td style="padding:2px 6px;color:#1F2A37;font-weight:500;white-space:nowrap">{{mb.user?.profile?.displayName || mb.user?.email || 'Member'}}</td>
+                      <td style="padding:2px 6px;color:#4B5563;white-space:nowrap">{{mb.user?.email || '-'}}</td>
+                      <td style="padding:2px 6px;color:#4B5563;white-space:nowrap">{{mb.user?.phone || '-'}}</td>
+                      <td style="padding:2px 6px;color:#4B5563;white-space:nowrap">{{mb.user?.profile?.address || '-'}}</td>
+                      <td style="padding:2px 6px;color:#4B5563;white-space:nowrap"><app-date-text [value]="mb.user?.profile?.dateOfBirth"></app-date-text></td>
+                      <td style="padding:2px 6px;color:#4B5563;white-space:nowrap">{{(mb.user?.profile?.gender==='male'?'Male':mb.user?.profile?.gender==='female'?'Female':mb.user?.profile?.gender) || '-'}}</td>
+                      <td style="padding:2px 6px;color:#4B5563;white-space:nowrap"><app-date-text [value]="mb.joinedAt || mb.createdAt"></app-date-text></td>
                     </tr>
                   </tbody>
                 </table>
@@ -119,6 +119,7 @@ export class FamiliesPage implements OnInit {
   memberCounts: Record<string, number> = {};
   familyPhotos: Record<string, string> = {};
   hoverFamily: string | null = null;
+  @HostListener('document:click') onDocumentClick() { this.hoverFamily = null; this.menuFamilyId = null; }
   menuFamilyId: string | null = null;
   editingFamilyId: string | null = null;
   editName=''; editDescription=''; savingFamily=false;
