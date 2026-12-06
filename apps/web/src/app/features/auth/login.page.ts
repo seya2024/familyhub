@@ -28,7 +28,7 @@ declare const google: any;
     </div>
 
     <div class="auth-panel">
-      <div class="auth-card" style="border:1px solid #E6EBF2;box-shadow:0 20px 50px rgba(15,23,42,.08);border-radius:24px;padding:34px 34px 28px;background:linear-gradient(180deg,#FFFFFF 0%,#FBFCFF 100%)">
+      <div class="auth-card" style="border:1px solid #E6EBF2;border-top:4px solid #2F80ED;box-shadow:0 0 0 1px rgba(47,128,237,.08), 0 20px 50px rgba(15,23,42,.08);border-radius:24px;padding:34px 34px 28px;background:linear-gradient(180deg,#FFFFFF 0%,#FBFCFF 100%)">
         <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px;text-align:center">
           <img src="/family-logo.svg" alt="FamilyHub logo" style="width:56px;height:56px;border-radius:16px;box-shadow:0 8px 18px rgba(47,128,237,.22)">
           <div>
@@ -36,7 +36,7 @@ declare const google: any;
             <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;background:#F3F7FF;border:1px solid #E3ECFA;color:#1F6FEB;font-size:10px;font-weight:700;margin-top:6px">Secure family space</div>
           </div>
         </div>
-        <h2 style="font-size:30px;letter-spacing:-.02em;margin:0 0 6px;text-align:center">Welcome back</h2>
+        <h2 style="font-size:30px;letter-spacing:-.02em;margin:0 0 6px;text-align:center">Collect Your Families</h2>
         <p class="sub" style="margin-bottom:24px;color:#6B7280;text-align:center">{{lang.t('signIn')}} to continue to your family space.</p>
 
         <form (ngSubmit)="submit()" class="stack">

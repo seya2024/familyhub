@@ -5,11 +5,12 @@ import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { UiService } from '../../core/ui.service';
 import { FamilyShellComponent } from '../families/family-shell.component';
+import { DateTextComponent } from '../../shared/calendar/date-text.component';
 
 /** Members, invitations, and approvals management page. */
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, FamilyShellComponent],
+  imports: [CommonModule, FormsModule, FamilyShellComponent, DateTextComponent],
   template: `
   <family-shell [family]="family" [familyId]="familyId"></family-shell>
   <div class="card" *ngIf="pageLoading" style="margin-bottom:16px;display:flex;align-items:center;gap:12px">
