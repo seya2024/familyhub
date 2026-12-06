@@ -28,7 +28,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
 
   <div class="grid" style="grid-template-columns:1fr;gap:20px;align-items:start">
     <div class="card" *ngIf="showCreate">
-      <h3 class="card-title">Create a family space</h3>
+      <h3 class="card-title">Build Your Family Community</h3>
       <p class="card-sub" style="margin-bottom:18px">A family space is a private home for members, posts, memories, and events.</p>
       <div class="stack">
         <div class="field"><label class="label">Family name</label><input class="input" [(ngModel)]="name" placeholder="e.g. The Mohammed Family"></div>
