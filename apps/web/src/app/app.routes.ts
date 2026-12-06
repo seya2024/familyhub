@@ -7,6 +7,7 @@ import { authGuard } from './core/auth.guard';
 import { policyAcceptGuard } from './core/policy.guard';
 import { LoginPage } from './features/auth/login.page';
 import { RegisterPage } from './features/auth/register.page';
+import { InviteAcceptPage } from './features/invitations/invite-accept.page';
 import { FamiliesPage } from './features/families/families.page';
 import { FamilyPage } from './features/families/family.page';
 import { MembersPage } from './features/members/members.page';
@@ -22,6 +23,7 @@ import { FamilyTreePage } from './features/families/family-tree.page';
 /** export const definition. */
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: 'invite/:token', component: InviteAcceptPage },
   { path: 'login', component: LoginPage },
   { path: 'register', component: RegisterPage },
   { path: 'families', component: FamiliesPage, canActivate: [authGuard, policyAcceptGuard] },
