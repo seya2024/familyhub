@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../../core/api.service';
+import { LanguageService } from '../../core/language.service';
 
 /** Platform administration dashboard page. */
 @Component({
@@ -9,27 +10,27 @@ import { ApiService } from '../../core/api.service';
   template: `
   <div class="page-header">
     <div>
-      <h2>Platform overview</h2>
-      <p>Monitor FamilyHub health, growth, and community safety at a glance.</p>
+      <h2>{{lang.t('platformOverview')}}</h2>
+      <p>{{lang.t('platformOverviewDesc')}}</p>
     </div>
     <div class="row">
-      <span class="badge green"><span class="dot"></span> Systems operational</span>
-      <button class="btn btn-primary" (click)="load()">↻ Refresh data</button>
+      <span class="badge green"><span class="dot"></span> {{lang.t('systemsOperational')}}</span>
+      <button class="btn btn-primary" (click)="load()">↻ {{lang.t('refreshData')}}</button>
     </div>
   </div>
 
   <div class="error" *ngIf="error" style="margin-bottom:18px">{{error}} — showing platform console layout. Start the backend and sign in as a platform admin to load live data.</div>
 
   <div class="grid grid-4" style="margin-bottom:22px">
-    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Total users</div><div class="kpi-icon" style="background:#EEF4FF;color:#1F6FEB">👤</div></div><div class="kpi-value">{{stats.users}}</div><div class="kpi-trend">↑ Platform registered accounts</div></div>
-    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Family spaces</div><div class="kpi-icon" style="background:#ECFDF8;color:#0FA3A3">⌂</div></div><div class="kpi-value">{{stats.families}}</div><div class="kpi-trend" style="color:#0F766E">Private communities created</div></div>
-    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Posts shared</div><div class="kpi-icon" style="background:#FFF7ED;color:#D97706">✦</div></div><div class="kpi-value">{{stats.posts}}</div><div class="kpi-trend" style="color:#B45309">Family feed activity</div></div>
-    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">Media assets</div><div class="kpi-icon" style="background:#F5F3FF;color:#7C3AED">▣</div></div><div class="kpi-value">{{stats.media}}</div><div class="kpi-trend" style="color:#6D28D9">Photos, videos & files</div></div>
+    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">{{lang.t('totalUsers')}}</div><div class="kpi-icon" style="background:#EEF4FF;color:#1F6FEB">👤</div></div><div class="kpi-value">{{stats.users}}</div><div class="kpi-trend">↑ Platform registered accounts</div></div>
+    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">{{lang.t('familySpacesLabel')}}</div><div class="kpi-icon" style="background:#ECFDF8;color:#0FA3A3">⌂</div></div><div class="kpi-value">{{stats.families}}</div><div class="kpi-trend" style="color:#0F766E">Private communities created</div></div>
+    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">{{lang.t('postsShared')}}</div><div class="kpi-icon" style="background:#FFF7ED;color:#D97706">✦</div></div><div class="kpi-value">{{stats.posts}}</div><div class="kpi-trend" style="color:#B45309">Family feed activity</div></div>
+    <div class="kpi"><div class="row" style="justify-content:space-between"><div class="kpi-label">{{lang.t('mediaAssets')}}</div><div class="kpi-icon" style="background:#F5F3FF;color:#7C3AED">▣</div></div><div class="kpi-value">{{stats.media}}</div><div class="kpi-trend" style="color:#6D28D9">Photos, videos & files</div></div>
   </div>
 
   <div class="split" style="margin-bottom:22px">
     <div class="card">
-      <div class="panel-head"><div><h3>Platform activity</h3><div class="meta">Community engagement overview</div></div><span class="badge blue">Last 7 days</span></div>
+      <div class="panel-head"><div><h3>{{lang.t('platformActivity')}}</h3><div class="meta">{{lang.t('communityEngagement')}}</div></div><span class="badge blue">Last 7 days</span></div>
       <div class="bar-chart">
         <div class="bar-col" *ngFor="let b of bars"><div class="bar" [class.soft]="b.soft" [style.height.%]="b.v"></div><div class="bar-label">{{b.l}}</div></div>
       </div>
@@ -40,7 +41,7 @@ import { ApiService } from '../../core/api.service';
       </div>
     </div>
     <div class="card">
-      <div class="panel-head"><div><h3>System status</h3><div class="meta">Core platform services</div></div></div>
+      <div class="panel-head"><div><h3>{{lang.t('systemStatus')}}</h3><div class="meta">{{lang.t('coreServices')}}</div></div></div>
       <div class="list">
         <div class="list-item"><div><div style="font-weight:600">API service</div><div class="meta">NestJS backend</div></div><span class="badge" [class.green]="!error" [class.amber]="!!error"><span class="dot"></span>{{error ? 'Awaiting connection' : 'Healthy'}}</span></div>
         <div class="list-item"><div><div style="font-weight:600">Database</div><div class="meta">PostgreSQL</div></div><span class="badge" [class.green]="!error" [class.amber]="!!error"><span class="dot"></span>{{error ? 'Not connected' : 'Healthy'}}</span></div>
@@ -53,7 +54,7 @@ import { ApiService } from '../../core/api.service';
 
   <div class="grid grid-2" style="margin-bottom:22px">
     <div class="card">
-      <div class="panel-head"><div><h3>Recent family spaces</h3><div class="meta">Newest communities on the platform</div></div><span class="pill">{{families.length}} total</span></div>
+      <div class="panel-head"><div><h3>{{lang.t('recentFamilySpaces')}}</h3><div class="meta">Newest communities on the platform</div></div><span class="pill">{{families.length}} total</span></div>
       <div class="table-wrap" *ngIf="families.length; else noFamilies">
         <table>
           <thead><tr><th>Family space</th><th>Status</th><th>Created</th></tr></thead>
@@ -66,11 +67,11 @@ import { ApiService } from '../../core/api.service';
           </tbody>
         </table>
       </div>
-      <ng-template #noFamilies><div class="empty">No family spaces to display yet. Live data will appear here when the backend is connected.</div></ng-template>
+      <ng-template #noFamilies><div class="empty">{{lang.t('noFamiliesYet')}}</div></ng-template>
     </div>
 
     <div class="card">
-      <div class="panel-head"><div><h3>Recent users</h3><div class="meta">Latest registered platform accounts</div></div><span class="pill">{{users.length}} shown</span></div>
+      <div class="panel-head"><div><h3>{{lang.t('recentUsers')}}</h3><div class="meta">Latest registered platform accounts</div></div><span class="pill">{{users.length}} shown</span></div>
       <div class="table-wrap" *ngIf="users.length; else noUsers">
         <table>
           <thead><tr><th>User</th><th>Status</th><th>Joined</th></tr></thead>
@@ -83,12 +84,12 @@ import { ApiService } from '../../core/api.service';
           </tbody>
         </table>
       </div>
-      <ng-template #noUsers><div class="empty">No users to display yet. Live data will appear here when the backend is connected.</div></ng-template>
+      <ng-template #noUsers><div class="empty">{{lang.t('noUsersYet')}}</div></ng-template>
     </div>
   </div>
 
   <div class="card">
-    <div class="panel-head"><div><h3>Recent audit activity</h3><div class="meta">Security and administration events</div></div><span class="badge blue">Audit log</span></div>
+    <div class="panel-head"><div><h3>{{lang.t('recentAudit')}}</h3><div class="meta">{{lang.t('securityAdminEvents')}}</div></div><span class="badge blue">Audit log</span></div>
     <div class="table-wrap" *ngIf="audit.length; else noAudit">
       <table>
         <thead><tr><th>Action</th><th>Actor</th><th>Family</th><th>Time</th></tr></thead>
@@ -104,8 +105,8 @@ import { ApiService } from '../../core/api.service';
     </div>
     <ng-template #noAudit>
       <div class="list">
-        <div class="activity"><div class="activity-icon">🛡</div><div><div style="font-weight:600">Admin console ready</div><div class="meta">Connect the backend to view real audit events, moderation actions, and system activity.</div></div></div>
-        <div class="activity"><div class="activity-icon">🔒</div><div><div style="font-weight:600">Private-by-default platform</div><div class="meta">Family spaces are invitation-only and isolated by tenant boundaries.</div></div></div>
+        <div class="activity"><div class="activity-icon">🛡</div><div><div style="font-weight:600">{{lang.t('adminConsoleReady')}}</div><div class="meta">Connect the backend to view real audit events, moderation actions, and system activity.</div></div></div>
+        <div class="activity"><div class="activity-icon">🔒</div><div><div style="font-weight:600">Private-by-default platform</div><div class="meta">{{lang.t('familySpacesLabel')}} are invitation-only and isolated by tenant boundaries.</div></div></div>
         <div class="activity"><div class="activity-icon">📱</div><div><div style="font-weight:600">Mobile app for families</div><div class="meta">Families will use the mobile experience; this web console is for platform administration.</div></div></div>
       </div>
     </ng-template>
@@ -123,7 +124,7 @@ export class AdminPage implements OnInit {
     { l: 'Mon', v: 35, soft: true }, { l: 'Tue', v: 55, soft: false }, { l: 'Wed', v: 45, soft: true },
     { l: 'Thu', v: 72, soft: false }, { l: 'Fri', v: 64, soft: true }, { l: 'Sat', v: 82, soft: false }, { l: 'Sun', v: 58, soft: true },
   ];
-  constructor(private api: ApiService) {}
+  constructor(private api: ApiService, public lang: LanguageService) {}
   ngOnInit() { this.load(); }
   load() {
     this.error = '';
