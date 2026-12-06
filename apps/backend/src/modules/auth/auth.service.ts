@@ -47,7 +47,7 @@ export class AuthService {
     if (existing) throw new BadRequestException('Email already in use');
     const passwordHash = await argon2.hash(dto.password);
     const phone = this.normalizePhone(dto.phone);
-    const dob = assertHumanDob(dto.dateOfBirth, 1, 100);
+    const dob = dto.dateOfBirth ? assertHumanDob(dto.dateOfBirth, 1, 100) : null;
     if (phone) {
       const existingPhone = await this.prisma.user.findFirst({ where: { phone: { in: this.phoneLookupCandidates(phone) } } });
       if (existingPhone) throw new BadRequestException('Phone number already in use');
