@@ -12,67 +12,86 @@ import { DateInputComponent } from '../../shared/calendar/date-input.component';
   imports: [CommonModule, FormsModule, DateInputComponent],
   template: `
   <div class="page-header">
-    <div><h2>My profile</h2><p>Manage your account details and profile photo.</p></div>
+    <div><h2 style="margin:0;font-size:22px">My Profile</h2><p class="meta" style="margin:6px 0 0">Manage your account details and security.</p></div>
   </div>
   <div *ngIf="me && !profileComplete" class="card" style="margin-bottom:18px;padding:14px 16px;border-color:#BFDBFE;background:#EFF6FF">
-    <div style="font-weight:700;color:#1D4ED8">Complete your profile</div>
+    <div style="font-weight:700;color:#1D4ED8">Complete Your Profile</div>
     <div class="meta">Add a display name and profile photo so family members can recognize you.</div>
   </div>
-  <div class="grid grid-2">
-    <div class="card">
-      <div class="panel-head"><div><h3>Profile photo</h3><div class="meta">Upload a photo so family members can recognize you.</div></div></div>
-      <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
-        <div style="position:relative;width:96px;height:96px;flex:0 0 auto">
-          <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar" style="width:96px;height:96px;border-radius:24px;object-fit:cover;border:1px solid var(--border);background:#F3F6FA">
-          <div *ngIf="!avatarUrl" style="width:96px;height:96px;border-radius:24px;background:linear-gradient(135deg,#E9F1FF,#F4FBFF);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:28px;font-weight:800">{{initials}}</div>
+
+  <div class="profile-layout" style="display:grid;grid-template-columns:minmax(260px,30%) minmax(0,70%);gap:18px;align-items:start">
+    <!-- Left: profile card -->
+    <div class="card" style="margin:0;padding:20px">
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+        <div style="position:relative;width:110px;height:110px">
+          <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar" style="width:110px;height:110px;border-radius:28px;object-fit:cover;border:1px solid var(--border);background:#F3F6FA">
+          <div *ngIf="!avatarUrl" style="width:110px;height:110px;border-radius:28px;background:linear-gradient(135deg,#E9F1FF,#F4FBFF);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:30px;font-weight:800">{{initials}}</div>
         </div>
-        <div class="stack" style="flex:1;min-width:220px">
-          <div class="meta">JPG/PNG recommended. Photo is shown on your profile and member list.</div>
-          <div class="row" style="gap:10px;flex-wrap:wrap">
-            <label class="btn btn-secondary" style="margin:0;cursor:pointer">📷 Choose photo<input type="file" accept="image/*" (change)="onAvatarFile($event)" style="display:none"></label>
-            <button class="btn btn-primary" (click)="uploadAvatar()" [disabled]="!avatarFile || uploading">{{uploading ? '⏳ Uploading...' : '⬆ Upload photo'}}</button>
+        <div>
+          <div style="font-weight:800;font-size:18px;color:#0f172a">{{displayName || me?.profile?.displayName || 'User'}}</div>
+          <div class="meta" style="margin-top:4px">{{me?.email}}</div>
+          <div class="meta" style="margin-top:2px">{{me?.phone || 'No phone'}}</div>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">
+          <span class="pill">{{me?.role || 'user'}}</span>
+          <span class="badge green"><span class="dot"></span>{{me?.status || 'active'}}</span>
+        </div>
+      </div>
+      <div style="margin-top:16px;border-top:1px solid #eef2f7;padding-top:14px">
+        <div class="meta" style="margin-bottom:10px">Update profile photo</div>
+        <div class="stack" style="gap:8px">
+          <label class="btn btn-secondary" style="margin:0;cursor:pointer;justify-content:center">📷 Choose Photo<input type="file" accept="image/*" (change)="onAvatarFile($event)" style="display:none"></label>
+          <button class="btn btn-primary" (click)="uploadAvatar()" [disabled]="!avatarFile || uploading">{{uploading ? '⏳ Uploading...' : '⬆️ Upload Photo'}}</button>
+          <div class="meta" *ngIf="avatarFile" style="word-break:break-word">{{avatarFile.name}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: tabs -->
+    <div class="card" style="margin:0;padding:18px">
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid #eef2f7;padding-bottom:12px">
+        <button class="btn" [class.btn-primary]="tab==='account'" [class.btn-secondary]="tab!=='account'" (click)="tab='account'" style="border-radius:10px;padding:8px 14px;font-size:13px">👤 Account Information</button>
+        <button class="btn" [class.btn-primary]="tab==='password'" [class.btn-secondary]="tab!=='password'" (click)="tab='password'" style="border-radius:10px;padding:8px 14px;font-size:13px">🔒 Change Password</button>
+        <button class="btn" [class.btn-primary]="tab==='security'" [class.btn-secondary]="tab!=='security'" (click)="tab='security'" style="border-radius:10px;padding:8px 14px;font-size:13px">🛡️ Session & Security</button>
+      </div>
+
+      <div *ngIf="tab==='account'">
+        <div class="panel-head" style="margin-bottom:14px"><div><h3 style="margin:0 0 4px;font-size:16px">Account Information</h3><div class="meta">Your personal details used across the platform.</div></div></div>
+        <div class="stack" *ngIf="me">
+          <div class="field"><label class="label">Email Address</label><input class="input" [value]="me.email" disabled></div>
+          <div class="field"><label class="label">Display Name</label><input class="input" [(ngModel)]="displayName" placeholder="Your name"></div>
+          <div class="field"><label class="label">Phone Number</label><input class="input" [(ngModel)]="phone" placeholder="+251..." type="tel"></div>
+          <div class="field"><label class="label">Date Of Birth</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)"></app-date-input></div>
+          <div class="field"><label class="label">Address</label><input class="input" [(ngModel)]="address" placeholder="Your address"></div>
+          <div class="field"><label class="label">Bio</label><textarea class="input" rows="4" [(ngModel)]="bio" placeholder="A short note about you"></textarea></div>
+          <div class="row"><button class="btn btn-primary" (click)="save()">💾 Save Changes</button><span class="badge green" *ngIf="saved"><span class="dot"></span>Saved</span></div>
+        </div>
+        <div *ngIf="!me" class="empty">Sign in to view your profile.</div>
+      </div>
+
+      <div *ngIf="tab==='password'">
+        <div class="panel-head" style="margin-bottom:14px"><div><h3 style="margin:0 0 4px;font-size:16px">Change Password</h3><div class="meta">Update your password to keep your account secure.</div></div></div>
+        <div class="stack">
+          <div class="field"><label class="label">Current Password</label>
+            <div style="position:relative"><input class="input" [(ngModel)]="currentPassword" [type]="showCurrentPassword ? 'text' : 'password'" placeholder="Enter current password" style="padding-right:44px"><button type="button" (click)="showCurrentPassword=!showCurrentPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showCurrentPassword ? 'Hide' : 'Show'}}</button></div>
           </div>
-          <div class="meta" *ngIf="avatarFile">Selected: {{avatarFile.name}}</div>
+          <div class="field"><label class="label">New Password</label>
+            <div style="position:relative"><input class="input" [(ngModel)]="newPassword" [type]="showNewPassword ? 'text' : 'password'" placeholder="Minimum 6 characters" style="padding-right:44px"><button type="button" (click)="showNewPassword=!showNewPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showNewPassword ? 'Hide' : 'Show'}}</button></div>
+          </div>
+          <div class="field"><label class="label">Confirm New Password</label>
+            <div style="position:relative"><input class="input" [(ngModel)]="confirmNewPassword" [type]="showConfirmNewPassword ? 'text' : 'password'" placeholder="Re-enter new password" style="padding-right:44px"><button type="button" (click)="showConfirmNewPassword=!showConfirmNewPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showConfirmNewPassword ? 'Hide' : 'Show'}}</button></div>
+          </div>
+          <div class="row"><button class="btn btn-primary" (click)="changePassword()" [disabled]="changingPassword">{{changingPassword ? '⏳ Updating...' : '🔑 Update Password'}}</button></div>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="panel-head"><div><h3>Account information</h3><div class="meta">Your personal details used across the platform.</div></div></div>
-      <div class="stack" *ngIf="me">
-        <div class="field"><label class="label">Email address</label><input class="input" [value]="me.email" disabled></div>
-        <div class="field"><label class="label">Display name</label><input class="input" [(ngModel)]="displayName" placeholder="Your name"></div>
-        <div class="field"><label class="label">Phone number</label><input class="input" [(ngModel)]="phone" placeholder="+251..." type="tel"></div>
-        <div class="field"><label class="label">Date of birth</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)"></app-date-input></div>
-        <div class="field"><label class="label">Address</label><input class="input" [(ngModel)]="address" placeholder="Your address"></div>
-        <div class="field"><label class="label">Bio</label><textarea class="input" rows="4" [(ngModel)]="bio" placeholder="A short note about you"></textarea></div>
-        <div class="row"><button class="btn btn-primary" (click)="save()">💾 Save changes</button><span class="badge green" *ngIf="saved"><span class="dot"></span>Saved</span></div>
-      </div>
-      <div *ngIf="!me" class="empty">Sign in to view your profile.</div>
-    </div>
-
-    <div class="card">
-      <div class="panel-head"><div><h3>Change password</h3><div class="meta">Update your password to keep your account secure.</div></div></div>
-      <div class="stack">
-        <div class="field"><label class="label">Current password</label>
-          <div style="position:relative"><input class="input" [(ngModel)]="currentPassword" [type]="showCurrentPassword ? 'text' : 'password'" placeholder="Enter current password" style="padding-right:44px"><button type="button" (click)="showCurrentPassword=!showCurrentPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showCurrentPassword ? 'Hide' : 'Show'}}</button></div>
+      <div *ngIf="tab==='security'">
+        <div class="panel-head" style="margin-bottom:14px"><div><h3 style="margin:0 0 4px;font-size:16px">Session & Security</h3><div class="meta">Account access and platform role.</div></div></div>
+        <div class="list">
+          <div class="list-item"><div><div style="font-weight:600">Role</div><div class="meta">Platform access level</div></div><span class="pill">{{me?.role || 'user'}}</span></div>
+          <div class="list-item"><div><div style="font-weight:600">Account Status</div><div class="meta">Current account state</div></div><span class="badge green"><span class="dot"></span>{{me?.status || 'active'}}</span></div>
+          <div class="list-item"><div><div style="font-weight:600">Authentication</div><div class="meta">Protected by JWT + refresh session</div></div><span class="badge blue">Secure</span></div>
         </div>
-        <div class="field"><label class="label">New password</label>
-          <div style="position:relative"><input class="input" [(ngModel)]="newPassword" [type]="showNewPassword ? 'text' : 'password'" placeholder="Minimum 6 characters" style="padding-right:44px"><button type="button" (click)="showNewPassword=!showNewPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showNewPassword ? 'Hide' : 'Show'}}</button></div>
-        </div>
-        <div class="field"><label class="label">Confirm new password</label>
-          <div style="position:relative"><input class="input" [(ngModel)]="confirmNewPassword" [type]="showConfirmNewPassword ? 'text' : 'password'" placeholder="Re-enter new password" style="padding-right:44px"><button type="button" (click)="showConfirmNewPassword=!showConfirmNewPassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;color:#6B7280;padding:4px">{{showConfirmNewPassword ? 'Hide' : 'Show'}}</button></div>
-        </div>
-        <div class="row"><button class="btn btn-primary" (click)="changePassword()" [disabled]="changingPassword">{{changingPassword ? 'Updating...' : 'Update password'}}</button></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="panel-head"><div><h3>Session & security</h3><div class="meta">Account access and platform role.</div></div></div>
-      <div class="list">
-        <div class="list-item"><div><div style="font-weight:600">Role</div><div class="meta">Platform access level</div></div><span class="pill">{{me?.role || 'user'}}</span></div>
-        <div class="list-item"><div><div style="font-weight:600">Account status</div><div class="meta">Current account state</div></div><span class="badge green"><span class="dot"></span>{{me?.status || 'active'}}</span></div>
-        <div class="list-item"><div><div style="font-weight:600">Authentication</div><div class="meta">Protected by JWT + refresh session</div></div><span class="badge blue">Secure</span></div>
       </div>
     </div>
   </div>`
@@ -82,6 +101,7 @@ export class ProfilePage implements OnInit {
   avatarFile: File | null = null; uploading = false; avatarUrl: string | null = null;
   currentPassword=''; newPassword=''; confirmNewPassword=''; changingPassword=false;
   showCurrentPassword=false; showNewPassword=false; showConfirmNewPassword=false;
+  tab: 'account'|'password'|'security' = 'account';
   constructor(private api: ApiService, private auth: AuthService, private ui: UiService) {}
   ngOnInit() { this.load(); }
   load() {

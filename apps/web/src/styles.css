@@ -279,3 +279,5 @@ td{font-size:13px;}
 }
 
 @media (max-width: 900px) { .config-layout { grid-template-columns: 1fr !important; } }
+
+@media (max-width: 900px) { .profile-layout { grid-template-columns: 1fr !important; } }
