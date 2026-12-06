@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ApiService } from '../../core/api.service';
-import { DateInputComponent } from '../../shared/calendar/date-input.component';
 import { UiService } from '../../core/ui.service';
 import { LanguageService } from '../../core/language.service';
 import { dobLimitsYears, isValidEmail, isValidEthiopianPhone, isValidPersonName, validateDob } from '../../core/validation.utils';
@@ -68,10 +67,6 @@ declare const google: any;
 export class RegisterPage implements OnInit {
   email=''; password=''; displayName=''; phone=''; loading=false; error=''; showPassword=false; showConfirmPassword=false; confirmPassword=''; acceptedTerms=false;
   minPasswordLength=10;
-  // DOB limits: human age allowed 1-100 years (centralized validator for reuse/scalability).
-  private readonly dobLimits = dobLimitsYears(1, 100);
-  maxDob = this.dobLimits.maxDob;
-  minDob = this.dobLimits.minDob;
   googleEnabled=false; googleChecked=false; googleClientId='';
   returnUrl='/welcome';
   constructor(private auth: AuthService, private router: Router, private ui: UiService, public lang: LanguageService, private api: ApiService, private route: ActivatedRoute) { this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/welcome';}
@@ -85,7 +80,6 @@ export class RegisterPage implements OnInit {
     const phoneNorm = phone.replace(/[\s()-]/g,'');
     const phoneOk = /^(\+251\d{9}|0[79]\d{8})$/.test(phoneNorm);
     const nameOk = /^[\p{L} ]+$/u.test(name);
-    const dob = this.dateOfBirth ? new Date(this.dateOfBirth) : null;
     if (name.length < 2) { this.error = 'Please enter your full name (at least 2 characters).'; this.ui.warn('Check your details', this.error); return; }
     if (!nameOk) { this.error = 'Name can contain letters and spaces only (no numbers or special characters).'; this.ui.warn('Check your details', this.error); return; }
     if (!emailOk) { this.error = 'Please enter a valid email address.'; this.ui.warn('Check your details', this.error); return; }
