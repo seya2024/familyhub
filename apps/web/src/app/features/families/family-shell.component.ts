@@ -16,7 +16,7 @@ import { LanguageService } from '../../core/language.service';
       <div class="row" style="gap:16px">
         <div class="post-avatar" style="width:54px;height:54px;border-radius:18px;font-size:20px">{{(family?.name||'F').slice(0,1)}}</div>
         <div>
-          <div class="row" style="gap:10px;margin-bottom:4px"><h2 style="margin:0;font-size:26px;letter-spacing:-.02em">{{family?.name || 'Family space'}}</h2><span class="badge green"><span class="dot"></span>{{family?.status || 'active'}}</span></div>
+          <div class="row" style="gap:10px;margin-bottom:4px"><h2 style="margin:0;font-size:26px;letter-spacing:-.02em">{{family?.name || lang.t('familySpace')}}</h2><span class="badge green"><span class="dot"></span>{{family?.status || 'active'}}</span></div>
           <div class="muted">{{family?.description || 'Private family space overview and management.'}}</div>
         </div>
       </div>
