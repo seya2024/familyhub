@@ -64,7 +64,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
           <div class="field"><label class="label">Display Name</label><input class="input" [(ngModel)]="displayName" placeholder="Your name"></div>
           <div class="field"><label class="label">Phone Number</label><input class="input" [(ngModel)]="phone" placeholder="+251..." type="tel"></div>
           <div class="field"><label class="label">Date Of Birth</label><app-date-input [value]="dateOfBirth" (valueChange)="dateOfBirth = $any($event)"></app-date-input></div>
-          <div class="field"><label class="label">Gender</label><select class="input" [(ngModel)]="gender"><option value="">Select gender (optional)</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option><option value="prefer_not_to_say">Prefer not to say</option></select></div>
+          <div class="field"><label class="label">Gender</label><select class="input" [(ngModel)]="gender"><option value="">Select gender (optional)</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
           <div class="field"><label class="label">Address</label><input class="input" [(ngModel)]="address" placeholder="Your address"></div>
           <div class="field"><label class="label">Bio</label><textarea class="input" rows="4" [(ngModel)]="bio" placeholder="A short note about you"></textarea></div>
           <div class="row"><button class="btn btn-primary" (click)="save()">💾 Save Changes</button><span class="badge green" *ngIf="saved"><span class="dot"></span>Saved</span></div>
@@ -125,7 +125,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
                 <td class="meta">{{m?.user?.phone || '-'}}</td>
                 <td class="meta">{{m?.user?.profile?.address || '-'}}</td>
                 <td class="meta"><app-date-text [value]="m?.user?.profile?.dateOfBirth"></app-date-text></td>
-                <td class="meta">{{m?.user?.profile?.gender || '-'}}</td>
+                <td class="meta">{{(m?.user?.profile?.gender==='male'?'Male':m?.user?.profile?.gender==='female'?'Female':m?.user?.profile?.gender) || '-'}}</td>
                 <td class="meta"><app-date-text [value]="m?.joinedAt || m?.createdAt"></app-date-text></td>
               </tr>
             </tbody>
@@ -165,7 +165,7 @@ export class ProfilePage implements OnInit {
   }
   load() {
     this.api.get<any>('/api/v1/users/me').subscribe({ next: (r) => {
-      this.me = r; this.displayName = r?.profile?.displayName || ''; this.bio = r?.profile?.bio || ''; this.phone = r?.phone || ''; this.address = r?.profile?.address || ''; this.gender = r?.profile?.gender || ''; const dob = r?.profile?.dateOfBirth; this.dateOfBirth = dob ? String(dob).slice(0,10) : '';
+      this.me = r; this.displayName = r?.profile?.displayName || ''; this.bio = r?.profile?.bio || ''; this.phone = r?.phone || ''; this.address = r?.profile?.address || ''; const g = r?.profile?.gender || ''; this.gender = g==='male' ? 'Male' : g==='female' ? 'Female' : g; const dob = r?.profile?.dateOfBirth; this.dateOfBirth = dob ? String(dob).slice(0,10) : '';
       const url = r?.profile?.avatarUrl; this.avatarUrl = url ? this.resolveUrl(url) : null;
     }, error: () => {} });
   }
