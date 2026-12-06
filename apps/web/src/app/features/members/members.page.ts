@@ -177,6 +177,13 @@ export class MembersPage implements OnInit {
   relationships: string[] = []; // loaded from lookup API
   pageLoading = true; // shows "Loading family space.." while opening
   private presenceTimer: any;
+  ageFrom(dob: any): string {
+    if (!dob) return '-';
+    const d = new Date(dob); if (isNaN(d.getTime())) return '-';
+    const now = new Date(); let age = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+    return age >= 0 ? String(age) : '-';
+  }
   constructor(private route: ActivatedRoute, private api: ApiService, private ui: UiService) {}
   ngOnInit() { this.familyId = this.route.snapshot.paramMap.get('familyId') || ''; this.load(); this.loadLookups(); this.presenceTimer = setInterval(() => this.loadMembers(), 30000); }
   ngOnDestroy() { if (this.presenceTimer) clearInterval(this.presenceTimer); }

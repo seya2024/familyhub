@@ -123,6 +123,13 @@ export class FamiliesPage implements OnInit {
   menuFamilyId: string | null = null;
   editingFamilyId: string | null = null;
   editName=''; editDescription=''; savingFamily=false;
+  ageFrom(dob: any): string {
+    if (!dob) return '-';
+    const d = new Date(dob); if (isNaN(d.getTime())) return '-';
+    const now = new Date(); let age = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+    return age >= 0 ? String(age) : '-';
+  }
   constructor(private api: ApiService, public auth: AuthService, private router: Router) {}
   ngOnInit() { if (!this.auth.isLoggedIn) { this.router.navigateByUrl('/login'); return; } this.load(); }
   load() { this.api.get<any[]>('/api/v1/families').subscribe({ next: (r) => { this.families = r as any[]; this.loadMembers(); this.loadPhotos(); }, error: () => this.router.navigateByUrl('/login') }); }

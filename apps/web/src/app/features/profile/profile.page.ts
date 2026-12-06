@@ -116,7 +116,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
         <div class="panel-head" style="margin:18px 0 14px"><div><h3 style="margin:0 0 4px;font-size:16px">Family Members</h3><div class="meta">Members from your family spaces.</div></div><span class="pill">{{familyMembers.length}} total</span></div>
         <div class="table-wrap" *ngIf="familyMembers.length; else noMembers">
           <table>
-            <thead><tr><th>SN</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Date Of Birth</th><th>Gender</th><th>Outset Date (Joined Date)</th></tr></thead>
+            <thead><tr><th>SN</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Date Of Birth</th><th>Age</th><th>Gender</th><th>Joined Date</th></tr></thead>
             <tbody>
               <tr *ngFor="let m of familyMembers; let i = index">
                 <td class="meta">{{i+1}}</td>
@@ -168,6 +168,13 @@ export class ProfilePage implements OnInit {
       this.me = r; this.displayName = r?.profile?.displayName || ''; this.bio = r?.profile?.bio || ''; this.phone = r?.phone || ''; this.address = r?.profile?.address || ''; const g = r?.profile?.gender || ''; this.gender = g==='male' ? 'Male' : g==='female' ? 'Female' : g; const dob = r?.profile?.dateOfBirth; this.dateOfBirth = dob ? String(dob).slice(0,10) : '';
       const url = r?.profile?.avatarUrl; this.avatarUrl = url ? this.resolveUrl(url) : null;
     }, error: () => {} });
+  }
+  ageFrom(dob: any): string {
+    if (!dob) return '-';
+    const d = new Date(dob); if (isNaN(d.getTime())) return '-';
+    const now = new Date(); let age = now.getFullYear() - d.getFullYear();
+    const m = now.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+    return age >= 0 ? String(age) : '-';
   }
   ageLabel(): string {
     const dob = this.dateOfBirth || this.me?.profile?.dateOfBirth;
