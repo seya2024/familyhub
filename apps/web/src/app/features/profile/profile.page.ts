@@ -34,7 +34,7 @@ import { DateTextComponent } from '../../shared/calendar/date-text.component';
           <div class="meta" style="margin-top:2px">{{me?.phone || 'No phone'}}</div>
         </div>
         <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">
-          <span class="pill">{{me?.role || 'user'}}</span>
+          <span class="pill">{{ageLabel()}}</span>
           <span class="badge green"><span class="dot"></span>{{me?.status || 'active'}}</span>
         </div>
       </div>
