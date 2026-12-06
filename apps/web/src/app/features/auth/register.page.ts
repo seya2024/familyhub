@@ -19,7 +19,7 @@ declare const google: any;
       <div>
         <div class="brand" style="margin-bottom:40px"><div class="brand-mark" style="background:rgba(255,255,255,.18);box-shadow:none">FH</div><div><div class="brand-name" style="color:#fff">FamilyHub</div><div class="brand-sub" style="color:rgba(255,255,255,.75)">Private family community</div></div></div>
         <div class="pill" style="background:rgba(255,255,255,.14);color:#fff">Platform Administration</div>
-        <h1 style="font-size:38px">Create your family’s private space to connect, share precious moments, and stay close to the people you love.</h1>
+        <h1 style="font-size:28px;line-height:1.25">Create your family's private space to connect, share precious moments, and stay close to the people you love.</h1>
         <p>Create an administrator account to manage the FamilyHub platform. Families use the mobile app.</p>
       </div>
       <div>
