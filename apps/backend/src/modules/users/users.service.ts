@@ -10,7 +10,6 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { assertHumanDob, normalizeEthiopianPhone, phoneLookupCandidates } from '../auth/utils/auth.validators';
 
 @Injectable()
-/** export class definition. */
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 

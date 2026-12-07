@@ -1,9 +1,14 @@
 /**
- * FamilyHub - apps/backend/src/common/auth/public.decorator.ts
- * Purpose: part of the FamilyHub backend/frontend application implementation.
+ * Public route decorator.
+ *
+ * Purpose:
+ * - Marks an endpoint as publicly accessible (no JWT required).
+ * - Used together with JwtAuthGuard, which skips auth when this metadata is present.
  */
 import { SetMetadata } from '@nestjs/common';
-/** export const definition. */
+
+/** Metadata key read by JwtAuthGuard to detect public endpoints. */
 export const IS_PUBLIC_KEY = 'isPublic';
-/** export const definition. */
+
+/** Apply to controller/method to bypass global JWT authentication. */
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);

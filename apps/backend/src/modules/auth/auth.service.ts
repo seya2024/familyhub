@@ -1,6 +1,9 @@
 /**
- * FamilyHub - apps/backend/src/modules/auth/auth.service.ts
- * Purpose: part of the FamilyHub backend/frontend application implementation.
+ * Auth service.
+ *
+ * Handles registration, login, token refresh, logout, and Google sign-in.
+ * Passwords are hashed with Argon2id. Refresh tokens are random, stored hashed,
+ * and rotated on each refresh.
  */
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -13,7 +16,6 @@ import { assertHumanDob, normalizeEmail, normalizeEthiopianPhone, phoneLookupCan
 type SessionMeta = { ip?: string; userAgent?: string; deviceName?: string };
 
 @Injectable()
-/** export class definition. */
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
@@ -21,7 +23,7 @@ export class AuthService {
     private readonly config: ConfigService,
   ) {}
 
-  /** Normalize Ethiopian phone formats (09..., 07..., +251...) for consistent storage/lookup. */
+  // Normalize phone numbers so we store/compare them consistently.
   private normalizePhone(raw?: string | null) {
     const v = (raw || '').trim().replace(/[\s()-]/g, '');
     if (!v) return null;
@@ -40,18 +42,24 @@ export class AuthService {
     return [...out];
   }
 
-  /** Handles this operation. */
-  async register(dto: { email: string; password: string; displayName: string; phone: string; dateOfBirth?: string }, meta: SessionMeta) {
+  /** Register a new user, validate inputs, and create the first session. */
+  async register(dto: { email: string; password: string; displayName: string; phone: string; dateOfBirth?: string; notRobot?: boolean }, meta: SessionMeta) {
     const email = dto.email.toLowerCase().trim();
     const existing = await this.prisma.user.findUnique({ where: { email } });
     if (existing) throw new BadRequestException('Email already in use');
+
+    // Hash password before saving (never store plain text).
     const passwordHash = await argon2.hash(dto.password);
     const phone = this.normalizePhone(dto.phone);
+    // DOB is optional on signup; if provided, validate age/range.
     const dob = dto.dateOfBirth ? assertHumanDob(dto.dateOfBirth, 1, 100) : null;
+
+    // Prevent duplicate accounts with the same phone number.
     if (phone) {
       const existingPhone = await this.prisma.user.findFirst({ where: { phone: { in: this.phoneLookupCandidates(phone) } } });
       if (existingPhone) throw new BadRequestException('Phone number already in use');
     }
+
     const user = await this.prisma.user.create({
       data: {
         email,
@@ -61,45 +69,58 @@ export class AuthService {
       },
       include: { profile: true },
     });
+
     const safe = user!;
     const tokens = await this.issueTokens(safe.id, safe.email, safe.isPlatformAdmin, meta);
     return { user: this.safeUser(safe), ...tokens };
   }
 
-  /** Handles this operation. */
+  /** Sign in with email/phone and password, then issue tokens. */
   async login(dto: { email: string; password: string }, meta: SessionMeta) {
     const identifier = (dto.email || '').trim();
     const isEmail = identifier.includes('@');
+    // Allow login by email or phone.
     const user = isEmail
       ? await this.prisma.user.findUnique({ where: { email: identifier.toLowerCase() }, include: { profile: true } })
       : await this.prisma.user.findFirst({ where: { phone: { in: this.phoneLookupCandidates(identifier) } }, include: { profile: true } });
+
+    // Keep error generic to avoid account enumeration.
     if (!user || user.deletedAt || user.status !== 'active') throw new UnauthorizedException('Invalid credentials');
+
     const ok = await argon2.verify(user.passwordHash, dto.password).catch(() => false);
     if (!ok) throw new UnauthorizedException('Invalid credentials');
+
+    // Track basic activity timestamps.
     await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date(), lastActiveAt: new Date() } });
     const tokens = await this.issueTokens(user.id, user.email, user.isPlatformAdmin, meta);
     return { user: this.safeUser(user), ...tokens };
   }
 
-  /** Handles this operation. */
+  /** Validate the refresh session, rotate it, and issue new tokens. */
   async refresh(rawRefreshToken: string | undefined, meta: SessionMeta) {
     if (!rawRefreshToken) throw new UnauthorizedException('Missing refresh token');
+
+    // We only store a hash of the refresh token in DB.
     const tokenHash = this.hashToken(rawRefreshToken);
     const session = await this.prisma.userSession.findUnique({ where: { refreshTokenHash: tokenHash }, include: { user: { include: { profile: true } } } });
+
+    // Missing, revoked, or expired session means the token is not usable.
     if (!session || session.revokedAt || session.expiresAt < new Date()) {
-      // reuse detection: if a revoked token is reused, revoke family
+      // If a revoked token is reused, revoke the whole token family.
       if (session?.revokedAt) {
         await this.prisma.userSession.updateMany({ where: { tokenFamilyId: session.tokenFamilyId, revokedAt: null }, data: { revokedAt: new Date() } });
       }
       throw new UnauthorizedException('Invalid refresh token');
     }
+
+    // Rotate: revoke current session, then issue a new one in the same family.
     await this.prisma.userSession.update({ where: { id: session.id }, data: { revokedAt: new Date() } });
     const tokens = await this.issueTokens(session.user.id, session.user.email, session.user.isPlatformAdmin, meta, session.tokenFamilyId);
     await this.prisma.userSession.update({ where: { refreshTokenHash: this.hashToken(tokens.refreshToken) }, data: { replacedBySessionId: undefined } }).catch(() => undefined);
     return { user: this.safeUser(session.user), ...tokens };
   }
 
-  /** Handles this operation. */
+  /** Revoke the refresh session (logout). */
   async logout(rawRefreshToken: string | undefined) {
     if (!rawRefreshToken) return { success: true };
     const tokenHash = this.hashToken(rawRefreshToken);
@@ -107,7 +128,7 @@ export class AuthService {
     return { success: true };
   }
 
-  /** Handles this operation. */
+  /** Get the current user record for the session. */
   async me(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId }, include: { profile: true } });
     if (!user) throw new UnauthorizedException();

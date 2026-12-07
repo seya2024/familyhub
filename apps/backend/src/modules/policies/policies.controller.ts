@@ -39,26 +39,26 @@ export class PoliciesController {
 
   // Admin (Phase 1 baseline)
   @Get('admin/policies')
-  adminList() { return this.policies.adminList(); }
+  adminList(@CurrentUser() user: AuthUser) { return this.policies.adminList(user.userId); }
 
   @Get('admin/policies/acceptance-report')
-  adminReport() { return this.policies.acceptanceReport(); }
+  adminReport(@CurrentUser() user: AuthUser) { return this.policies.acceptanceReport(user.userId); }
 
   @Get('admin/policies/:id')
-  adminGet(@Param('id') id: string) { return this.policies.adminGet(id); }
+  adminGet(@CurrentUser() user: AuthUser, @Param('id') id: string) { return this.policies.adminGet(user.userId, id); }
 
   @Post('admin/policies')
-  create(@Body() body: any) { return this.policies.createPolicy(body); }
+  create(@CurrentUser() user: AuthUser, @Body() body: any) { return this.policies.createPolicy(user.userId, body); }
 
   @Patch('admin/policies/:id')
-  update(@Param('id') id: string, @Body() body: any) { return this.policies.updatePolicy(id, body); }
+  update(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: any) { return this.policies.updatePolicy(user.userId, id, body); }
 
   @Post('admin/policies/:id/versions')
-  createVersion(@Param('id') id: string, @CurrentUser() user: AuthUser, @Body() body: any) { return this.policies.createVersion(id, body, user.userId); }
+  createVersion(@Param('id') id: string, @CurrentUser() user: AuthUser, @Body() body: any) { return this.policies.createVersion(user.userId, id, body); }
 
   @Post('admin/policies/:id/publish')
-  publish(@Param('id') id: string, @Body() body: { versionId: string }) { return this.policies.publishVersion(id, body.versionId); }
+  publish(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() body: { versionId: string }) { return this.policies.publishVersion(user.userId, id, body.versionId); }
 
   @Get('admin/policies/:id/acceptance-report')
-  adminPolicyReport(@Param('id') id: string) { return this.policies.acceptanceReport(); }
+  adminPolicyReport(@CurrentUser() user: AuthUser) { return this.policies.acceptanceReport(user.userId); }
 }

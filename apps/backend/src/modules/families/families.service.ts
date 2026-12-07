@@ -2,7 +2,7 @@
  * FamilyHub - apps/backend/src/modules/families/families.service.ts
  * Purpose: part of the FamilyHub backend/frontend application implementation.
  */
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { MembershipRole, MembershipStatus } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { MembershipsService } from '../memberships/memberships.service';

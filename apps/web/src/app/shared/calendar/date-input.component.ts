@@ -1,7 +1,12 @@
+/** Reusable date input that supports Ethiopian/Gregorian display while saving Gregorian ISO values. */
 import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+/** Reusable date input that supports Ethiopian/Gregorian display while saving Gregorian ISO values. */
 import { CommonModule } from '@angular/common';
+/** Reusable date input that supports Ethiopian/Gregorian display while saving Gregorian ISO values. */
 import { FormsModule } from '@angular/forms';
+/** Reusable date input that supports Ethiopian/Gregorian display while saving Gregorian ISO values. */
 import { CalendarConfigService } from './calendar-config.service';
+/** Reusable date input that supports Ethiopian/Gregorian display while saving Gregorian ISO values. */
 import { ETH_MONTHS_AM, ethMonthDays, ethToIso, gregToEth, isoToEth, todayEth } from './ethiopian-calendar';
 
 /**

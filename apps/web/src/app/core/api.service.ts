@@ -2,6 +2,7 @@
  * FamilyHub - apps/web/src/app/core/api.service.ts
  * Purpose: part of the FamilyHub backend/frontend application implementation.
  */
+/** Simple API wrapper around HttpClient so feature pages stay clean. */
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 

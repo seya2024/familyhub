@@ -1,6 +1,8 @@
 /**
- * FamilyHub - apps/backend/src/modules/invitations/invitations.service.ts
- * Purpose: part of the FamilyHub backend/frontend application implementation.
+ * Invitations service.
+ *
+ * Handles invite creation, preview, acceptance, and invite management.
+ * Tokens are stored as hashes (never plain text) for safety.
  */
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash, randomBytes } from 'crypto';
@@ -9,11 +11,10 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { MembershipsService } from '../memberships/memberships.service';
 
 @Injectable()
-/** export class definition. */
 export class InvitationsService {
   constructor(private readonly prisma: PrismaService, private readonly memberships: MembershipsService) {}
 
-  /** Creates a family invitation with optional relationship label. */
+  // Normalize phone values so invite matching works across common formats.
   private normalizePhone(raw?: string | null) {
     const v = (raw || '').trim().replace(/[\s()-]/g, '');
     if (!v) return null;
@@ -78,7 +79,7 @@ export class InvitationsService {
     return this.prisma.familyInvitation.findMany({ where: { familyId }, orderBy: { createdAt: 'desc' } });
   }
 
-  /** Preview invitation by token (public). */
+  /** Show invite details for the landing page (public, token-based). */
   async preview(token: string) {
     const tokenHash = createHash('sha256').update(token).digest('hex');
     const invitation = await this.prisma.familyInvitation.findUnique({ where: { tokenHash }, include: { family: { select: { id: true, name: true } } } });
@@ -96,7 +97,7 @@ export class InvitationsService {
     };
   }
 
-  /** Accept invitation by token. */
+  /** Accept an invite and add the user to the family (after checks). */
   async accept(token: string, userId: string) {
     const tokenHash = createHash('sha256').update(token).digest('hex');
     const invitation = await this.prisma.familyInvitation.findUnique({ where: { tokenHash } });
@@ -121,10 +122,10 @@ export class InvitationsService {
       await tx.familyInvitation.update({ where: { id: invitation.id }, data: { status: InvitationStatus.accepted, acceptedAt: new Date(), respondedAt: new Date(), targetUserId: userId } });
       const existing = await tx.familyMembership.findUnique({ where: { familyId_userId: { familyId: invitation.familyId, userId } } });
       if (existing) {
-        return tx.familyMembership.update({ where: { id: existing.id }, data: { status: MembershipStatus.pending_approval, role: invitation.role, relationship: (invitation as any).relationship ?? existing.relationship } });
+        return tx.familyMembership.update({ where: { id: existing.id }, data: { status: MembershipStatus.active, role: invitation.role, relationship: (invitation as any).relationship ?? existing.relationship, joinedAt: existing.joinedAt ?? new Date() } });
       }
       return tx.familyMembership.create({
-        data: { familyId: invitation.familyId, userId, role: invitation.role, status: MembershipStatus.pending_approval, invitedByMembershipId: invitation.invitedByMembershipId, relationship: (invitation as any).relationship ?? null },
+        data: { familyId: invitation.familyId, userId, role: invitation.role, status: MembershipStatus.active, joinedAt: new Date(), invitedByMembershipId: invitation.invitedByMembershipId, relationship: (invitation as any).relationship ?? null },
       });
     });
   }
@@ -153,7 +154,7 @@ export class InvitationsService {
     await this.memberships.requireRole(familyId, actorUserId, [MembershipRole.owner, MembershipRole.admin, MembershipRole.moderator]);
     const invite = await this.prisma.familyInvitation.findFirst({ where: { id: invitationId, familyId } });
     if (!invite) throw new NotFoundException('Invitation not found');
-    return this.prisma.familyInvitation.update({ where: { id: invitationId }, data: { status: 'revoked' as any } });
+    return this.prisma.familyInvitation.update({ where: { id: invitationId }, data: { status: InvitationStatus.revoked } });
   }
 
   /** Resends an invitation with a fresh token. */

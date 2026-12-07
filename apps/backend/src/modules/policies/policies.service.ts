@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -18,6 +18,12 @@ const SEED: SeedPolicy[] = [
 @Injectable()
 export class PoliciesService {
   constructor(private readonly prisma: PrismaService) {}
+
+  // Admin policy actions are restricted to platform admins.
+  private async assertPlatformAdmin(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { id: true, isPlatformAdmin: true } });
+    if (!user?.isPlatformAdmin) throw new ForbiddenException('Platform admin required');
+  }
 
   private readDoc(file: string, title: string) {
     const candidates = [
@@ -92,7 +98,8 @@ export class PoliciesService {
     return { required: policies.map((p:any)=>({key:p.key,title:p.title,version:p.version})), accepted: acceptances, outstanding: outstanding.map((p:any)=>({key:p.key,title:p.title,version:p.version})), complete: outstanding.length===0 };
   }
 
-  async acceptanceReport() {
+  async acceptanceReport(actorUserId: string) {
+    await this.assertPlatformAdmin(actorUserId);
     await this.ensureSeeded();
     const policies = await (this.prisma as any).policy.findMany({ include: { versions: { orderBy: { createdAt: 'desc' } } }, orderBy: { createdAt: 'asc' } });
     const rows = await (this.prisma as any).policyAcceptance.groupBy({ by: ['policyVersionId'], _count: { _all: true } });
@@ -104,18 +111,23 @@ export class PoliciesService {
   }
 
   // Phase 1 admin operations (minimal)
-  async createPolicy(dto:any) {
+  async createPolicy(actorUserId: string, dto:any) {
+    await this.assertPlatformAdmin(actorUserId);
     return (this.prisma as any).policy.create({ data: { code:dto.code, title:dto.title, description:dto.description||null, category:dto.category||'general', isActive: dto.isActive ?? true } });
   }
-  async updatePolicy(id:string, dto:any) {
+  async updatePolicy(actorUserId: string, id:string, dto:any) {
+    await this.assertPlatformAdmin(actorUserId);
     return (this.prisma as any).policy.update({ where:{id}, data:{ title:dto.title ?? undefined, description:dto.description ?? undefined, category:dto.category ?? undefined, isActive:dto.isActive ?? undefined } });
   }
-  async createVersion(policyId:string, dto:any, userId:string) {
+  async createVersion(actorUserId: string, policyId:string, dto:any) {
+    await this.assertPlatformAdmin(actorUserId);
+    const userId = actorUserId;
     const p = await (this.prisma as any).policy.findUnique({ where:{id:policyId} });
     if(!p) throw new NotFoundException('Policy not found');
     return (this.prisma as any).policyVersion.create({ data:{ policyId, version:dto.version, content:dto.content, effectiveAt:dto.effectiveAt?new Date(dto.effectiveAt):null, requiresReacceptance:dto.requiresReacceptance ?? true, status:'draft', createdBy:userId } });
   }
-  async publishVersion(policyId:string, versionId:string) {
+  async publishVersion(actorUserId: string, policyId:string, versionId:string) {
+    await this.assertPlatformAdmin(actorUserId);
     const v = await (this.prisma as any).policyVersion.findUnique({ where:{id:versionId} });
     if(!v || v.policyId !== policyId) throw new NotFoundException('Policy version not found');
     if(v.status === 'published') return v;
@@ -123,6 +135,12 @@ export class PoliciesService {
     await (this.prisma as any).policyVersion.updateMany({ where:{ policyId, status:'published' }, data:{ status:'archived' } });
     return (this.prisma as any).policyVersion.update({ where:{id:versionId}, data:{ status:'published', publishedAt:new Date(), effectiveAt: v.effectiveAt || new Date() } });
   }
-  async adminList() { await this.ensureSeeded(); return (this.prisma as any).policy.findMany({ include:{ versions:{ orderBy:{ createdAt:'desc' } } }, orderBy:{ createdAt:'asc' } }); }
-  async adminGet(id:string) { return (this.prisma as any).policy.findUnique({ where:{id}, include:{ versions:{ orderBy:{ createdAt:'desc' } } } }); }
+  async adminList(actorUserId: string) {
+    await this.assertPlatformAdmin(actorUserId);
+    await this.ensureSeeded();
+    return (this.prisma as any).policy.findMany({ include:{ versions:{ orderBy:{ createdAt:'desc' } } }, orderBy:{ createdAt:'asc' } }); }
+  async adminGet(actorUserId: string, id:string) {
+    await this.assertPlatformAdmin(actorUserId);
+    return (this.prisma as any).policy.findUnique({ where:{id}, include:{ versions:{ orderBy:{ createdAt:'desc' } } } });
+  }
 }

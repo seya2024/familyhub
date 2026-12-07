@@ -1,8 +1,10 @@
 /**
- * FamilyHub - apps/backend/src/modules/auth/auth.controller.ts
- * Purpose: part of the FamilyHub backend/frontend application implementation.
+ * Auth endpoints.
+ *
+ * Handles account registration/login, token refresh, logout, Google sign-in,
+ * and the current-user check. Refresh tokens are kept in an HttpOnly cookie.
  */
-import { Body, Controller, Get, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req, Res, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Public } from '../../common/auth/public.decorator';
 import { CurrentUser } from '../../common/auth/current-user.decorator';
@@ -11,13 +13,12 @@ import { AuthService } from './auth.service';
 import { GoogleAuthDto, LoginDto, RefreshDto, RegisterDto } from './dto/auth.dto';
 
 @Controller('auth')
-/** export class definition. */
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Public()
   @Post('register')
-  /** Handles this operation. */
+  /** Create a new account and start a session. */
   async register(@Body() dto: RegisterDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const result = await this.auth.register(dto, this.meta(req));
     this.setRefreshCookie(res, result.refreshToken);
@@ -26,7 +27,7 @@ export class AuthController {
 
   @Public()
   @Post('login')
-  /** Handles this operation. */
+  /** Sign in with email/phone + password. */
   async login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const result = await this.auth.login(dto, this.meta(req));
     this.setRefreshCookie(res, result.refreshToken);
@@ -35,8 +36,9 @@ export class AuthController {
 
   @Public()
   @Post('refresh')
-  /** Handles this operation. */
+  /** Rotate the refresh token and return a fresh access token. */
   async refresh(@Body() body: RefreshDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    // Prefer the cookie; fall back to body for non-browser clients.
     const token = req.cookies?.[this.cookieName()] ?? body.refreshToken;
     const result = await this.auth.refresh(token, this.meta(req));
     this.setRefreshCookie(res, result.refreshToken);
@@ -44,7 +46,7 @@ export class AuthController {
   }
 
   @Post('logout')
-  /** Handles this operation. */
+  /** Revoke the current refresh session and clear the cookie. */
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const token = req.cookies?.[this.cookieName()];
     await this.auth.logout(token);
@@ -54,14 +56,14 @@ export class AuthController {
 
   @Public()
   @Get('google/config')
-  /** Public Google client config (client ID is not a secret). */
+  /** Expose Google sign-in config for the web app (client ID is public). */
   googleConfig() {
     return { clientId: process.env.GOOGLE_CLIENT_ID || '', enabled: !!process.env.GOOGLE_CLIENT_ID };
   }
 
   @Public()
   @Post('google')
-  /** Sign in or sign up with Google (ID token). */
+  /** Sign in (or create account) using a Google ID token. */
   async google(@Body() dto: GoogleAuthDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const result = await this.auth.googleLogin(dto, this.meta(req));
     this.setRefreshCookie(res, result.refreshToken);
@@ -69,12 +71,13 @@ export class AuthController {
   }
 
   @Get('me')
-  /** Handles this operation. */
+  /** Return the currently authenticated user. */
   async me(@CurrentUser() user: AuthUser) {
     if (!user?.userId) throw new UnauthorizedException();
     return this.auth.me(user.userId);
   }
 
+  // Small request metadata used for session tracking.
   private meta(req: Request) {
     return { ip: req.ip, userAgent: req.headers['user-agent'], deviceName: undefined };
   }
@@ -83,6 +86,7 @@ export class AuthController {
     return process.env.REFRESH_COOKIE_NAME ?? 'fh_refresh';
   }
 
+  // Keep refresh token out of JS-accessible storage.
   private setRefreshCookie(res: Response, token: string) {
     const secure = (process.env.REFRESH_COOKIE_SECURE ?? 'false') === 'true';
     res.cookie(this.cookieName(), token, {

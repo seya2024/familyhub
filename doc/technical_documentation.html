@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FamilyHub — Advanced Technical Documentation</title>
+<style>
+:root{--bg:#f5f7fb;--bg2:#eef3f9;--card:#fff;--text:#1f2a37;--muted:#6b7280;--line:#e6ebf2;--primary:#1f6feb;--nav:#0f1f35;--ok:#0f9f6e;--warn:#b7791f;--bad:#dc2626;}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:'Inter','Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:#1f5fbf}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.sidebar{background:linear-gradient(180deg,#0f1f35 0%,#132a47 100%);color:#eaf2ff;padding:20px 14px 22px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid rgba(255,255,255,.06)}
+.brand{display:flex;gap:12px;align-items:center;padding:8px 8px 14px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:14px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#4ea1ff,#1f6feb);display:grid;place-items:center;font-weight:800;color:#fff}
+.brand h1{margin:0;font-size:18px;line-height:1.2}.brand p{margin:2px 0 0;font-size:11px;color:#b9cbe3}
+.search{margin:10px 0 14px}.search input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;outline:none}
+.search input::placeholder{color:#b8c9de}
+.nav-group{margin:12px 0}.nav-group-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9fb4d1;padding:8px 10px;font-weight:700}
+.nav a{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin:2px 0;border-radius:10px;color:#dbe8f8;text-decoration:none;font-size:12.5px;border:1px solid transparent}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.active{background:rgba(79,152,255,.18);border-color:rgba(79,152,255,.35);color:#fff}
+.nav .n{min-width:20px;color:#9ec1ff;font-weight:700}
+.side-foot{margin-top:18px;padding:12px 10px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;color:#b7c9df}
+.main{min-width:0}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,249,252,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.topbar .title{font-size:13px;color:var(--muted)} .topbar .actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:#244b7a;padding:8px 12px;border-radius:10px;font-size:12px;cursor:pointer;text-decoration:none}
+.content{padding:24px 22px 60px;max-width:100%;width:100%}
+.hero{background:linear-gradient(135deg,#12386d 0%,#1f6feb 55%,#4b93f0 100%);color:#fff;border-radius:24px;padding:36px 32px;margin-bottom:22px;box-shadow:0 18px 40px rgba(18,56,109,.22);scroll-margin-top:76px;position:relative;overflow:hidden}
+.hero h2{margin:0 0 8px;font-size:34px}.hero p{margin:0;max-width:1200px;opacity:.96}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:6px 10px;border-radius:999px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(15,23,42,.05);padding:28px;margin-bottom:20px;width:100%;scroll-margin-top:76px}
+.card h2{margin:0 0 10px;font-size:26px;color:#173b72;letter-spacing:-.01em}.card h3{margin:18px 0 8px;font-size:16px;color:#244b7a}
+p,li,td,th{font-size:13.5px} .muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdff}.kpi .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.kpi .val{font-size:17px;font-weight:700;margin-top:4px;color:#183b73}
+code{background:#f3f6fa;border:1px solid #e7ecf2;border-radius:6px;padding:1px 6px;font-size:12px}
+pre{background:#0f172a;color:#e5eefc;padding:14px;border-radius:12px;overflow:auto;font-size:12px;line-height:1.55;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px} th,td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left} th{background:#f6f9fd;color:#183b73}
+ul{margin:8px 0 8px 20px}
+.callout{border-left:4px solid var(--primary);background:#f5f9ff;padding:12px 14px;border-radius:8px;margin:12px 0}
+.warn{border-left-color:var(--warn);background:#fffaf0}.danger{border-left-color:var(--bad);background:#fff7f7}.ok{border-left-color:var(--ok);background:#f3fbf8}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}.g{background:#ecfdf5;color:#166534}.y{background:#fff8e7;color:#8a5a00}.r{background:#fef2f2;color:#b91c1c}.b{background:#eef4ff;color:#1f6feb}.gr{background:#f3f4f6;color:#4b5563}
+.section-tag{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.api-method{display:inline-block;min-width:52px;text-align:center;font-size:11px;font-weight:800;border-radius:6px;padding:3px 6px;color:#fff}
+.get{background:#2f80ed}.post{background:#0f9f6e}.patch{background:#b7791f}.delete{background:#dc2626}.put{background:#7c3aed}
+.footer{margin-top:20px;color:var(--muted);font-size:12px;text-align:center}
+#topBtn{position:fixed;right:18px;bottom:18px;border:none;background:#1f6feb;color:#fff;padding:10px 12px;border-radius:10px;cursor:pointer;box-shadow:0 8px 20px rgba(31,111,235,.25);display:none;z-index:50}
+.img-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;margin:12px 0}.img-wrap img{display:block;width:100%;height:auto}.img-cap{padding:10px 12px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);background:#fafcff}
+.erd{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+.entity{border:1px solid #dbe7f7;border-radius:12px;overflow:hidden;background:#fff}
+.entity h4{margin:0;padding:10px 12px;background:#eef5ff;color:#183b73;font-size:13px;border-bottom:1px solid #dbe7f7}
+.entity ul{margin:0;padding:8px 12px 10px 28px}.entity li{font-size:12px;padding:2px 0}
+@media (max-width:1100px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.grid2,.grid3,.grid4{grid-template-columns:1fr}.topbar{position:static}}
+@media print{.sidebar,.topbar,#topBtn{display:none!important}.app{grid-template-columns:1fr}.card,.hero{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">FH</div><div><h1>FamilyHub</h1><p>Advanced Technical Documentation</p></div></div>
+    <div class="search"><input id="navSearch" type="search" placeholder="Search sections..." oninput="filterNav()"/></div>
+    <nav class="nav" id="nav">
+      <div class="nav-group" data-group><div class="nav-group-title">Foundation</div>
+        <a href="#scope" data-nav><span class="n">1</span><span>Documentation Scope</span></a>
+        <a href="#overview" data-nav><span class="n">2</span><span>Overview & Objective</span></a>
+        <a href="#architecture" data-nav><span class="n">3</span><span>System Architecture</span></a>
+        <a href="#stack" data-nav><span class="n">4</span><span>Tech Stack</span></a>
+      </div>
+      <div class="nav-group" data-group><div class="nav-group-title">Requirements & Design</div>
+        <a href="#requirements" data-nav><span class="n">5</span><span>Requirements (SRS)</span></a>
+        <a href="#structure" data-nav><span class="n">6</span><span>Repository Structure</span></a>
+        <a href="#modules" data-nav><span class="n">7</span><span>Module Documentation</span></a>
+      </div>
+      <div class="nav-group" data-group><div class="nav-group-title">Data & API</div>
+        <a href="#database" data-nav><span class="n">8</span><span>ER Diagram & DB Relations</span></a>
+        <a href="#api" data-nav><span class="n">9</span><span>API Endpoints (One by One)</span></a>
+      </div>
+      <div class="nav-group" data-group><div class="nav-group-title">Core Flows</div>
+        <a href="#auth" data-nav><span class="n">10</span><span>Auth & Authorization</span></a>
+        <a href="#invites" data-nav><span class="n">11</span><span>Invitation Flow</span></a>
+        <a href="#config" data-nav><span class="n">12</span><span>System Configuration</span></a>
+        <a href="#subscription" data-nav><span class="n">13</span><span>Subscriptions</span></a>
+        <a href="#realtime" data-nav><span class="n">14</span><span>Realtime & Chat</span></a>
+        <a href="#calendar" data-nav><span class="n">15</span><span>EC/GC Calendar</span></a>
+      </div>
+      <div class="nav-group" data-group><div class="nav-group-title">Operations</div>
+        <a href="#installation" data-nav><span class="n">16</span><span>Installation & Configuration</span></a>
+        <a href="#deployment" data-nav><span class="n">17</span><span>Deployment Guide</span></a>
+        <a href="#security" data-nav><span class="n">18</span><span>Security Documentation</span></a>
+        <a href="#testing" data-nav><span class="n">19</span><span>Testing Documentation</span></a>
+        <a href="#ops" data-nav><span class="n">20</span><span>Backup, Recovery & Maintenance</span></a>
+        <a href="#gaps" data-nav><span class="n">21</span><span>Gaps & Roadmap</span></a>
+      </div>
+    </nav>
+    <div class="side-foot"><div><strong>Scope:</strong> Web + Backend (Mobile pending)</div><div><strong>API base:</strong> /api/v1</div><div><strong>Updated:</strong> 2026-12-06</div></div>
+  </aside>
+  <div class="main">
+    <div class="topbar"><div class="title">FamilyHub / doc / technical_documentation.html</div><div class="actions"><a class="btn" href="#overview">Top</a><button class="btn" onclick="window.print()">Print / Save PDF</button></div></div>
+    <div class="content">
+      <section class="hero" id="top"><div class="section-tag" style="color:#d7e8ff">Technical Reference</div><h2>FamilyHub — Advanced Technical Documentation</h2>
+      <p>FamilyHub is built to give families a private, trusted place to stay connected. This document brings together the technical details behind that experience—how the system is structured, how data flows, how security is handled, and how teams can install, deploy, maintain, and hand it over with confidence.</p>
+      <div class="meta"><span class="pill">Web + Backend</span><span class="pill">Mobile: React Native (Pending)</span><span class="pill">NestJS / Angular / TypeScript</span><span class="pill">PostgreSQL + Prisma</span><span class="pill">JWT + Refresh Sessions</span><span class="pill">Socket.IO</span></div></section>
+
+      <section id="scope" class="card">
+        <h2>1. Technical Documentation Scope</h2>
+        <p>This section maps the full documentation set for the project. It’s meant to make review easy—so stakeholders can quickly see what is covered and where to find it.</p>
+        <table><tr><th>#</th><th>Document Area</th><th>Purpose</th><th>Covered In</th></tr>
+          <tr><td>1</td><td>System Overview</td><td>System purpose, objectives, features and boundaries</td><td>Section 2</td></tr>
+          <tr><td>2</td><td>System Architecture</td><td>Architecture, components, layers and interactions</td><td>Section 3</td></tr>
+          <tr><td>3</td><td>Software Requirements Specification (SRS)</td><td>Functional and non-functional requirements</td><td>Section 5</td></tr>
+          <tr><td>4</td><td>Database Design Document</td><td>ERD, tables, relationships, constraints and indexes</td><td>Section 8</td></tr>
+          <tr><td>5</td><td>API Documentation</td><td>Endpoints, authentication, requests and responses</td><td>Section 9</td></tr>
+          <tr><td>6</td><td>Module Documentation</td><td>Modules, features, workflows and dependencies</td><td>Section 7</td></tr>
+          <tr><td>7</td><td>Security Documentation</td><td>Authentication, authorization, encryption and audit logs</td><td>Sections 10, 18</td></tr>
+          <tr><td>8</td><td>Installation & Configuration Guide</td><td>Prerequisites, installation and environment configuration</td><td>Section 16</td></tr>
+          <tr><td>9</td><td>Deployment Guide</td><td>Production deployment, server configuration and release process</td><td>Section 17</td></tr>
+          <tr><td>10</td><td>User Administration Guide</td><td>Users, roles, permissions and system configuration</td><td>Sections 7, 10, 12</td></tr>
+          <tr><td>11</td><td>Backup & Recovery Plan</td><td>Backup schedules, restoration and disaster recovery</td><td>Section 20</td></tr>
+          <tr><td>12</td><td>Testing Documentation</td><td>Test cases, results, coverage and defect tracking</td><td>Section 19</td></tr>
+          <tr><td>13</td><td>Maintenance Guide</td><td>Monitoring, troubleshooting, upgrades and maintenance</td><td>Section 20</td></tr>
+          <tr><td>14</td><td>Operations & Support Document</td><td>Operational responsibilities, maintenance, and support readiness</td><td>Section 20</td></tr>
+        </table>
+      </section>
+
+      <section id="overview" class="card">
+        <h2>2. System Overview & Objective</h2>
+        <h3>Objective</h3>
+        <p>FamilyHub’s goal is simple: help families stay close in a space that feels personal, safe, and private. The platform is designed to support everyday connection—sharing moments, planning together, and communicating—without exposing family life to the public internet.</p>
+        <div class="grid4">
+          <div class="kpi"><div class="label">Platform</div><div class="val">Private Family Social System</div></div>
+          <div class="kpi"><div class="label">Delivery</div><div class="val">Web + Backend (Mobile Pending)</div></div>
+          <div class="kpi"><div class="label">Architecture</div><div class="val">Modular Monolith (DDD)</div></div>
+          <div class="kpi"><div class="label">API Base</div><div class="val">/api/v1</div></div>
+        </div>
+        <h3>Core Features</h3>
+        <ul>
+          <li>Private family spaces (no public discovery), invitation-only access.</li>
+          <li>Member management, roles, invitations (email/phone target, token link).</li>
+          <li>Family feed, comments/reactions, memories, albums/media, events.</li>
+          <li>Private/group chat with realtime messaging, typing indicator, photo sharing.</li>
+          <li>Profile management (name, phone, DOB, address, gender, avatar) and age calculation.</li>
+          <li>System Configuration (admin, DB-backed) and Subscription Management (standalone).</li>
+          <li>Policy center/acceptance baseline and admin management screens.</li>
+          <li>EC/GC calendar support (configurable, Gregorian storage).</li>
+        </ul>
+        <h3>Boundaries</h3>
+        <ul>
+          <li><strong>In scope now:</strong> Web application + NestJS backend + PostgreSQL/Prisma + realtime chat.</li>
+          <li><strong>Pending:</strong> Mobile app (React Native), real payment gateway/webhook/refund integration, full i18n coverage, cross-module enforcement hooks.</li>
+        </ul>
+      </section>
+
+      <section id="architecture" class="card">
+        <h2>3. System Architecture</h2>
+        <p>FamilyHub is built as a modular monolith to keep development fast and the codebase well-organized. The backend provides REST APIs and realtime events, the web app delivers the user experience, and PostgreSQL keeps data consistent and secure. Where needed, Redis/BullMQ can support background work.</p>
+        <div class="img-wrap">
+          <img src="Architecture.png" alt="FamilyHub System Architecture Diagram"/>
+          <div class="img-cap">System architecture diagram (high-visibility color-coded view). Source: <code>doc/Architecture.png</code>.</div>
+        </div>
+        <div class="grid2">
+          <div><h3>Layers / Components</h3><ul>
+            <li><strong>Presentation:</strong> Angular web UI (feature pages, shared components).</li>
+            <li><strong>API Layer:</strong> NestJS controllers, guards, interceptors, DTO validation.</li>
+            <li><strong>Domain/Service Layer:</strong> module services (auth, families, invitations, chat, config, subscriptions, etc.).</li>
+            <li><strong>Data Layer:</strong> Prisma ORM + PostgreSQL schema.</li>
+            <li><strong>Realtime:</strong> Socket.IO gateway for messaging/typing/presence.</li>
+            <li><strong>Storage:</strong> uploads (avatars/media) served via backend/nginx proxy.</li>
+          </ul></div>
+          <div><h3>Interaction Flow</h3><pre>Browser (Angular SPA)
+  |-- HTTPS REST /api/v1 --> NestJS API --> Prisma --> PostgreSQL
+  |-- Socket.IO -----------> Messaging Gateway
+  |-- /uploads -------------> Static/media serving
+
+Nginx (prod): serves web build and proxies /api + /uploads to backend.
+Auth: JWT access token + rotating refresh token (HttpOnly cookie).</pre></div>
+        </div>
+      </section>
+
+      <section id="stack" class="card">
+        <h2>4. Used Tech Stack</h2>
+        <table>
+          <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+          <tr><td>Backend</td><td>NestJS, TypeScript, Node.js</td><td>Modular REST API, guards, services, realtime gateway</td></tr>
+          <tr><td>Frontend (Web)</td><td>Angular, TypeScript, HTML/CSS</td><td>SPA web interface</td></tr>
+          <tr><td>Mobile</td><td>React Native</td><td><span class="badge y">Pending / Planned</span> (not implemented now)</td></tr>
+          <tr><td>Database</td><td>PostgreSQL</td><td>Relational data storage</td></tr>
+          <tr><td>ORM</td><td>Prisma</td><td>Schema, migrations/db push, typed DB access</td></tr>
+          <tr><td>Auth</td><td>Passport JWT, Argon2id</td><td>Authentication and password hashing</td></tr>
+          <tr><td>Realtime</td><td>Socket.IO</td><td>Chat, typing, presence events</td></tr>
+          <tr><td>Cache/Queue</td><td>Redis, BullMQ</td><td>Background jobs/queues (baseline/pending expansion)</td></tr>
+          <tr><td>API Docs</td><td>Swagger (NestJS)</td><td>API schema/documentation</td></tr>
+          <tr><td>Deployment</td><td>Docker, Docker Compose, Nginx</td><td>Containerized deployment and reverse proxy</td></tr>
+          <tr><td>CI</td><td>GitHub Actions</td><td>Build/check automation baseline</td></tr>
+        </table>
+      </section>
+
+      <section id="requirements" class="card">
+        <h2>5. Software Requirements Specification (SRS)</h2>
+        <h3>5.1 Functional Requirements</h3>
+        <table>
+          <tr><th>ID</th><th>Requirement</th></tr>
+          <tr><td>FR-01</td><td>System shall allow users to register and login using email/phone and password (and Google sign-in when configured).</td></tr>
+          <tr><td>FR-02</td><td>System shall issue JWT access tokens and rotating refresh sessions.</td></tr>
+          <tr><td>FR-03</td><td>System shall allow authenticated users to create and manage private family spaces.</td></tr>
+          <tr><td>FR-04</td><td>System shall restrict family data access to authorized family members.</td></tr>
+          <tr><td>FR-05</td><td>System shall allow owners/admins to invite members by email/phone with relationship metadata.</td></tr>
+          <tr><td>FR-06</td><td>System shall provide invitation preview by token and secure acceptance after login/signup.</td></tr>
+          <tr><td>FR-07</td><td>System shall support feed posts, comments, reactions, memories, albums/media, and events within a family space.</td></tr>
+          <tr><td>FR-08</td><td>System shall support private/group chat with realtime message delivery and typing indicators.</td></tr>
+          <tr><td>FR-09</td><td>System shall allow users to update profile information (name, phone, DOB, address, gender, avatar).</td></tr>
+          <tr><td>FR-10</td><td>System shall provide admin-configurable system settings stored in DB with history.</td></tr>
+          <tr><td>FR-11</td><td>System shall provide standalone subscription plan and family subscription management.</td></tr>
+          <tr><td>FR-12</td><td>System shall support EC/GC calendar display based on configuration while storing Gregorian dates.</td></tr>
+        </table>
+        <h3>5.2 Non-Functional Requirements</h3>
+        <table>
+          <tr><th>Category</th><th>Requirement</th></tr>
+          <tr><td>Security</td><td>Passwords hashed (Argon2id); protected APIs require JWT; no secrets in code/logs; role/membership checks enforced server-side.</td></tr>
+          <tr><td>Privacy</td><td>No public family discovery; family-space data isolation.</td></tr>
+          <tr><td>Performance</td><td>API responses should be optimized with pagination/indexing for list endpoints; realtime events delivered via Socket.IO.</td></tr>
+          <tr><td>Reliability</td><td>DB-backed persistence; backup/restore procedures; safe error handling.</td></tr>
+          <tr><td>Maintainability</td><td>Modular code structure, config-driven behavior, documentation and clear naming.</td></tr>
+          <tr><td>Usability</td><td>Responsive web UI, clear validation messages, reusable confirmation/toast components.</td></tr>
+          <tr><td>Scalability</td><td>Modular monolith with queue-ready design; can evolve to service separation if needed.</td></tr>
+        </table>
+        <h3>5.3 Constraints & Assumptions</h3>
+        <ul>
+          <li>Mobile app (React Native) is pending and not part of current delivery.</li>
+          <li>Real payment gateway/webhook integration is pending (provider abstraction exists).</li>
+          <li>Production deployment requires environment-specific secrets and TLS.</li>
+        </ul>
+      </section>
+
+      <section id="structure" class="card">
+        <h2>6. Repository Structure</h2>
+        <pre>familyhub/
+├─ apps/
+│  ├─ backend/ (NestJS API)
+│  │  ├─ src/app.module.ts, main.ts
+│  │  ├─ src/common/auth, src/common/security
+│  │  ├─ src/modules/* (domain modules)
+│  │  └─ prisma/schema.prisma
+│  └─ web/ (Angular)
+│     ├─ src/app/core (api/auth/ui/guards/interceptors)
+│     ├─ src/app/features (pages)
+│     ├─ src/app/shared/calendar
+│     └─ nginx.conf
+├─ docs/policies/
+├─ doc/technical_documentation.html
+├─ doc/Architexture.png
+└─ docker-compose.prod.yml</pre>
+      </section>
+
+      <section id="modules" class="card">
+        <h2>7. Module Documentation</h2>
+        <div class="grid2">
+          <div><h3>Backend Modules</h3><table>
+            <tr><th>Module</th><th>Responsibility</th></tr>
+            <tr><td>auth</td><td>Register/login/refresh/logout/google/me session handling</td></tr>
+            <tr><td>users</td><td>Profile read/update, avatar, heartbeat</td></tr>
+            <tr><td>families</td><td>Family space CRUD/lifecycle/search/export</td></tr>
+            <tr><td>memberships</td><td>Member list/role/remove, my families</td></tr>
+            <tr><td>invitations</td><td>Invite create/preview/accept/approve/reject/cancel/resend</td></tr>
+            <tr><td>feed</td><td>Posts, comments, reactions</td></tr>
+            <tr><td>media/albums/memories</td><td>Uploads, albums, memories</td></tr>
+            <tr><td>events</td><td>Family events and RSVP</td></tr>
+            <tr><td>messaging</td><td>Conversations/messages (REST) + realtime gateway</td></tr>
+            <tr><td>notifications</td><td>In-app notifications and read state</td></tr>
+            <tr><td>policies</td><td>Policy versions/acceptance/admin management</td></tr>
+            <tr><td>system-config</td><td>DB-backed config, public/admin APIs, history</td></tr>
+            <tr><td>subscriptions</td><td>Plans and family-space subscriptions (standalone)</td></tr>
+            <tr><td>admin/lookups/audit</td><td>Admin dashboards, lookups, audit logs</td></tr>
+          </table></div>
+          <div><h3>Frontend (Web) Modules</h3><table>
+            <tr><th>Area</th><th>Pages/Responsibilities</th></tr>
+            <tr><td>Auth</td><td>Login, register, invite accept landing</td></tr>
+            <tr><td>Family Spaces</td><td>Families list/create, family dashboard/feed, members, events, memories, tree, chat</td></tr>
+            <tr><td>Profile</td><td>Account info, password change, session/security, family list/members table</td></tr>
+            <tr><td>Admin</td><td>System config, subscriptions, policies, users/families admin</td></tr>
+            <tr><td>Shared</td><td>EC/GC calendar inputs/text, confirmation modal, toasts, API/auth services</td></tr>
+          </table>
+          <h3>Mobile App (React Native)</h3>
+          <div class="callout warn"><strong>Status: Pending / Not implemented now.</strong> Mobile app is planned to use React Native. Current delivery and documentation focus is Web + Backend only.</div></div>
+        </div>
+      </section>
+
+      <section id="database" class="card">
+        <h2>8. Database Design (ERD, Tables, Relationships)</h2>
+        <p>FamilyHub uses PostgreSQL as its primary database, with Prisma managing the schema and data access. To keep records consistent, dates are stored in Gregorian format, while Ethiopian/Gregorian calendar conversion is handled in the user interface.</p>
+        <h3>8.1 ER Diagram (Logical)</h3>
+        <div class="img-wrap">
+          <img src="ER-diagram.png" alt="FamilyHub ER Diagram"/>
+          <div class="img-cap">Entity Relationship Diagram (logical, high-visibility color-coded view). Source: <code>doc/ER-diagram.png</code>. For exact schema details, see <code>apps/backend/prisma/schema.prisma</code>.</div>
+        </div>
+        <div class="erd">
+          <div class="entity"><h4>User</h4><ul><li>id (PK)</li><li>email (unique)</li><li>phone</li><li>passwordHash</li><li>role, status</li><li>isPlatformAdmin</li><li>createdAt</li></ul></div>
+          <div class="entity"><h4>UserProfile</h4><ul><li>id (PK)</li><li>userId (FK unique)</li><li>displayName</li><li>dateOfBirth</li><li>gender, address</li><li>avatarUrl, bio</li><li>locale, timezone</li></ul></div>
+          <div class="entity"><h4>UserSession</h4><ul><li>id (PK)</li><li>userId (FK)</li><li>refreshTokenHash</li><li>expiresAt, revokedAt</li><li>userAgent/ip metadata</li></ul></div>
+          <div class="entity"><h4>FamilySpace</h4><ul><li>id (PK)</li><li>name, description</li><li>ownerId (FK User)</li><li>status (active/archived)</li><li>createdAt</li></ul></div>
+          <div class="entity"><h4>FamilyMembership</h4><ul><li>id (PK)</li><li>familyId (FK)</li><li>userId (FK)</li><li>role (owner/admin/member)</li><li>status</li><li>joinedAt</li></ul></div>
+          <div class="entity"><h4>FamilyInvitation</h4><ul><li>id (PK)</li><li>familyId (FK)</li><li>tokenHash (unique)</li><li>targetEmail/targetPhone</li><li>relationship, role</li><li>status, expiresAt</li><li>invitedByUserId (FK)</li></ul></div>
+          <div class="entity"><h4>Post / Comment / Reaction</h4><ul><li>Post: familyId, authorId, body</li><li>Comment: postId, authorId, body</li><li>Reaction: post/comment, userId, type</li></ul></div>
+          <div class="entity"><h4>MediaAsset / Album / Memory</h4><ul><li>MediaAsset: familyId, ownerId, url/mime/size</li><li>Album: familyId, title</li><li>Memory: familyId, title/date/content</li></ul></div>
+          <div class="entity"><h4>Event</h4><ul><li>id (PK)</li><li>familyId (FK)</li><li>title, description</li><li>start/end date</li><li>createdBy</li><li>RSVP records</li></ul></div>
+          <div class="entity"><h4>Conversation / Message</h4><ul><li>Conversation: familyId/type</li><li>Participant: conversationId,userId</li><li>Message: conversationId,senderId,body/media</li></ul></div>
+          <div class="entity"><h4>Notification</h4><ul><li>id (PK)</li><li>userId (FK)</li><li>type, title/body</li><li>readAt</li><li>createdAt</li></ul></div>
+          <div class="entity"><h4>SystemConfiguration / History</h4><ul><li>SystemConfiguration: key,category,value,isPublic</li><li>ConfigurationHistory: key,oldValue,newValue,changedBy,reason</li></ul></div>
+          <div class="entity"><h4>Policy / Version / Acceptance</h4><ul><li>Policy: code/title/category</li><li>PolicyVersion: policyId,content,version,status</li><li>PolicyAcceptance: userId,policyVersionId,acceptedAt</li></ul></div>
+          <div class="entity"><h4>Subscription Domain</h4><ul><li>SubscriptionPlan + Feature</li><li>FamilySubscription (familyId, planId, status)</li><li>SubscriptionPayment / Invoice / History</li></ul></div>
+        </div>
+        <h3>8.2 Key Relationships</h3>
+        <table>
+          <tr><th>Relationship</th><th>Type</th><th>Description</th></tr>
+          <tr><td>User 1—1 UserProfile</td><td>One-to-One</td><td>Each user has one profile.</td></tr>
+          <tr><td>User 1—N UserSession</td><td>One-to-Many</td><td>User can have multiple refresh sessions/devices.</td></tr>
+          <tr><td>User 1—N FamilySpace (owner)</td><td>One-to-Many</td><td>User can own family spaces (subject to config limits).</td></tr>
+          <tr><td>FamilySpace 1—N FamilyMembership</td><td>One-to-Many</td><td>Family has many memberships.</td></tr>
+          <tr><td>User 1—N FamilyMembership</td><td>One-to-Many</td><td>User can belong to multiple family spaces.</td></tr>
+          <tr><td>FamilySpace 1—N FamilyInvitation</td><td>One-to-Many</td><td>Invitations belong to a family space.</td></tr>
+          <tr><td>FamilySpace 1—N Posts/Events/Memories/Media/Albums</td><td>One-to-Many</td><td>Content is scoped to family space.</td></tr>
+          <tr><td>Post 1—N Comments / Reactions</td><td>One-to-Many</td><td>Feed interactions.</td></tr>
+          <tr><td>Conversation 1—N Messages / Participants</td><td>One-to-Many</td><td>Chat structure.</td></tr>
+          <tr><td>Policy 1—N PolicyVersion; PolicyVersion 1—N PolicyAcceptance</td><td>One-to-Many</td><td>Policy versioning and user acceptance tracking.</td></tr>
+          <tr><td>SubscriptionPlan 1—N FamilySubscription</td><td>One-to-Many</td><td>Plan assigned to family subscriptions.</td></tr>
+          <tr><td>FamilySpace 1—N FamilySubscription/Invoice/Payment</td><td>One-to-Many</td><td>Billing records per family space.</td></tr>
+        </table>
+        <h3>8.3 Constraints & Indexing (Design)</h3>
+        <ul>
+          <li>Primary keys on all entities (UUID/ID).</li>
+          <li>Unique constraints: user email, invitation token hash, profile userId, config key.</li>
+          <li>Foreign keys for referential integrity (user/family/membership/content relations).</li>
+          <li>Indexes recommended on: membership (familyId,userId), invitation tokenHash/status, messages (conversationId,createdAt), notifications (userId,readAt), config key/category.</li>
+        </ul>
+      </section>
+
+      <section id="api" class="card">
+        <h2>9. API Documentation (Endpoints One by One)</h2>
+        <p><strong>Base URL:</strong> <code>/api/v1</code>. Most endpoints require a Bearer JWT access token. Public endpoints are clearly marked. Refresh sessions use an HttpOnly cookie (<code>fh_refresh</code>) for safer token rotation.</p>
+        <div class="callout"><strong>How to read this section:</strong> Swagger provides detailed schemas when enabled. The inventory below lists each endpoint one by one (method, path, access, and purpose) so teams can review coverage quickly.</div>
+
+        <h3>9.1 Auth</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/auth/register</code></td><td><span class="badge g">Public</span></td><td>Register new user (email, password, displayName, phone; DOB optional).</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/auth/login</code></td><td><span class="badge g">Public</span></td><td>Login with email/phone + password; returns access token and sets refresh cookie.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/auth/refresh</code></td><td><span class="badge g">Public</span></td><td>Rotate refresh session and issue new access token.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/auth/logout</code></td><td><span class="badge b">JWT</span></td><td>Logout and revoke current session.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/auth/google/config</code></td><td><span class="badge g">Public</span></td><td>Get Google sign-in client/config availability.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/auth/google</code></td><td><span class="badge g">Public</span></td><td>Login/register via Google credential.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/auth/me</code></td><td><span class="badge b">JWT</span></td><td>Get authenticated user identity/session info.</td></tr>
+        </table>
+
+        <h3>9.2 Users</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/users/me</code></td><td><span class="badge b">JWT</span></td><td>Get current user profile.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/users/me</code></td><td><span class="badge b">JWT</span></td><td>Update profile (displayName, bio, locale, timezone, phone, dateOfBirth, address, gender).</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/users/me/heartbeat</code></td><td><span class="badge b">JWT</span></td><td>Presence heartbeat update.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/users/me/avatar</code></td><td><span class="badge b">JWT</span></td><td>Upload/update user avatar.</td></tr>
+        </table>
+
+        <h3>9.3 Families</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families</code></td><td><span class="badge b">JWT</span></td><td>Create family space.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families</code></td><td><span class="badge b">JWT</span></td><td>List my family spaces.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId</code></td><td><span class="badge b">JWT</span></td><td>Get family space details.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/families/:familyId</code></td><td><span class="badge b">JWT</span></td><td>Update family space.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/archive</code></td><td><span class="badge b">JWT</span></td><td>Archive (close) family space.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/activate</code></td><td><span class="badge b">JWT</span></td><td>Reactivate archived family space.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/transfer-ownership</code></td><td><span class="badge b">JWT</span></td><td>Transfer family ownership.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/search</code></td><td><span class="badge b">JWT</span></td><td>Search within family space.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/export</code></td><td><span class="badge b">JWT</span></td><td>Export family data.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/on-this-day</code></td><td><span class="badge b">JWT</span></td><td>Get on-this-day memories/content.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/report</code></td><td><span class="badge b">JWT</span></td><td>Report family content/issue.</td></tr>
+        </table>
+
+        <h3>9.4 Memberships</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/members</code></td><td><span class="badge b">JWT</span></td><td>List family members.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/me/families</code></td><td><span class="badge b">JWT</span></td><td>List families for current user.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/families/:familyId/members/:memberId/role</code></td><td><span class="badge b">JWT</span></td><td>Change member role.</td></tr>
+          <tr><td><span class="api-method delete">DELETE</span></td><td><code>/families/:familyId/members/:memberId</code></td><td><span class="badge b">JWT</span></td><td>Remove member from family.</td></tr>
+        </table>
+
+        <h3>9.5 Invitations</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/invitations</code></td><td><span class="badge b">JWT</span></td><td>Create invitation (email/phone/relationship).</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/invitations</code></td><td><span class="badge b">JWT</span></td><td>List invitations for family.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/invitations/:token/preview</code></td><td><span class="badge g">Public</span></td><td>Preview invitation by token (family name, owner, etc.).</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/invitations/:token/accept</code></td><td><span class="badge b">JWT</span></td><td>Accept invitation and join family space.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/members/:memberId/approve</code></td><td><span class="badge b">JWT</span></td><td>Approve pending member/request.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/members/:memberId/reject</code></td><td><span class="badge b">JWT</span></td><td>Reject pending member/request.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/invitations/:invitationId/cancel</code></td><td><span class="badge b">JWT</span></td><td>Cancel invitation.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/invitations/:invitationId/resend</code></td><td><span class="badge b">JWT</span></td><td>Resend invitation.</td></tr>
+        </table>
+
+        <h3>9.6 Feed / Posts / Comments / Reactions</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/feed</code></td><td><span class="badge b">JWT</span></td><td>Get family feed.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/posts</code></td><td><span class="badge b">JWT</span></td><td>Create post in family feed.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/posts/:postId</code></td><td><span class="badge b">JWT</span></td><td>Get post details.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/posts/:postId</code></td><td><span class="badge b">JWT</span></td><td>Update post.</td></tr>
+          <tr><td><span class="api-method delete">DELETE</span></td><td><code>/posts/:postId</code></td><td><span class="badge b">JWT</span></td><td>Delete post.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/posts/:postId/comments</code></td><td><span class="badge b">JWT</span></td><td>List comments for post.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/posts/:postId/comments</code></td><td><span class="badge b">JWT</span></td><td>Add comment to post.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/comments/:commentId</code></td><td><span class="badge b">JWT</span></td><td>Update comment.</td></tr>
+          <tr><td><span class="api-method delete">DELETE</span></td><td><code>/comments/:commentId</code></td><td><span class="badge b">JWT</span></td><td>Delete comment.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/posts/:postId/reactions</code></td><td><span class="badge b">JWT</span></td><td>React to post.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/comments/:commentId/reactions</code></td><td><span class="badge b">JWT</span></td><td>React to comment.</td></tr>
+        </table>
+        <h3>9.7 Media / Albums / Memories</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/media/upload-url</code></td><td><span class="badge b">JWT</span></td><td>Request upload URL/presign (if used).</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/media/upload</code></td><td><span class="badge b">JWT</span></td><td>Upload media file.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/media/:mediaId/complete</code></td><td><span class="badge b">JWT</span></td><td>Mark upload complete/finalize media.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/media/:mediaId</code></td><td><span class="badge b">JWT</span></td><td>Get media details.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/media</code></td><td><span class="badge b">JWT</span></td><td>List family media.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/albums</code></td><td><span class="badge b">JWT</span></td><td>List family albums.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/albums</code></td><td><span class="badge b">JWT</span></td><td>Create album.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/albums/:albumId</code></td><td><span class="badge b">JWT</span></td><td>Get album details.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/albums/:albumId/media</code></td><td><span class="badge b">JWT</span></td><td>Add media to album.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/memories</code></td><td><span class="badge b">JWT</span></td><td>List memories.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/memories</code></td><td><span class="badge b">JWT</span></td><td>Create memory.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/memories/:memoryId</code></td><td><span class="badge b">JWT</span></td><td>Get memory details.</td></tr>
+        </table>
+
+        <h3>9.8 Events</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/events</code></td><td><span class="badge b">JWT</span></td><td>List family events.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/events</code></td><td><span class="badge b">JWT</span></td><td>Create event.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/events/:eventId</code></td><td><span class="badge b">JWT</span></td><td>Get event details.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/events/:eventId/rsvp</code></td><td><span class="badge b">JWT</span></td><td>RSVP/update attendance status.</td></tr>
+        </table>
+
+        <h3>9.9 Messaging</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/conversations</code></td><td><span class="badge b">JWT</span></td><td>Create conversation (private/group).</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/conversations</code></td><td><span class="badge b">JWT</span></td><td>List conversations for family.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/conversations/:conversationId/messages</code></td><td><span class="badge b">JWT</span></td><td>List messages in conversation.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/conversations/:conversationId/messages</code></td><td><span class="badge b">JWT</span></td><td>Send message (text and/or mediaAssetId).</td></tr>
+        </table>
+
+        <h3>9.10 Notifications</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/notifications</code></td><td><span class="badge b">JWT</span></td><td>List notifications.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/notifications/unread-count</code></td><td><span class="badge b">JWT</span></td><td>Get unread notification count.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/notifications/:id/read</code></td><td><span class="badge b">JWT</span></td><td>Mark one notification as read.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/notifications/read-all</code></td><td><span class="badge b">JWT</span></td><td>Mark all notifications as read.</td></tr>
+        </table>
+
+        <h3>9.11 Lookups</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/lookups/relationships</code></td><td><span class="badge b">JWT</span></td><td>Get relationship lookup values.</td></tr>
+          <tr><td><span class="api-method put">PUT</span></td><td><code>/lookups/relationships</code></td><td><span class="badge b">JWT</span></td><td>Update relationship lookup values.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/lookups/subscription-plans</code></td><td><span class="badge b">JWT</span></td><td>Get subscription plan lookup values (legacy/config lookup).</td></tr>
+          <tr><td><span class="api-method put">PUT</span></td><td><code>/lookups/subscription-plans</code></td><td><span class="badge b">JWT</span></td><td>Update subscription plan lookup values.</td></tr>
+        </table>
+
+        <h3>9.12 Policies</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/policies</code></td><td><span class="badge g">Public</span></td><td>List public policies.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/policies/:code</code></td><td><span class="badge g">Public</span></td><td>Get policy by code.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/policies/:code/versions</code></td><td><span class="badge g">Public</span></td><td>Get policy versions.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/users/me/policy-status</code></td><td><span class="badge b">JWT</span></td><td>Get current user policy acceptance status.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/users/me/policy-acceptances</code></td><td><span class="badge b">JWT</span></td><td>List my policy acceptances.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/users/me/policy-acceptances</code></td><td><span class="badge b">JWT</span></td><td>Accept policies (bulk/user action).</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/policies/acceptances/me</code></td><td><span class="badge b">JWT</span></td><td>Get my acceptance records (alternate route).</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/policies/:key/accept</code></td><td><span class="badge b">JWT</span></td><td>Accept specific policy key.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/policies</code></td><td><span class="badge b">JWT</span></td><td>Admin list policies.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/policies/acceptance-report</code></td><td><span class="badge b">JWT</span></td><td>Admin acceptance report.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/policies/:id</code></td><td><span class="badge b">JWT</span></td><td>Admin get policy detail.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/admin/policies</code></td><td><span class="badge b">JWT</span></td><td>Admin create policy.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/admin/policies/:id</code></td><td><span class="badge b">JWT</span></td><td>Admin update policy.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/admin/policies/:id/versions</code></td><td><span class="badge b">JWT</span></td><td>Admin create policy version.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/admin/policies/:id/publish</code></td><td><span class="badge b">JWT</span></td><td>Admin publish policy version.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/policies/:id/acceptance-report</code></td><td><span class="badge b">JWT</span></td><td>Admin policy acceptance report by policy.</td></tr>
+        </table>
+
+        <h3>9.13 System Configuration</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/system-config/public</code></td><td><span class="badge g">Public</span></td><td>List public config values.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/system-config/public/:category</code></td><td><span class="badge g">Public</span></td><td>List public config values by category.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/system-config</code></td><td><span class="badge b">JWT</span></td><td>List all config values (admin view).</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/system-config/categories</code></td><td><span class="badge b">JWT</span></td><td>List config categories.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/system-config/category/:category</code></td><td><span class="badge b">JWT</span></td><td>List config values by category.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/system-config/:key</code></td><td><span class="badge b">JWT</span></td><td>Get config by key.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/system-config/:key</code></td><td><span class="badge b">JWT+Admin</span></td><td>Update config key value (with reason/history).</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/system-config/bulk/update</code></td><td><span class="badge b">JWT+Admin</span></td><td>Bulk update config values.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/system-config/:key/history</code></td><td><span class="badge b">JWT+Admin</span></td><td>Get config change history for key.</td></tr>
+        </table>
+
+        <h3>9.14 Subscriptions</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/subscriptions/plans</code></td><td><span class="badge g">Public</span></td><td>List public subscription plans.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/subscriptions/plans/:id</code></td><td><span class="badge g">Public</span></td><td>Get plan details.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/subscriptions/overview</code></td><td><span class="badge b">JWT+Admin</span></td><td>Admin subscription overview.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/subscriptions/plans</code></td><td><span class="badge b">JWT+Admin</span></td><td>Admin list plans.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/admin/subscriptions/plans</code></td><td><span class="badge b">JWT+Admin</span></td><td>Create plan.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/admin/subscriptions/plans/:id</code></td><td><span class="badge b">JWT+Admin</span></td><td>Update plan.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/subscription</code></td><td><span class="badge b">JWT</span></td><td>Get family subscription.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/subscriptions</code></td><td><span class="badge b">JWT</span></td><td>Create/change family subscription.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/subscription/cancel</code></td><td><span class="badge b">JWT</span></td><td>Cancel family subscription.</td></tr>
+          <tr><td><span class="api-method post">POST</span></td><td><code>/families/:familyId/subscription/reactivate</code></td><td><span class="badge b">JWT</span></td><td>Reactivate family subscription.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/families/:familyId/invoices</code></td><td><span class="badge b">JWT</span></td><td>List family invoices.</td></tr>
+        </table>
+
+        <h3>9.15 Admin</h3>
+        <table><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/dashboard</code></td><td><span class="badge b">JWT+Admin</span></td><td>Admin dashboard metrics.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/users</code></td><td><span class="badge b">JWT+Admin</span></td><td>List users (admin view).</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/families</code></td><td><span class="badge b">JWT+Admin</span></td><td>List families (admin view).</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/audit-logs</code></td><td><span class="badge b">JWT+Admin</span></td><td>View audit logs.</td></tr>
+          <tr><td><span class="api-method get">GET</span></td><td><code>/admin/user-accounts</code></td><td><span class="badge b">JWT+Admin</span></td><td>List user accounts with status details.</td></tr>
+          <tr><td><span class="api-method patch">PATCH</span></td><td><code>/admin/users/:userId/status</code></td><td><span class="badge b">JWT+Admin</span></td><td>Set user status (active/suspended).</td></tr>
+        </table>
+      </section>
+
+      <section id="auth" class="card">
+        <h2>10. Authentication, Authorization & Session Management</h2><p>Access control is designed around a simple principle: users should only see and do what they are allowed to. The backend enforces this consistently.</p>
+        <h3>Authentication</h3>
+        <ul>
+          <li>Register/login via email or phone + password; Google sign-in supported when configured.</li>
+          <li>Passwords hashed with Argon2id.</li>
+          <li>Access token: JWT. Refresh token: rotating, stored hashed in <code>user_sessions</code>, delivered as HttpOnly cookie (<code>fh_refresh</code>, path <code>/api/v1/auth</code>).</li>
+          <li>Global JWT guard protects endpoints by default; <code>@Public()</code> marks public routes.</li>
+        </ul>
+        <h3>Authorization</h3>
+        <ul>
+          <li>Family membership/role checks enforced in services (owner/admin/member).</li>
+          <li>System-config and subscription admin actions require platform admin checks in services.</li>
+          <li>Frontend route guards and UI checks are UX-only; backend remains source of truth.</li>
+        </ul>
+        <h3>User Administration</h3>
+        <ul>
+          <li>Admin can view users/families/audit logs and suspend/activate users.</li>
+          <li>System configuration and plan management are admin-controlled.</li>
+        </ul>
+      </section>
+
+      <section id="invites" class="card">
+        <h2>11. Invitation Flow</h2>
+        <ol>
+          <li>Owner/admin creates invitation for a family space (target email/phone, relationship).</li>
+          <li>Backend creates token-hashed invitation with expiry/status.</li>
+          <li>Invitee opens link <code>/invite/:token</code> (web).</li>
+          <li>Web calls <code>GET /api/v1/invitations/:token/preview</code> to show family name and owner.</li>
+          <li>If not logged in, user is prompted to Sign Up / Sign In (return URL preserved).</li>
+          <li>User clicks Join; web calls <code>POST /api/v1/invitations/:token/accept</code> (JWT required).</li>
+          <li>Backend validates token/status/expiry/target match and creates membership; UI shows welcome.</li>
+        </ol>
+        <div class="callout warn"><strong>Mobile note:</strong> React Native app is pending. Play Store/app-install enforcement is not implemented in current web-only scope.</div>
+      </section>
+
+      <section id="config" class="card">
+        <h2>12. System Configuration</h2>
+        <p>System behavior is designed to be configurable, not hardcoded. Key settings are stored in the database so administrators can adjust rules safely and keep a history of changes.</p>
+        <ul>
+          <li>Entities: <code>SystemConfiguration</code>, <code>ConfigurationHistory</code>.</li>
+          <li>Supports category listing, key update, bulk update, and history.</li>
+          <li>Public endpoint exposes only public-safe values.</li>
+        </ul>
+        <table><tr><th>Key</th><th>Purpose</th><th>Example</th></tr>
+          <tr><td><code>localization.calendar_system</code></td><td>Primary calendar system</td><td>ethiopian</td></tr>
+          <tr><td><code>localization.secondary_calendar_system</code></td><td>Secondary calendar system</td><td>gregorian</td></tr>
+          <tr><td><code>auth.min_password_length</code></td><td>Minimum password length</td><td>10</td></tr>
+          <tr><td><code>family.max_family_spaces_per_user</code></td><td>Max family spaces per user</td><td>1</td></tr>
+          <tr><td><code>subscription.required_for_system_use</code></td><td>Require subscription toggle</td><td>false</td></tr>
+          <tr><td><code>subscription.charge_scope</code></td><td>Billing scope</td><td>family_space_owner</td></tr>
+        </table>
+      </section>
+
+      <section id="subscription" class="card">
+        <h2>13. Subscription Management (Standalone)</h2>
+        <ul>
+          <li>Family-space-level subscription model (owner manages; per-family-space independent).</li>
+          <li>Admin plan management + public plan listing.</li>
+          <li>Family subscription create/change/cancel/reactivate and invoices.</li>
+          <li>Provider-independent design; Ethiopia provider codes supported: Telebirr, Bank Transfer, M-Pesa, Dashen Super App, Manual.</li>
+        </ul>
+        <div class="callout warn"><strong>Pending:</strong> real payment gateway checkout/webhook/refund integration and automated billing jobs/reminders.</div>
+      </section>
+
+      <section id="realtime" class="card">
+        <h2>14. Realtime & Chat</h2>
+        <ul>
+          <li>Socket.IO gateway for authenticated realtime communication.</li>
+          <li>Private/group conversations, message history, photo/media messages.</li>
+          <li>Typing indicator event: <code>conversation.typing</code>.</li>
+          <li>Presence/online indicator based on heartbeat recency (e.g., last 2 minutes).</li>
+          <li>Web chat UX: Enter to send, Shift+Enter newline, emoji picker, member/group info panel.</li>
+        </ul>
+      </section>
+
+      <section id="calendar" class="card">
+        <h2>15. Ethiopian / Gregorian Calendar</h2>
+        <ul>
+          <li>Config-driven primary/secondary calendar mode (EC/GC).</li>
+          <li>Gregorian dates stored in DB; conversion applied in UI.</li>
+          <li>Reusable Angular components in <code>apps/web/src/app/shared/calendar/</code>.</li>
+          <li>Used for DOB, memories, events, and admin date fields.</li>
+        </ul>
+      </section>
+
+      <section id="installation" class="card">
+        <h2>16. Installation & Configuration Guide</h2>
+        <h3>Prerequisites</h3>
+        <ul><li>Node.js (LTS) + npm</li><li>PostgreSQL</li><li>Redis (optional/for queue features)</li><li>Docker (for containerized deployment)</li></ul>
+        <h3>Environment Configuration (Backend)</h3>
+        <table><tr><th>Variable</th><th>Purpose</th></tr>
+          <tr><td><code>DATABASE_URL</code></td><td>PostgreSQL connection string</td></tr>
+          <tr><td><code>JWT_ACCESS_SECRET</code></td><td>JWT access token signing secret</td></tr>
+          <tr><td><code>JWT_REFRESH_SECRET</code></td><td>JWT/refresh signing secret (as configured)</td></tr>
+          <tr><td><code>GOOGLE_CLIENT_ID</code></td><td>Google sign-in client ID (optional)</td></tr>
+          <tr><td><code>PORT</code></td><td>Backend port (default 3000)</td></tr>
+          <tr><td><code>REDIS_URL</code></td><td>Redis connection (if queues enabled)</td></tr>
+        </table>
+        <h3>Local Run</h3>
+        <pre>cd apps/backend
+npm install
+npx prisma generate
+npx prisma db push
+npm run build
+node dist/main.js
+
+cd apps/web
+npm install
+npm run start
+# http://localhost:4200 (API: http://localhost:3000/api/v1)</pre>
+      </section>
+
+      <section id="deployment" class="card">
+        <h2>17. Deployment Guide</h2><p>This section outlines a practical path to production—focused on reliability, safe releases, and clear rollback readiness.</p>
+        <h3>Production (Docker Compose baseline)</h3>
+        <ul>
+          <li>Use <code>docker-compose.prod.yml</code> for PostgreSQL + backend + web services.</li>
+          <li>Backend container runs built NestJS app; Prisma client generated during build/startup flow.</li>
+          <li>Web container serves Angular build via Nginx.</li>
+          <li>Nginx proxies <code>/api</code> and <code>/uploads</code> to backend.</li>
+        </ul>
+        <h3>Release Process</h3>
+        <ol>
+          <li>Pull approved code from main branch.</li>
+          <li>Set/verify production environment variables and secrets.</li>
+          <li>Build images and run DB schema migration/push step as approved.</li>
+          <li>Start containers and run smoke tests (login, family, invite, chat, config).</li>
+          <li>Monitor logs/errors and keep rollback image/tag ready.</li>
+        </ol>
+      </section>
+
+      <section id="security" class="card">
+        <h2>18. Security Documentation</h2><p>Security is treated as a core product requirement, not an afterthought. The controls below summarize what is in place today and what should be hardened next.</p>
+        <h3>Controls</h3>
+        <ul>
+          <li>Argon2id password hashing; JWT access tokens; rotating refresh sessions (hashed server-side).</li>
+          <li>Global JWT guard; explicit public routes via <code>@Public()</code>.</li>
+          <li>Server-side role/membership/admin checks.</li>
+          <li>Family-space isolation and no public family discovery.</li>
+          <li>Input validation/normalization for auth and profile fields.</li>
+          <li>Config/history auditability for system settings.</li>
+        </ul>
+        <h3>Known Security Hardening Items</h3>
+        <ul>
+          <li><span class="badge r">High</span> Verify/enforce platform-admin checks consistently for all policy admin endpoints.</li>
+          <li><span class="badge r">High</span> Verify global rate-limit guard registration/wiring in app module.</li>
+          <li><span class="badge y">Medium</span> Add stronger abuse protections and monitoring for public/invite/auth endpoints.</li>
+        </ul>
+      </section>
+
+      <section id="testing" class="card">
+        <h2>19. Testing Documentation</h2><p>Testing focuses on confidence in real user journeys and protection against regressions in critical flows.</p>
+        <h3>Test Strategy</h3>
+        <table><tr><th>Type</th><th>Scope</th><th>Examples</th></tr>
+          <tr><td>Unit</td><td>Services/validators/utilities</td><td>Password/DOB/phone validation, token hashing, config parsing</td></tr>
+          <tr><td>Integration</td><td>API + DB</td><td>Auth refresh rotation, invite accept, membership checks, config history</td></tr>
+          <tr><td>E2E</td><td>Critical flows</td><td>Register/login -> create family -> invite -> join -> chat</td></tr>
+          <tr><td>Security</td><td>AuthZ/AuthN</td><td>Public route audit, admin-only enforcement, IDOR/family scoping</td></tr>
+        </table>
+        <h3>Manual Smoke Checklist</h3>
+        <ul>
+          <li>Register/login (email/phone), refresh, logout.</li>
+          <li>Create/open family space; invite preview/accept flow.</li>
+          <li>Profile update (address/phone/DOB/gender) and age display.</li>
+          <li>Chat message send, typing, photo upload/send.</li>
+          <li>System config save/reload persistence.</li>
+        </ul>
+      </section>
+
+      <section id="ops" class="card">
+        <h2>20. Backup, Recovery & Maintenance</h2><p>This section is designed for operational continuity—so the team can maintain and recover the system smoothly.</p>
+        <h3>Backup & Recovery Plan</h3>
+        <ul>
+          <li>Schedule PostgreSQL backups (daily full + frequent WAL/interval backups as infra allows).</li>
+          <li>Back up uploaded media files (<code>uploads/</code>/object storage) with retention policy.</li>
+          <li>Store backups in secure off-server location; encrypt at rest/in transit.</li>
+          <li>Test restore procedure regularly in staging (DB + uploads + env config).</li>
+        </ul>
+        <h3>Maintenance Guide</h3>
+        <ul>
+          <li>Monitor API errors, response times, DB health, disk usage (uploads), and container health.</li>
+          <li>Review audit logs and admin actions periodically.</li>
+          <li>Apply dependency/security updates with staging verification.</li>
+          <li>After backend changes: rebuild and restart backend service.</li>
+        </ul>
+        <h3>Operational Responsibilities</h3>
+        <ul>
+          <li><strong>Deliverables:</strong> source code, this technical documentation, architecture image, Docker/compose files, Prisma schema, policy docs.</li>
+          <li><strong>Ownership:</strong> define product owner, backend owner, frontend owner, DevOps owner.</li>
+          <li><strong>Ongoing responsibilities:</strong> monitoring, backups, incident response, access management, and release approvals.</li>
+        </ul>
+      </section>
+
+      <section id="gaps" class="card">
+        <h2>21. Known Gaps & Roadmap</h2><p>The platform already covers the core family experience. The items below are the next practical steps to make it even stronger.</p>
+        <ul>
+          <li><span class="badge y">Pending</span> Mobile app (React Native) - not implemented now.</li>
+          <li><span class="badge y">Pending</span> Real payment gateway integrations, webhooks, refunds, automated billing jobs.</li>
+          <li><span class="badge y">Pending</span> Full i18n coverage across all pages (EN/OM/AM partial).</li>
+          <li><span class="badge y">Pending</span> Cross-module enforcement for subscriptions/system-config policies.</li>
+          <li><span class="badge r">Security</span> Policy admin authZ hardening and global rate-limit wiring verification.</li>
+          <li><span class="badge y">Pending</span> Expanded automated tests and observability dashboards.</li>
+        </ul>
+      </section>
+
+      <div class="footer">FamilyHub Advanced Technical Documentation • Web + Backend (Mobile pending) • 2026-12-06</div>
+    </div>
+  </div>
+</div>
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">Top</button>
+<script>
+  function filterNav(){
+    const q = (document.getElementById('navSearch').value || '').toLowerCase().trim();
+    document.querySelectorAll('[data-nav]').forEach(a=>{
+      const t=a.textContent.toLowerCase();
+      a.style.display = (!q || t.includes(q)) ? 'flex' : 'none';
+    });
+    document.querySelectorAll('[data-group]').forEach(g=>{
+      const any=[...g.querySelectorAll('[data-nav]')].some(a=>a.style.display!=='none');
+      g.style.display = any ? '' : 'none';
+    });
+  }
+  const links=[...document.querySelectorAll('[data-nav]')];
+  const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+e.target.id)); } });
+  },{rootMargin:'-20% 0px -70% 0px', threshold:0});
+  sections.forEach(s=>obs.observe(s));
+  const topBtn=document.getElementById('topBtn');
+  window.addEventListener('scroll',()=>{ topBtn.style.display = window.scrollY>500 ? 'block':'none'; });
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
  * FamilyHub - apps/backend/src/modules/auth/dto/auth.dto.ts
  * Purpose: part of the FamilyHub backend/frontend application implementation.
  */
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsBoolean, IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 
 /** export class definition. */
 export class RegisterDto {

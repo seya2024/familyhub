@@ -65,8 +65,8 @@ import { UiService } from '../../core/ui.service';
             <ng-template #normalField>
             <ng-container [ngSwitch]="cfg.dataType">
               <select *ngSwitchCase="'boolean'" class="input" [(ngModel)]="cfg._draft" style="padding:8px 10px;font-size:12px">
-                <option [ngValue]="true">On</option>
-                <option [ngValue]="false">Off</option>
+                <option [ngValue]="true">Yes</option>
+                <option [ngValue]="false">No</option>
               </select>
               <input *ngSwitchCase="'number'" class="input" type="number" [(ngModel)]="cfg._draft" style="padding:8px 10px;font-size:12px">
               <textarea *ngSwitchCase="'json'" class="input" rows="2" style="padding:8px 10px;font-size:12px" [ngModel]="jsonText(cfg)" (ngModelChange)="setJson(cfg,$event)"></textarea>

@@ -1,6 +1,8 @@
 /**
- * FamilyHub - apps/backend/src/modules/invitations/invitations.controller.ts
- * Purpose: part of the FamilyHub backend/frontend application implementation.
+ * Invitation endpoints.
+ *
+ * Covers creating/listing invitations, public token preview, acceptance,
+ * and basic approval/rejection/cancel/resend actions.
  */
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { MembershipRole } from '@prisma/client';
@@ -10,26 +12,29 @@ import type { AuthUser } from '../../common/auth/current-user.decorator';
 import { InvitationsService } from './invitations.service';
 
 @Controller()
-/** export class definition. */
 export class InvitationsController {
   constructor(private readonly invitations: InvitationsService) {}
 
+  /** Create an invitation for a family space. */
   @Post('families/:familyId/invitations')
   create(@Param('familyId') familyId: string, @CurrentUser() user: AuthUser, @Body() body: { email?: string; phone?: string; role?: MembershipRole; relationship?: string }) {
     return this.invitations.create(familyId, user.userId, body);
   }
 
+  /** List invitations for a family space. */
   @Get('families/:familyId/invitations')
   list(@Param('familyId') familyId: string, @CurrentUser() user: AuthUser) {
     return this.invitations.list(familyId, user.userId);
   }
 
+  /** Public preview (used by invite link landing page). */
   @Public()
   @Get('invitations/:token/preview')
   preview(@Param('token') token: string) {
     return this.invitations.preview(token);
   }
 
+  /** Accept an invitation (user must be signed in). */
   @Post('invitations/:token/accept')
   accept(@Param('token') token: string, @CurrentUser() user: AuthUser) {
     return this.invitations.accept(token, user.userId);

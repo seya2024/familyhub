@@ -195,6 +195,7 @@ import { UiService } from '../../core/ui.service';
   </div>`
 })
 export class FamilyPage implements OnInit {
+  loadError='';
   familyId = ''; family: any; posts: any[] = []; body = ''; posting = false;
   openComments: Record<string, boolean> = {}; comments: Record<string, any[]> = {}; commentDraft: Record<string, string> = {};
   emojis = ['😀','😂','😍','🎉','🙏','👍','❤️','🔥','👏','😢'];
